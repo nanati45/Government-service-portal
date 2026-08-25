@@ -1,0 +1,180 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useLogin } from "@/services/user/hooks/useLogin";
+import Modal from "@/components/Modal";
+
+export default function LoginPage() {
+  const { mutate, isPending, isSuccess, error } = useLogin();
+
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
+
+  const [errorDismissed, setErrorDismissed] = useState(false);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    setErrorDismissed(false);
+    mutate(form);
+  };
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12">
+      <div className="w-full max-w-md">
+
+        {/* Logo */}
+        <div className="mb-8 text-center">
+          <Link
+            href="/"
+            className="text-2xl font-bold text-green-600"
+          >
+            Gov<span className="text-gray-800">Portal</span>
+          </Link>
+        </div>
+
+        {/* Login Card */}
+        <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
+
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold text-gray-900">
+              Welcome back
+            </h1>
+
+            <p className="mt-2 text-sm leading-6 text-gray-500">
+              Sign in to access your government services.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+
+            {/* Email */}
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
+                Email
+              </label>
+
+              <input
+                id="email"
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="hana@example.com"
+                autoComplete="email"
+                required
+                className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100"
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Password
+                </label>
+
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-medium text-green-600 hover:text-green-700"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+
+              <input
+                id="password"
+                name="password"
+                type="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                required
+                className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100"
+              />
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={isPending}
+              className="w-full rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isPending ? "Signing in..." : "Sign In"}
+            </button>
+          </form>
+
+          {/* Register */}
+          <div className="mt-6 border-t border-gray-100 pt-6 text-center">
+            <p className="text-sm text-gray-500">
+              Don't have an account?{" "}
+              <Link
+                href="/register"
+                className="font-semibold text-green-600 hover:text-green-700"
+              >
+                Create account
+              </Link>
+            </p>
+          </div>
+        </div>
+
+        <p className="mt-6 text-center text-xs text-gray-400">
+          Government Service Portal
+        </p>
+      </div>
+
+      {/* Error Modal */}
+      <Modal isOpen={!!error && !errorDismissed} onClose={() => setErrorDismissed(true)}>
+        <div className="text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              className="h-7 w-7 text-red-600"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </div>
+
+          <h2 className="text-lg font-bold text-gray-900">
+            Login failed
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-500">
+            {error?.message || "Please check your credentials and try again."}
+          </p>
+
+          <button
+            onClick={() => setErrorDismissed(true)}
+            className="mt-6 w-full rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+          >
+            Try Again
+          </button>
+        </div>
+      </Modal>
+    </main>
+  );
+}

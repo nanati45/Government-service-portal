@@ -1,29 +1,35 @@
 services:
-  postgres-db:
-    image: postgres:18-alpine
-    container_name: postgres-db
-    restart: always
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: springboot-backend
-    restart: always
+    restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://neondb_owner:npg_qWR4klCBU9Zp@ep-winter-night-ax5g2i52-pooler.c-4.us-east-2.aws.neon.tech/government_eservice?sslmode=require&channel_binding=require
-      SPRING_DATASOURCE_USERNAME: neondb_owner
-      SPRING_DATASOURCE_PASSWORD: npg_qWR4klCBU9Zp
+      SPRING_DATASOURCE_URL: ${NEON_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${NEON_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${NEON_DB_PASSWORD}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001}
+    networks:
+      - portal
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: nextjs-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3001:3000"
+    networks:
+      - portal
+
+networks:
+  portal:
 
 volumes:
   postgres_data:
