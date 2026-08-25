@@ -33,6 +33,8 @@ export interface Application {
   id: number;
   serviceId: number;
   serviceName: string;
+  applicantId?: number;
+  applicantEmail?: string;
   referenceNumber: string;
   fullName: string;
   dateOfBirth: string;

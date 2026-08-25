@@ -1,0 +1,81 @@
+package com.example.backend.service;
+
+import com.example.backend.dto.ApplicationRequest;
+import com.example.backend.entity.Application;
+import com.example.backend.entity.GovernmentServiceEntity;
+import com.example.backend.entity.ApplicationStatus;
+import com.example.backend.repository.ApplicationRepository;
+import com.example.backend.repository.GovernmentServiceRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class ApplicationService {
+
+    private final ApplicationRepository applicationRepository;
+    private final GovernmentServiceRepository serviceRepository;
+    private final UserService userService;
+
+    public ApplicationService(ApplicationRepository applicationRepository,
+                               GovernmentServiceRepository serviceRepository,
+                               UserService userService) {
+        this.applicationRepository = applicationRepository;
+        this.serviceRepository = serviceRepository;
+        this.userService = userService;
+    }
+
+    @Transactional
+    public Application submit(ApplicationRequest request) {
+        var user = userService.getCurrentUser();
+        GovernmentServiceEntity service = serviceRepository.findById(request.serviceId())
+                .orElseThrow(() -> new RuntimeException("Government service not found"));
+
+        if (service.getStatus().name().equals("INACTIVE")) {
+            throw new RuntimeException("This government service is not accepting applications");
+        }
+
+        if (applicationRepository.existsByUserIdAndServiceId(user.getId(), service.getId())) {
+            throw new IllegalStateException("You have already submitted an application for this service");
+        }
+
+        return applicationRepository.save(new Application(
+                user,
+                service,
+                request.fullName(),
+                request.dateOfBirth(),
+                request.gender(),
+                request.nationalId(),
+                request.phone(),
+                request.address(),
+                request.documentUrls(),
+                request.message()));
+    }
+
+    public List<Application> getMine() {
+        return applicationRepository.findByUserIdOrderByCreatedAtDesc(userService.getCurrentUser().getId());
+    }
+
+    public Application getMineById(Long id) {
+        return applicationRepository.findByIdAndUserId(id, userService.getCurrentUser().getId())
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+    }
+
+    public List<Application> getAll() {
+        return applicationRepository.findAllByOrderByCreatedAtDesc();
+    }
+
+    public Application getById(Long id) {
+        return applicationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+    }
+
+    @Transactional
+    public Application updateStatus(Long id, ApplicationStatus status) {
+        Application application = applicationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+        application.setStatus(status);
+        return applicationRepository.save(application);
+    }
+}

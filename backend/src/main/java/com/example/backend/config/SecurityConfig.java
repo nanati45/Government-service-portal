@@ -71,6 +71,27 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/v1/citizen/**")
                                                 .hasRole("CITIZEN")
 
+                                                .requestMatchers("/api/v1/applications/my/**")
+                                                .hasRole("CITIZEN")
+
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/applications")
+                                                .hasRole("CITIZEN")
+
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/applications")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/applications/*")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers(HttpMethod.PATCH, "/api/v1/applications/*/status")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers("/api/v1/users/me/**")
+                                                .hasAnyRole("CITIZEN", "ADMIN")
+
+                                                .requestMatchers("/api/v1/users/**")
+                                                .hasRole("ADMIN")
+
                                                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                                                 .permitAll()
 

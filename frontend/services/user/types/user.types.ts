@@ -1,5 +1,7 @@
 "use client";
 
+export type UserRole = "ADMIN" | "CITIZEN";
+
 import { create } from "zustand";
 
 interface User {
@@ -7,7 +9,7 @@ interface User {
   fullName: string;
   email: string;
   phone: string;
-  role: "ADMIN" | "CITIZEN";
+  role: UserRole;
 }
 
 interface UserState {
@@ -42,7 +44,7 @@ export interface RegisterResponse {
   fullName: string;
   email: string;
   phone: string;
-  role: "ADMIN" | "CITIZEN";
+  role: UserRole;
 }
 
 export interface LoginRequest {
@@ -57,5 +59,5 @@ export interface LoginResponse {
   fullName: string;
   email: string;
   phone: string;
-  role: "ADMIN" | "CITIZEN";
+  role: UserRole;
 }

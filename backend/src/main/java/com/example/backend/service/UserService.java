@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class UserService {
@@ -64,8 +65,13 @@ public class UserService {
 
     @Transactional
     public User updateUserRole(Long userId, String role) {
+        String normalizedRole = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
+        if (!normalizedRole.equals("CITIZEN") && !normalizedRole.equals("ADMIN")) {
+            throw new IllegalArgumentException("Role must be CITIZEN or ADMIN");
+        }
+
         User user = getUserById(userId);
-        user.setRole(role.toUpperCase());
+        user.setRole(normalizedRole);
         return userRepository.save(user);
     }
 

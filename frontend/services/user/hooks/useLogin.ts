@@ -6,15 +6,12 @@ import { useRouter } from "next/navigation";
 import { loginUser } from "../api/user.api";
 import { useUserStore } from "../store/user.store";
 
-import type {
-  LoginRequest,
-  LoginResponse,
-} from "../types/user.types";
+import type { LoginRequest, LoginResponse } from "../types/user.types";
 
 export const useLogin = () => {
   const router = useRouter();
 
-  const setUser = useUserStore((state) => state.setUser);
+  const setLogin = useUserStore((state) => state.setLogin);
 
   return useMutation<LoginResponse, Error, LoginRequest>({
     mutationFn: loginUser,
@@ -27,7 +24,7 @@ export const useLogin = () => {
       localStorage.setItem("token", data.token);
 
       // Save user to Zustand
-      setUser({
+      setLogin(data.token, {
         id: data.userId,
         fullName: data.fullName,
         email: data.email,

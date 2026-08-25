@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 interface User {
   id: number;
@@ -19,33 +20,39 @@ interface UserState {
   logout: () => void;
 }
 
-export const useUserStore = create<UserState>((set) => ({
-  user: null,
-  token: null,
-
-  // Register / set user
-  setUser: (user) =>
-    set({
-      user,
-    }),
-
-  // Login
-  setLogin: (token, user) =>
-    set({
-      token,
-      user,
-    }),
-
-  // Clear user
-  clearUser: () =>
-    set({
-      user: null,
-    }),
-
-  // Logout
-  logout: () =>
-    set({
+export const useUserStore = create<UserState>()(
+  persist(
+    (set) => ({
       user: null,
       token: null,
+
+      // Register / set user
+      setUser: (user) =>
+        set({
+          user,
+        }),
+
+      // Login
+      setLogin: (token, user) =>
+        set({
+          token,
+          user,
+        }),
+
+      // Clear user
+      clearUser: () =>
+        set({
+          user: null,
+          token: null,
+        }),
+
+      // Logout
+      logout: () =>
+        set({
+          user: null,
+          token: null,
+        }),
     }),
-}));
+    { name: "government-portal-user" },
+  ),
+);

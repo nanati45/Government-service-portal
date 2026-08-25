@@ -2,7 +2,7 @@ const API_BASE_URL = "http://localhost:8080/api/v1";
 
 export const api = async <T>(
   endpoint: string,
-  options?: RequestInit
+  options?: RequestInit,
 ): Promise<T> => {
   const token = localStorage.getItem("token");
 
@@ -22,7 +22,9 @@ export const api = async <T>(
   if (!response.ok) {
     const error = await response.json().catch(() => null);
 
-    throw new Error(error?.message || "Something went wrong");
+    throw new Error(
+      error?.message || `Request failed with status ${response.status}`,
+    );
   }
 
   return response.json();

@@ -31,7 +31,10 @@ import { useGetAllGovernmentServices } from "@/services/government-service/hooks
 import { useMyApplications } from "@/services/application/hooks/useApplications";
 
 // ✅ Import types with 'type' keyword - THIS FIXES THE ERROR
-import type { Application, ApplicationStatus } from "@/services/application/types/application.types";
+import type {
+  Application,
+  ApplicationStatus,
+} from "@/services/application/types/application.types";
 
 export default function CitizenDashboard() {
   const router = useRouter();
@@ -61,7 +64,7 @@ export default function CitizenDashboard() {
   };
 
   const handleApply = (serviceId: number) => {
-    router.push(`/services/${serviceId}`);
+    router.push(`/service/${serviceId}/apply`);
   };
 
   if (!user) {
@@ -75,18 +78,30 @@ export default function CitizenDashboard() {
   const activeServices = services?.filter((s) => s.status === "ACTIVE") || [];
 
   const totalApps = applications.length;
-  const pendingApps = applications.filter((a: Application) => a.status === "PENDING").length;
-  const underReviewApps = applications.filter((a: Application) => a.status === "UNDER_REVIEW").length;
-  const approvedApps = applications.filter((a: Application) => a.status === "APPROVED").length;
-  const completedApps = applications.filter((a: Application) => a.status === "COMPLETED").length;
-  const rejectedApps = applications.filter((a: Application) => a.status === "REJECTED").length;
+  const pendingApps = applications.filter(
+    (a: Application) => a.status === "PENDING",
+  ).length;
+  const underReviewApps = applications.filter(
+    (a: Application) => a.status === "UNDER_REVIEW",
+  ).length;
+  const approvedApps = applications.filter(
+    (a: Application) => a.status === "APPROVED",
+  ).length;
+  const completedApps = applications.filter(
+    (a: Application) => a.status === "COMPLETED",
+  ).length;
+  const rejectedApps = applications.filter(
+    (a: Application) => a.status === "REJECTED",
+  ).length;
 
   const processingApps = pendingApps + underReviewApps;
   const successfulApps = approvedApps + completedApps;
 
   const recentApps = [...applications]
-    .sort((a: Application, b: Application) =>
-      new Date(b.createdAt || "").getTime() - new Date(a.createdAt || "").getTime()
+    .sort(
+      (a: Application, b: Application) =>
+        new Date(b.createdAt || "").getTime() -
+        new Date(a.createdAt || "").getTime(),
     )
     .slice(0, 4);
 
@@ -99,9 +114,19 @@ export default function CitizenDashboard() {
     .toUpperCase();
 
   const navItems = [
-    { href: "/citizen/dashboard", icon: LayoutDashboard, label: "Dashboard", active: true },
+    {
+      href: "/citizen/dashboard",
+      icon: LayoutDashboard,
+      label: "Dashboard",
+      active: true,
+    },
     { href: "/services", icon: Search, label: "Services", active: false },
-    { href: "/citizen/applications", icon: FileText, label: "My Applications", active: false },
+    {
+      href: "/citizen/applications",
+      icon: FileText,
+      label: "My Applications",
+      active: false,
+    },
     { href: "/citizen/profile", icon: User, label: "Profile", active: false },
   ];
 
@@ -212,8 +237,12 @@ export default function CitizenDashboard() {
             </button>
 
             <div className="hidden text-right leading-tight sm:block">
-              <p className="text-sm font-medium text-[#14231C]">{user.fullName}</p>
-              <p className="text-[11px] uppercase tracking-wider text-[#B08D57]">{user.role}</p>
+              <p className="text-sm font-medium text-[#14231C]">
+                {user.fullName}
+              </p>
+              <p className="text-[11px] uppercase tracking-wider text-[#B08D57]">
+                {user.role}
+              </p>
             </div>
 
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0F6B4C] to-[#0C5A3F] text-xs font-semibold text-white shadow-sm shadow-[#0F6B4C]/20">
@@ -337,11 +366,15 @@ export default function CitizenDashboard() {
                 <p className="text-xs text-white/70">Total</p>
               </div>
               <div className="text-center">
-                <p className="text-2xl font-bold text-white">{processingApps}</p>
+                <p className="text-2xl font-bold text-white">
+                  {processingApps}
+                </p>
                 <p className="text-xs text-white/70">Processing</p>
               </div>
               <div className="text-center">
-                <p className="text-2xl font-bold text-white">{successfulApps}</p>
+                <p className="text-2xl font-bold text-white">
+                  {successfulApps}
+                </p>
                 <p className="text-xs text-white/70">Successful</p>
               </div>
             </div>
@@ -417,31 +450,35 @@ export default function CitizenDashboard() {
               </div>
             )}
 
-            {!servicesLoading && !servicesError && activeServices.length === 0 && (
-              <div className="flex min-h-[260px] flex-col items-center justify-center px-6 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0F6B4C]/[0.08] text-[#0F6B4C]">
-                  <FileText size={22} />
+            {!servicesLoading &&
+              !servicesError &&
+              activeServices.length === 0 && (
+                <div className="flex min-h-[260px] flex-col items-center justify-center px-6 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0F6B4C]/[0.08] text-[#0F6B4C]">
+                    <FileText size={22} />
+                  </div>
+                  <h3 className="mt-4 text-sm font-semibold text-[#14231C]">
+                    No services available
+                  </h3>
+                  <p className="mt-1.5 text-[13px] text-[#6B7A72]">
+                    There are currently no active government services.
+                  </p>
                 </div>
-                <h3 className="mt-4 text-sm font-semibold text-[#14231C]">
-                  No services available
-                </h3>
-                <p className="mt-1.5 text-[13px] text-[#6B7A72]">
-                  There are currently no active government services.
-                </p>
-              </div>
-            )}
+              )}
 
-            {!servicesLoading && !servicesError && activeServices.length > 0 && (
-              <div className="grid grid-cols-1 gap-4 p-6 md:grid-cols-2">
-                {activeServices.slice(0, 4).map((service) => (
-                  <ServiceCard
-                    key={service.id}
-                    service={service}
-                    onApply={handleApply}
-                  />
-                ))}
-              </div>
-            )}
+            {!servicesLoading &&
+              !servicesError &&
+              activeServices.length > 0 && (
+                <div className="grid grid-cols-1 gap-4 p-6 md:grid-cols-2">
+                  {activeServices.slice(0, 4).map((service) => (
+                    <ServiceCard
+                      key={service.id}
+                      service={service}
+                      onApply={handleApply}
+                    />
+                  ))}
+                </div>
+              )}
           </div>
 
           {/* My Applications */}
@@ -597,7 +634,8 @@ function ServiceCard({
   };
   onApply: (id: number) => void;
 }) {
-  const docCount = service.requiredDocuments?.split(",").filter(Boolean).length || 0;
+  const docCount =
+    service.requiredDocuments?.split(",").filter(Boolean).length || 0;
 
   return (
     <div className="group rounded-xl border border-[#E7E4DC] bg-white p-5 transition-all hover:border-[#0F6B4C]/30 hover:shadow-lg">
@@ -619,10 +657,12 @@ function ServiceCard({
 
       <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#6B7A72]">
         <div className="flex items-center gap-1.5">
-          <Clock size={13} className="text-[#B08D57]" /> <span>{service.processingTime}</span>
+          <Clock size={13} className="text-[#B08D57]" />{" "}
+          <span>{service.processingTime}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <FileText size={13} className="text-[#B08D57]" /> <span>{docCount} documents</span>
+          <FileText size={13} className="text-[#B08D57]" />{" "}
+          <span>{docCount} documents</span>
         </div>
       </div>
 
@@ -676,10 +716,14 @@ function StatCard({
     <div
       className={`rounded-2xl border ${borders[tint]} bg-white p-5 transition-all hover:shadow-md`}
     >
-      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${tints[tint]}`}>
+      <div
+        className={`flex h-10 w-10 items-center justify-center rounded-xl ${tints[tint]}`}
+      >
         {icon}
       </div>
-      <p className="mt-3 font-serif text-2xl font-semibold text-[#14231C]">{value}</p>
+      <p className="mt-3 font-serif text-2xl font-semibold text-[#14231C]">
+        {value}
+      </p>
       <p className="mt-0.5 text-[12px] text-[#6B7A72]">{title}</p>
     </div>
   );
@@ -725,7 +769,10 @@ function ApplicationItem({
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-3">
             <p className="text-xs text-[#6B7A72]">
-              Ref: <span className="font-mono">{app.referenceNumber || `APP-${app.id}`}</span>
+              Ref:{" "}
+              <span className="font-mono">
+                {app.referenceNumber || `APP-${app.id}`}
+              </span>
             </p>
             <p className="text-xs text-[#6B7A72]">
               {app.submittedAt
@@ -743,7 +790,8 @@ function ApplicationItem({
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${statusStyle}`}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} /> {statusLabel}
+          <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />{" "}
+          {statusLabel}
         </span>
         <button
           onClick={() => router.push(`/citizen/applications/${app.id}`)}
@@ -777,11 +825,14 @@ function TipCard({
 }) {
   const colors = {
     blue: "from-blue-50 to-blue-100/30 border-blue-100 text-blue-600",
-    emerald: "from-emerald-50 to-emerald-100/30 border-emerald-100 text-emerald-600",
+    emerald:
+      "from-emerald-50 to-emerald-100/30 border-emerald-100 text-emerald-600",
   };
 
   return (
-    <div className={`rounded-2xl border bg-gradient-to-br ${colors[color]} p-6`}>
+    <div
+      className={`rounded-2xl border bg-gradient-to-br ${colors[color]} p-6`}
+    >
       <div className="flex items-start gap-4">
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-${color}-500/10`}

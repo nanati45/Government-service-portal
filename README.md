@@ -1,57 +1,26 @@
 # Government Service Portal
 
-A full-stack citizen government-services portal with a Spring Boot REST API, PostgreSQL on Neon, JWT authentication, role-based authorization, Swagger/OpenAPI documentation, and a Next.js frontend.
+A full-stack government service portal for citizens and administrators. Citizens can browse services, submit Resident ID Card applications, upload supporting document references, and track application status. Administrators can manage services, users, applicants, and application status.
 
-## Contents
+## Technology Stack
 
-- [Architecture](#architecture)
-- [Features](#features)
-- [Requirements](#requirements)
-- [Configuration](#configuration)
-- [Run With Docker](#run-with-docker)
-- [Run Without Docker](#run-without-docker)
-- [Database](#database)
-- [Authentication and Authorization](#authentication-and-authorization)
-- [API and Swagger](#api-and-swagger)
-- [Postman Testing](#postman-testing)
-- [Frontend Dependencies](#frontend-dependencies)
-- [Troubleshooting](#troubleshooting)
-- [Project Structure](#project-structure)
+| Layer             | Technology                                     |
+| ----------------- | ---------------------------------------------- |
+| Frontend          | Next.js 16, React 19, TypeScript, Tailwind CSS |
+| Client state      | Zustand with persisted authentication state    |
+| Server state      | TanStack React Query                           |
+| Backend           | Spring Boot 3.1, Java 17                       |
+| Security          | Spring Security and JWT Bearer tokens          |
+| Persistence       | Spring Data JPA and PostgreSQL                 |
+| Database          | Neon PostgreSQL                                |
+| API documentation | Springdoc OpenAPI and Swagger UI               |
+| Packaging         | Docker and Docker Compose                      |
 
-## Architecture
+## Running The Project
 
-| Component | Technology | Local URL |
-| --- | --- | --- |
-| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS | http://localhost:3001 |
-| Backend | Spring Boot 3.1, Java 17, Spring Security, Spring Data JPA | http://localhost:8080 |
-| Database | PostgreSQL hosted by Neon | Remote |
-| API documentation | Springdoc OpenAPI / Swagger UI | http://localhost:8080/swagger-ui/index.html |
+### Docker
 
-Docker exposes the frontend on host port `3001` because port `3000` may already be used by a local Next.js process. The frontend still listens on port `3000` inside its container.
-
-## Features
-
-- Citizen registration and login.
-- JWT token generation and validation.
-- Citizen and administrator roles.
-- Public government-service browsing.
-- Administrator service creation, update, activation, and deletion.
-- User profile and administration endpoints.
-- JPA schema creation/update through Hibernate.
-- Optional idempotent sample-service initialization.
-- CORS support for local frontend ports `3000` and `3001`.
-- Docker multi-stage builds for both applications.
-- Swagger UI with JWT Bearer authentication support.
-
-## Requirements
-
-For Docker: Docker Desktop with Compose, plus a Neon PostgreSQL database and credentials.
-
-For the non-Docker workflow: Java 17, Maven or the included Maven wrapper, Node.js 22 or newer, and npm.
-
-## Configuration
-
-Create a root `.env` file. It is ignored by Git.
+Create a root `.env` file from `.env.example` and fill in the Neon connection values:
 
 ```env
 NEON_DB_URL=jdbc:postgresql://YOUR-NEON-HOST/YOUR-DATABASE?sslmode=require&channel_binding=require
@@ -60,50 +29,40 @@ NEON_DB_PASSWORD=YOUR-NEON-PASSWORD
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001
 ```
 
-Use `.env.example` as the template. Never commit real database credentials. If credentials were exposed, rotate the Neon password and update `.env`.
-
-The backend reads these values through environment-variable placeholders in `backend/src/main/resources/application.properties`.
-
-## Run With Docker
-
-From the repository root:
+Start the complete stack from the repository root:
 
 ```powershell
 docker compose up --build -d
 ```
 
-Open the application at http://localhost:3001 and check the services with:
+Local addresses:
 
-```powershell
-docker compose ps
-```
+- Frontend: http://localhost:3001
+- Backend API: http://localhost:8080/api/v1
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
 
 Useful commands:
 
 ```powershell
+docker compose ps
 docker compose logs -f backend
 docker compose logs -f frontend
 docker compose down
-docker compose build --no-cache
 ```
 
-The Compose file builds both applications, connects them to the same Docker network, publishes backend port `8080`, and publishes frontend port `3001`.
+The Compose stack contains a multi-stage Spring Boot backend image and a multi-stage Next.js standalone image. Frontend and backend are connected through the `portal` Docker network. Neon remains the database provider; no local PostgreSQL container is required.
 
-## Run Without Docker
+### Local Development
 
-Start the backend from `backend`:
+Backend:
 
 ```powershell
+cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Alternatively:
-
-```powershell
-mvn spring-boot:run
-```
-
-Start the frontend in a second terminal:
+Frontend:
 
 ```powershell
 cd frontend
@@ -111,33 +70,70 @@ npm ci
 npm run dev
 ```
 
-The frontend development server normally uses http://localhost:3000. If it uses `3001`, that origin is supported by the backend CORS configuration.
+The frontend dependencies include `@tanstack/react-query`, `lucide-react`, and `zustand`.
 
-## Database
+## Application Workflow
 
-Hibernate uses `spring.jpa.hibernate.ddl-auto=update`. On startup it creates or updates tables represented by the JPA entities, including:
+The Resident ID Card application is available at:
+
+```text
+/service/{serviceId}/apply
+```
+
+The form has three steps:
+
+1. Personal information: full name, date of birth, gender, national ID, phone, and address.
+2. Documents: select one or more supporting files. The current version stores the selected filenames in `documentUrls`.
+3. Review and submit: inspect the complete form before submitting.
+
+The form includes client-side validation. The backend repeats the important validation rules so requests cannot bypass the browser.
+
+On successful submission, the application receives a unique reference number and starts with `PENDING` status.
+
+## Document Storage
+
+The current development implementation stores document names or references in the `documentUrls` field. It does not store binary files in PostgreSQL.
+
+For production, the recommended design is:
+
+1. Upload the file to private object storage such as S3, Supabase Storage, or Cloudinary.
+2. Generate a protected object key or signed URL.
+3. Store the object key or URL in `documentUrls`.
+4. Authorize downloads for the applicant and administrators only.
+
+This keeps database records small and allows document access to be controlled independently.
+
+## Database Schema
+
+Hibernate uses `spring.jpa.hibernate.ddl-auto=update` to create or update the entity tables:
 
 - `users`
 - `government_services`
+- `applications`
 
-`DataInitializer` runs during startup and inserts two sample government services only when they do not already exist. It does not create users. Remove that configuration class if you want a completely empty database during development.
+The `applications` table links each application to one user and one government service. A database unique constraint on `(user_id, service_id)` prevents a citizen from applying for the same service more than once.
 
-Inspect the data in Neon SQL Editor:
+`DataInitializer` adds two sample government services when they are missing. It does not create users or applications.
+
+Useful Neon queries:
 
 ```sql
 SELECT * FROM users;
 SELECT * FROM government_services;
+SELECT * FROM applications;
 ```
-
-`RLS disabled` is a database security status, not a missing-data error. It does not prevent Hibernate from creating tables. Enable Row Level Security separately if database-level per-row policies are required; application JWT authorization and database RLS are separate security layers.
 
 ## Authentication and Authorization
 
-The API uses stateless JWT authentication. Registering or logging in returns a token. Send it on protected requests as:
+Authentication is stateless. Register or log in to receive a JWT, then send it on protected requests:
 
 ```http
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
+
+Registration always creates a `CITIZEN` account. An administrator must be provisioned through a controlled administrative process or database update.
+
+The JWT filter validates the token and reads the current role from the database. This means a role change takes effect without requiring an old token to be trusted with stale role information.
 
 Public routes:
 
@@ -145,41 +141,88 @@ Public routes:
 - `POST /api/v1/auth/login`
 - `GET /api/v1/services`
 - `GET /api/v1/services/**`
-- Swagger/OpenAPI documentation routes.
+- Swagger and OpenAPI documentation routes.
 
-Citizen-protected routes include `/api/v1/citizen/**` and current-user routes under `/api/v1/users/me`.
+Citizen routes:
 
-Administrator-protected routes include service mutations and `/api/v1/admin/**`. Public registration always creates a `CITIZEN`; it cannot create an administrator account.
+- `POST /api/v1/applications`
+- `GET /api/v1/applications/my`
+- `GET /api/v1/applications/my/{id}`
+- `/api/v1/users/me/**`
+- `/api/v1/citizen/**`
 
-The JWT filter validates Bearer tokens. Invalid or missing tokens are not accepted for protected routes. Spring Security returns `401` or `403` according to the request and authorization rule.
+Administrator routes:
 
-## API and Swagger
+- `GET /api/v1/applications`
+- `GET /api/v1/applications/{id}`
+- `PATCH /api/v1/applications/{id}/status`
+- Service create, update, activate, and delete routes.
+- `/api/v1/users/**`
+- `/api/v1/admin/**`
 
-Base API URL:
+## API Reference
+
+### Authentication
 
 ```text
-http://localhost:8080/api/v1
+POST /api/v1/auth/register
+POST /api/v1/auth/login
 ```
 
-Swagger UI:
+### Government Services
 
 ```text
-http://localhost:8080/swagger-ui/index.html
+GET    /api/v1/services
+GET    /api/v1/services/active
+GET    /api/v1/services/inactive
+GET    /api/v1/services/{id}
+POST   /api/v1/services
+PUT    /api/v1/services/{id}
+DELETE /api/v1/services/{id}
+DELETE /api/v1/services/{id}/permanent
+PATCH  /api/v1/services/{id}/activate
 ```
 
-OpenAPI JSON:
+Service mutations require `ADMIN`. Service GET routes are public.
+
+### Applications
 
 ```text
-http://localhost:8080/v3/api-docs
+POST  /api/v1/applications
+GET   /api/v1/applications/my
+GET   /api/v1/applications/my/{id}
+GET   /api/v1/applications
+GET   /api/v1/applications/{id}
+PATCH /api/v1/applications/{id}/status?status=APPROVED
 ```
 
-Swagger documentation is public so it can load without a token. Protected operations still require authorization. In Swagger UI, click **Authorize**, enter the JWT token, and execute the request.
+The first three application routes are citizen-owned routes. The last three are administrator routes.
 
-## Postman Testing
+### Users
 
-### Register
+```text
+GET    /api/v1/users/me
+DELETE /api/v1/users/me
+PUT    /api/v1/users/me/change-password
+GET    /api/v1/users
+GET    /api/v1/users/{id}
+PATCH  /api/v1/users/{id}/role?role=ADMIN
+DELETE /api/v1/users/{id}
+GET    /api/v1/users/search?email=user@example.com
+GET    /api/v1/users/role/{role}
+GET    /api/v1/users/exists?email=user@example.com
+```
 
-`POST http://localhost:8080/api/v1/auth/register`
+Current-user routes require a logged-in user. Administrative user-management routes require `ADMIN`.
+
+## Postman Examples
+
+Register:
+
+```http
+POST http://localhost:8080/api/v1/auth/register
+Content-Type: application/json
+```
 
 ```json
 {
@@ -190,11 +233,12 @@ Swagger documentation is public so it can load without a token. Protected operat
 }
 ```
 
-Set `Content-Type: application/json` and choose Body > raw > JSON.
+Login:
 
-### Login
-
-`POST http://localhost:8080/api/v1/auth/login`
+```http
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+```
 
 ```json
 {
@@ -203,88 +247,86 @@ Set `Content-Type: application/json` and choose Body > raw > JSON.
 }
 ```
 
-Copy the returned `token`. For protected requests, open Postman's **Authorization** tab, select **Bearer Token**, and paste it.
+Copy the returned `token` and choose **Authorization > Bearer Token** in Postman for protected requests.
 
-### Public services
+Submit an application:
 
-```text
-GET http://localhost:8080/api/v1/services
-GET http://localhost:8080/api/v1/services/active
-GET http://localhost:8080/api/v1/services/1
+```http
+POST http://localhost:8080/api/v1/applications
+Authorization: Bearer YOUR_CITIZEN_TOKEN
+Content-Type: application/json
 ```
-
-### Authenticated profile
-
-```text
-GET http://localhost:8080/api/v1/users/me
-```
-
-This requires the Bearer token.
-
-### Administrator operations
-
-Creating, updating, activating, and deleting services requires an `ADMIN` token. Normal registration creates only a `CITIZEN`, so an administrator must be provisioned through a controlled database or administration workflow before testing those operations.
-
-Example create request:
-
-`POST http://localhost:8080/api/v1/services`
 
 ```json
 {
-  "name": "Passport Application",
-  "description": "Apply for a new passport.",
-  "requiredDocuments": "National ID, birth certificate",
-  "processingTime": "15 business days"
+  "serviceId": 1,
+  "fullName": "Test Citizen",
+  "dateOfBirth": "1990-01-15",
+  "gender": "OTHER",
+  "nationalId": "RID123456",
+  "phone": "5551234567",
+  "address": "1 Government Street",
+  "documentUrls": "national-id.pdf,proof-of-address.pdf",
+  "message": "Resident ID application"
 }
 ```
 
-## Frontend Dependencies
+Review all applicants as an administrator:
 
-The frontend uses `@tanstack/react-query` for server state, `lucide-react` for icons, `zustand` for client state, and Next.js, React, TypeScript, and Tailwind CSS.
+```http
+GET http://localhost:8080/api/v1/applications
+Authorization: Bearer YOUR_ADMIN_TOKEN
+```
 
-Install or refresh dependencies:
+Update an application status:
+
+```http
+PATCH http://localhost:8080/api/v1/applications/1/status?status=UNDER_REVIEW
+Authorization: Bearer YOUR_ADMIN_TOKEN
+```
+
+## Frontend Pages
+
+Citizen pages:
+
+- `/dashboard/citizen`
+- `/services`
+- `/service/{id}/apply`
+- `/citizen/applications`
+- `/citizen/applications/{id}`
+- `/citizen/profile`
+
+Administrator pages:
+
+- `/dashboard/admin`
+- `/dashboard/admin/applications`
+- `/dashboard/admin/applications/{id}`
+- `/dashboard/admin/users`
+- `/dashboard/admin/settings`
+
+The desktop sidebar is shared across the dashboard pages and remains visible on application, user, settings, service, profile, and application-detail pages.
+
+## Validation
+
+Frontend build:
 
 ```powershell
 cd frontend
-npm ci
-```
-
-Validate the frontend:
-
-```powershell
 npm run build
-npm run lint
 ```
 
-## Troubleshooting
-
-### CORS error on login
-
-Make sure the browser origin is included in `CORS_ALLOWED_ORIGINS`. The default values are `http://localhost:3000` and `http://localhost:3001`. Rebuild after changing environment values:
+Backend package:
 
 ```powershell
-docker compose up --build -d backend
+cd backend
+.\mvnw.cmd clean package -DskipTests
 ```
 
-### `403` at `http://localhost:8080`
+Docker validation:
 
-The root path is not an API endpoint. Use `/api/v1/services`, Swagger UI, or another documented route.
-
-### Docker hostname such as `a9c0184865bb:3000`
-
-That is an internal container hostname shown in logs. From the host browser use `http://localhost:3001`.
-
-### Empty tables
-
-Tables are created by Hibernate. Government-service sample rows are added by `DataInitializer`; user rows appear after registration. Query Neon directly to confirm the data.
-
-### Database connection failure
-
-Check that `.env` exists at the repository root, the JDBC URL starts with `jdbc:postgresql://`, and the Neon credentials are current. Do not put credentials before the hostname in the JDBC URL.
-
-### Port already in use
-
-Stop the process using port `3000`, or keep the Docker frontend mapping at `3001`. Backend port `8080` must also be available.
+```powershell
+docker compose build
+```
 
 ## Project Structure
 
@@ -294,23 +336,28 @@ Stop the process using port `3000`, or keep the Docker frontend mapping at `3001
 │   ├── Dockerfile
 │   ├── pom.xml
 │   └── src/main/java/com/example/backend/
-│       ├── config/          # CORS, security, OpenAPI, data initialization
+│       ├── config/          # CORS, security, OpenAPI, sample data
 │       ├── controller/      # REST endpoints
-│       ├── dto/             # API request and response models
+│       ├── dto/             # Request and response models
 │       ├── entity/          # JPA entities and enums
+│       ├── exception/        # API error handling
 │       ├── repository/      # Spring Data repositories
-│       ├── security/        # JWT filter
-│       └── service/         # Business and JWT services
+│       ├── security/        # JWT authentication filter
+│       └── service/         # Application and business services
 ├── frontend/
 │   ├── Dockerfile
-│   ├── app/                 # Next.js routes and pages
-│   ├── components/          # Shared UI components
+│   ├── app/                 # Next.js pages and routes
+│   ├── components/          # Shared dashboard UI
 │   └── services/            # API clients, hooks, stores, and types
 ├── .env.example
 ├── docker-compose.yml
 └── README.md
 ```
 
-## License
+## Security Notes
 
-This project does not currently declare a software license.
+- Keep `.env` out of source control.
+- Rotate Neon credentials if they have ever been exposed.
+- Use private object storage for production documents.
+- Use HTTPS and a strong external secret-management strategy in production.
+- Review and enable database Row Level Security when database-level row policies are required.
