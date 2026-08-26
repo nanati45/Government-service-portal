@@ -71,7 +71,6 @@ export default function AdminApplicationsPage() {
   return (
     <main className="min-h-screen bg-[#FAF9F6] px-4 py-8 sm:px-8">
       <section className="mx-auto max-w-7xl">
-        {/* Back */}
         <Link
           href="/dashboard/admin"
           className="inline-flex items-center gap-2 text-sm text-[#0F6B4C] hover:underline"
@@ -81,15 +80,12 @@ export default function AdminApplicationsPage() {
         </Link>
 
         <div className="mx-auto flex max-w-7xl gap-0">
-          {/* Sidebar */}
           <DashboardSidebar
             role="ADMIN"
             active="/dashboard/admin/applications"
           />
 
-          {/* Content */}
           <div className="min-w-0 flex-1 px-4">
-            {/* Header */}
             <div className="mt-6 flex items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-widest text-[#B08D57]">
@@ -110,9 +106,7 @@ export default function AdminApplicationsPage() {
               </span>
             </div>
 
-            {/* Table */}
             <div className="mt-6 overflow-x-auto rounded-2xl border border-[#E7E4DC] bg-white shadow-sm">
-              {/* Loading */}
               {applications.isLoading ? (
                 <div className="flex min-h-48 items-center justify-center">
                   <Loader2
@@ -121,17 +115,14 @@ export default function AdminApplicationsPage() {
                   />
                 </div>
               ) : applications.isError ? (
-                /* Error */
                 <p className="p-6 text-sm text-red-600">
                   {applications.error.message}
                 </p>
               ) : applications.data?.length === 0 ? (
-                /* Empty */
                 <p className="p-8 text-sm text-[#6B7A72]">
                   No applications have been submitted.
                 </p>
               ) : (
-                /* Applications */
                 <table className="w-full min-w-[950px] text-left text-sm">
                   <thead className="border-b border-[#E7E4DC] bg-[#FAF9F6] text-xs uppercase tracking-wider text-[#6B7A72]">
                     <tr>
@@ -167,7 +158,6 @@ export default function AdminApplicationsPage() {
                         key={application.id}
                         className="hover:bg-[#FAF9F6]"
                       >
-                        {/* Applicant */}
                         <td className="px-5 py-4">
                           <p className="font-semibold text-[#14231C]">
                             {application.fullName}
@@ -178,30 +168,25 @@ export default function AdminApplicationsPage() {
                           </p>
                         </td>
 
-                        {/* Service */}
                         <td className="px-5 py-4 text-[#4B5A52]">
                           {application.serviceName}
                         </td>
 
-                        {/* Reference */}
                         <td className="px-5 py-4 font-mono text-xs text-[#0F6B4C]">
                           {application.referenceNumber}
                         </td>
 
-                        {/* Submitted */}
                         <td className="px-5 py-4 text-[#6B7A72]">
                           {new Date(
                             application.submittedAt
                           ).toLocaleDateString()}
                         </td>
 
-                        {/* Status */}
                         <td className="px-5 py-4">
                           <select
                             value={application.status}
                             disabled={statusMutation.isPending}
                             onClick={(event) => {
-                              // Prevent row/button click propagation
                               event.stopPropagation();
                             }}
                             onChange={(event) => {
@@ -226,7 +211,6 @@ export default function AdminApplicationsPage() {
                           </select>
                         </td>
 
-                        {/* Review button */}
                         <td className="px-5 py-4 text-right">
                           <button
                             type="button"
