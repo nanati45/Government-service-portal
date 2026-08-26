@@ -7,37 +7,66 @@ export interface AdminUser {
   email: string;
   phone: string;
   role: UserRole;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export const getAllUsers = () => api<AdminUser[]>("/users");
+export const getAllUsers = () => {
+  console.log("[API] GET /users");
+  return api<AdminUser[]>("/users");
+};
 
-export const getUserById = (id: number) => api<AdminUser>(`/users/${id}`);
+export const getUserById = (id: number) => {
+  console.log("[API] GET /users/" + id);
+  return api<AdminUser>(`/users/${id}`);
+};
 
-export const searchUserByEmail = (email: string) =>
-  api<AdminUser>(`/users/search?email=${encodeURIComponent(email)}`);
+export const searchUserByEmail = (email: string) => {
+  const endpoint = `/users/search?email=${encodeURIComponent(email)}`;
 
-export const getUsersByRole = (role: UserRole) =>
-  api<AdminUser[]>(`/users/role/${role}`);
+  console.log("[API] GET", endpoint);
 
-export const userExists = (email: string) =>
-  api<boolean>(`/users/exists?email=${encodeURIComponent(email)}`);
+  return api<AdminUser>(endpoint);
+};
 
-export const deleteUser = (id: number) =>
-  api<void>(`/users/${id}`, { method: "DELETE" });
+export const getUsersByRole = (role: UserRole) => {
+  const endpoint = `/users/role/${encodeURIComponent(role)}`;
 
-export const deleteMyAccount = () =>
-  api<void>("/users/me", { method: "DELETE" });
+  console.log("[API] GET", endpoint);
 
-export const changeMyPassword = (
-  currentPassword: string,
-  newPassword: string,
-) =>
-  api<void>(
-    `/users/me/change-password?currentPassword=${encodeURIComponent(currentPassword)}&newPassword=${encodeURIComponent(newPassword)}`,
-    { method: "PUT" },
-  );
+  return api<AdminUser[]>(endpoint);
+};
 
-export const updateUserRole = (id: number, role: UserRole) =>
-  api<AdminUser>(`/users/${id}/role?role=${role}`, {
+export const userExists = (email: string) => {
+  const endpoint = `/users/exists?email=${encodeURIComponent(email)}`;
+
+  console.log("[API] GET", endpoint);
+
+  return api<boolean>(endpoint);
+};
+
+export const deleteUser = (id: number) => {
+  const endpoint = `/users/${id}`;
+
+  console.log("[API] DELETE", endpoint);
+
+  return api<void>(endpoint, {
+    method: "DELETE",
+  });
+};
+
+export const updateUserRole = (
+  id: number,
+  role: UserRole,
+) => {
+  const endpoint = `/users/${id}/role?role=${encodeURIComponent(role)}`;
+
+  console.log("[API] PATCH", endpoint, {
+    id,
+    role,
+  });
+
+  return api<AdminUser>(endpoint, {
     method: "PATCH",
   });
+};
