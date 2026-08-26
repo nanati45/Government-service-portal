@@ -1,0 +1,87 @@
+{
+  "id": "/dashboard/citizen",
+  "name": "Resident Services Portal",
+  "short_name": "ResidentID",
+  "description": "Apply for your New Resident ID Card, save progress offline, and track your application status — all from one secure portal.",
+  "start_url": "/dashboard/citizen?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "portrait-primary",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0F6B4C",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["government", "utilities", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/dashboard-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Citizen dashboard showing available services"
+    },
+    {
+      "src": "/screenshots/dashboard-desktop.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Service catalog and application tracking on desktop"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Apply for Resident ID Card",
+      "short_name": "New Application",
+      "description": "Start a new Resident ID Card application",
+      "url": "/services/resident-id/apply?source=pwa",
+      "icons": [
+        {
+          "src": "/icons/shortcut-apply.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Track My Application",
+      "short_name": "Track Status",
+      "description": "Check the status of a submitted application",
+      "url": "/applications/track?source=pwa",
+      "icons": [
+        {
+          "src": "/icons/shortcut-track.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
