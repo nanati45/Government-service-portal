@@ -1,10 +1,10 @@
 "use client";
 
-export type UserRole = "ADMIN" | "CITIZEN";
-
 import { create } from "zustand";
 
-interface User {
+export type UserRole = "ADMIN" | "CITIZEN";
+
+export interface User {
   id: number;
   fullName: string;
   email: string;
@@ -14,20 +14,24 @@ interface User {
 
 interface UserState {
   user: User | null;
-
   setUser: (user: User) => void;
-
   clearUser: () => void;
 }
 
 export const useUserStore = create<UserState>((set) => ({
   user: null,
 
-  setUser: (user) => set({ user }),
+  setUser: (user) =>
+    set({
+      user,
+    }),
 
   clearUser: () => {
     localStorage.removeItem("token");
-    set({ user: null });
+
+    set({
+      user: null,
+    });
   },
 }));
 

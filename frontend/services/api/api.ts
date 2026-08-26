@@ -26,7 +26,7 @@ export const api = async <T>(
 
   const timeout = setTimeout(() => {
     controller.abort();
-  }, 5000);
+  }, 10000);
 
   try {
     const response = await fetch(url, {
@@ -37,22 +37,52 @@ export const api = async <T>(
 
     clearTimeout(timeout);
 
-    if (!response.ok) {
-      const error = await response
-        .json()
-        .catch(() => null);
-
-      throw new Error(
-        error?.message ||
-          `Request failed with status ${response.status}`,
-      );
-    }
-
     if (response.status === 204) {
       return undefined as T;
     }
 
-    return (await response.json()) as T;
+    const contentType =
+      response.headers.get("content-type") || "";
+
+    let responseData: unknown = null;
+
+    if (contentType.includes("application/json")) {
+      responseData = await response.json().catch(() => null);
+    } else {
+      responseData = await response.text().catch(() => null);
+    }
+
+    if (!response.ok) {
+      let message = `Request failed with status ${response.status}`;
+
+      if (
+        typeof responseData === "object" &&
+        responseData !== null
+      ) {
+        const errorData = responseData as {
+          message?: string;
+          error?: string;
+          detail?: string;
+        };
+
+        message =
+          errorData.message ||
+          errorData.error ||
+          errorData.detail ||
+          message;
+      }
+
+      if (
+        typeof responseData === "string" &&
+        responseData.trim()
+      ) {
+        message = responseData;
+      }
+
+      throw new Error(message);
+    }
+
+    return responseData as T;
   } catch (error) {
     clearTimeout(timeout);
 
@@ -71,6 +101,10 @@ export const api = async <T>(
       );
     }
 
-    throw error;
+    if (error instanceof Error) {
+      throw error;
+    }
+
+    throw new Error("Unexpected error occurred.");
   }
 };

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 import { useLogin } from "@/services/user/hooks/useLogin";
 import Modal from "@/components/Modal";
 
@@ -14,6 +15,7 @@ export default function LoginPage() {
   });
 
   const [errorDismissed, setErrorDismissed] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -31,10 +33,13 @@ export default function LoginPage() {
     mutate(form);
   };
 
+  const togglePasswordVisibility = () => {
+    setShowPassword((prev) => !prev);
+  };
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12">
       <div className="w-full max-w-md">
-
         {/* Logo */}
         <div className="mb-8 text-center">
           <Link
@@ -47,7 +52,6 @@ export default function LoginPage() {
 
         {/* Login Card */}
         <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
-
           {/* Header */}
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900">
@@ -60,7 +64,6 @@ export default function LoginPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-
             {/* Email */}
             <div>
               <label
@@ -101,17 +104,32 @@ export default function LoginPage() {
                 </Link>
               </div>
 
-              <input
-                id="password"
-                name="password"
-                type="password"
-                value={form.password}
-                onChange={handleChange}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                required
-                className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100"
-              />
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={form.password}
+                  onChange={handleChange}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  required
+                  className="w-full rounded-lg border border-gray-200 px-4 py-3 pr-12 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                />
+
+                <button
+                  type="button"
+                  onClick={togglePasswordVisibility}
+                  className="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 transition hover:text-gray-600 focus:outline-none"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff size={20} className="transition-colors" />
+                  ) : (
+                    <Eye size={20} className="transition-colors" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Submit */}
@@ -127,7 +145,7 @@ export default function LoginPage() {
           {/* Register */}
           <div className="mt-6 border-t border-gray-100 pt-6 text-center">
             <p className="text-sm text-gray-500">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <Link
                 href="/register"
                 className="font-semibold text-green-600 hover:text-green-700"
