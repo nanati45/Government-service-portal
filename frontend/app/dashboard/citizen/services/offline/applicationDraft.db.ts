@@ -80,3 +80,5 @@ export async function deleteApplicationDraft(
 
   debug(`DELETE → Draft ${id} removed`);
 }
+
+export { getDatabase };
