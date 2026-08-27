@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft,
   Loader2,
   Trash2,
   Search,
@@ -17,7 +15,6 @@ import {
 import { toast } from "sonner";
 import { useUserStore } from "@/services/user/store/user.store";
 import { useAdminUserStore } from "@/services/user/store/admin-user.store";
-import DashboardSidebar from "@/components/DashboardSidebar";
 import {
   useAdminUsers,
   useDeleteAdminUser,
@@ -36,6 +33,19 @@ interface DeleteModalProps {
   isDeleting: boolean;
 }
 
+const C = {
+  ink: "#111827",
+  muted: "#6B7280",
+  line: "#F3F4F6",
+  emerald: "#16A34A",
+  emeraldDark: "#15803D",
+  emeraldLight: "#F0FDF4",
+  gold: "#D97706",
+  bg: "#F9FAFB",
+  red: "#DC2626",
+  redLight: "#FEF2F2",
+};
+
 function DeleteConfirmationModal({
   isOpen,
   onClose,
@@ -49,22 +59,22 @@ function DeleteConfirmationModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-            <Trash2 className="h-6 w-6 text-red-600" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: C.redLight }}>
+            <Trash2 className="h-6 w-6" style={{ color: C.red }} />
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold text-[#14231C]">
+            <h3 className="text-lg font-semibold" style={{ color: C.ink }}>
               Delete User
             </h3>
-            <p className="text-sm text-[#6B7A72]">
+            <p className="text-sm" style={{ color: C.muted }}>
               Are you sure you want to delete <strong>{userName}</strong>?
             </p>
           </div>
         </div>
 
-        <div className="mt-4 rounded-lg bg-red-50 p-3">
-          <p className="text-sm text-red-700">
+        <div className="mt-4 rounded-lg p-3" style={{ backgroundColor: C.redLight }}>
+          <p className="text-sm" style={{ color: C.red }}>
             ⚠️ This action cannot be undone. All user data will be permanently
             removed.
           </p>
@@ -75,7 +85,17 @@ function DeleteConfirmationModal({
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="rounded-lg border border-[#D9D5CA] px-4 py-2 text-sm font-semibold text-[#6B7A72] transition hover:bg-[#FAF9F6] disabled:opacity-50"
+            className="rounded-lg border px-4 py-2 text-sm font-semibold transition disabled:opacity-50"
+            style={{
+              borderColor: "#E5E7EB",
+              color: C.muted,
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = C.bg;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "transparent";
+            }}
           >
             Cancel
           </button>
@@ -84,7 +104,14 @@ function DeleteConfirmationModal({
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-50"
+            style={{ backgroundColor: C.red }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = "#B91C1C";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = C.red;
+            }}
           >
             {isDeleting ? (
               <>
@@ -113,15 +140,15 @@ interface ErrorDisplayProps {
 function ErrorDisplay({ error, onRetry, message }: ErrorDisplayProps) {
   return (
     <div className="flex min-h-48 flex-col items-center justify-center p-6">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-        <AlertCircle className="h-8 w-8 text-red-600" />
+      <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: C.redLight }}>
+        <AlertCircle className="h-8 w-8" style={{ color: C.red }} />
       </div>
 
-      <h3 className="mt-4 text-lg font-semibold text-[#14231C]">
+      <h3 className="mt-4 text-lg font-semibold" style={{ color: C.ink }}>
         Something went wrong
       </h3>
 
-      <p className="mt-2 max-w-md text-center text-sm text-[#6B7A72]">
+      <p className="mt-2 max-w-md text-center text-sm" style={{ color: C.muted }}>
         {message ||
           error?.message ||
           "An unexpected error occurred. Please try again."}
@@ -130,7 +157,14 @@ function ErrorDisplay({ error, onRetry, message }: ErrorDisplayProps) {
       {onRetry && (
         <button
           onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0F6B4C] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0D5A3F]"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition"
+          style={{ backgroundColor: C.emerald }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = C.emeraldDark;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = C.emerald;
+          }}
         >
           <RefreshCw size={16} />
           Try Again
@@ -276,6 +310,7 @@ export default function AdminUsersPage() {
   }, [deleteUserMutation.isError, deleteUserMutation.error]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentPage(1);
   }, [searchEmail, selectedRole]);
 
@@ -492,266 +527,392 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FAF9F6] px-4 py-8 sm:px-8">
-      <section className="mx-auto max-w-7xl">
-        <Link
-          href="/dashboard/admin"
-          className="inline-flex items-center gap-2 text-sm text-[#0F6B4C] hover:underline"
+    <>
+      {/* Page Header */}
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p
+            className="text-xs font-semibold uppercase tracking-widest"
+            style={{ color: C.gold }}
+          >
+            Administration
+          </p>
+          <h1 className="mt-2 text-3xl font-bold" style={{ color: C.ink }}>
+            Users
+          </h1>
+          <p className="mt-1 text-sm" style={{ color: C.muted }}>
+            View registered citizens and manage access roles.
+          </p>
+        </div>
+        <span
+          className="rounded-full px-3 py-1 text-sm font-semibold"
+          style={{
+            backgroundColor: C.emeraldLight,
+            color: C.emerald,
+          }}
         >
-          <ArrowLeft size={16} />
-          Admin dashboard
-        </Link>
+          {totalUsers} total
+        </span>
+      </div>
 
-        <div className="mx-auto flex max-w-7xl gap-0">
-          <DashboardSidebar role="ADMIN" active="/dashboard/admin/users" />
+      {/* Filters */}
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            value={selectedRole}
+            onChange={(e) => {
+              setSelectedRole(e.target.value);
+              if (searchEmail) setSearchEmail("");
+            }}
+            className="rounded-lg border px-4 py-2 text-sm outline-none transition-shadow"
+            style={{
+              borderColor: "#E5E7EB",
+              backgroundColor: "white",
+              color: C.ink,
+            }}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = C.emerald;
+              e.currentTarget.style.boxShadow = `0 0 0 3px ${C.emeraldLight}`;
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = "#E5E7EB";
+              e.currentTarget.style.boxShadow = "none";
+            }}
+          >
+            <option value="ALL">All Roles</option>
+            <option value="CITIZEN">Citizens</option>
+            <option value="ADMIN">Admins</option>
+          </select>
 
-          <div className="min-w-0 flex-1 px-4">
-            <div className="mt-6">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#B08D57]">
-                Administration
-              </p>
+          <form onSubmit={handleSearch} className="flex items-center gap-2">
+            <div className="relative">
+              <input
+                type="email"
+                name="email"
+                placeholder="Search by email..."
+                defaultValue={searchEmail}
+                className="w-64 rounded-lg border px-4 py-2 pl-10 text-sm outline-none transition-shadow"
+                style={{
+                  borderColor: "#E5E7EB",
+                  backgroundColor: "white",
+                  color: C.ink,
+                  placeholderColor: C.muted,
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = C.emerald;
+                  e.currentTarget.style.boxShadow = `0 0 0 3px ${C.emeraldLight}`;
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = "#E5E7EB";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
+              />
 
-              <h1 className="mt-2 font-serif text-3xl font-semibold text-[#14231C]">
-                Users
-              </h1>
-
-              <p className="mt-1 text-sm text-[#6B7A72]">
-                View registered citizens and manage access roles.
-              </p>
+              <Search
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2"
+                style={{ color: C.muted }}
+              />
             </div>
 
-            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center gap-3">
-                <select
-                  value={selectedRole}
-                  onChange={(e) => {
-                    setSelectedRole(e.target.value);
-                    if (searchEmail) setSearchEmail("");
-                  }}
-                  className="rounded-lg border border-[#D9D5CA] bg-white px-4 py-2 text-sm text-[#14231C] focus:outline-none focus:ring-2 focus:ring-[#0F6B4C]"
-                >
-                  <option value="ALL">All Roles</option>
-                  <option value="CITIZEN">Citizens</option>
-                  <option value="ADMIN">Admins</option>
-                </select>
+            <button
+              type="submit"
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-white transition"
+              style={{ backgroundColor: C.emerald }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = C.emeraldDark;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = C.emerald;
+              }}
+            >
+              Search
+            </button>
+          </form>
+        </div>
 
-                <form
-                  onSubmit={handleSearch}
-                  className="flex items-center gap-2"
-                >
-                  <div className="relative">
-                    <input
-                      type="email"
-                      name="email"
-                      placeholder="Search by email..."
-                      defaultValue={searchEmail}
-                      className="w-64 rounded-lg border border-[#D9D5CA] bg-white px-4 py-2 pl-10 text-sm text-[#14231C] placeholder-[#6B7A72] focus:outline-none focus:ring-2 focus:ring-[#0F6B4C]"
-                    />
+        {(searchEmail || selectedRole !== "ALL") && (
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition"
+            style={{
+              borderColor: "#E5E7EB",
+              backgroundColor: "white",
+              color: C.muted,
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = C.bg;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "white";
+            }}
+          >
+            <X size={16} />
+            Clear Filters
+          </button>
+        )}
+      </div>
 
-                    <Search
-                      size={16}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7A72]"
-                    />
-                  </div>
+      {searchEmail && searchResult && (
+        <div
+          className="mt-4 rounded-lg px-4 py-2 text-sm"
+          style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+        >
+          Showing search result for: <strong>{searchEmail}</strong>
+        </div>
+      )}
 
-                  <button
-                    type="submit"
-                    className="rounded-lg bg-[#0F6B4C] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0D5A3F]"
-                  >
-                    Search
-                  </button>
-                </form>
-              </div>
-
-              {(searchEmail || selectedRole !== "ALL") && (
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#D9D5CA] bg-white px-4 py-2 text-sm font-semibold text-[#6B7A72] transition hover:bg-[#FAF9F6]"
-                >
-                  <X size={16} />
-                  Clear Filters
-                </button>
-              )}
+      {/* Users Table */}
+      <div
+        className="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm"
+        style={{ border: `1px solid ${C.line}` }}
+      >
+        {isLoading || (searchEmail && searchQuery.isLoading) ? (
+          <div className="flex min-h-48 items-center justify-center">
+            <Loader2
+              className="h-8 w-8 animate-spin"
+              style={{ color: C.emerald }}
+            />
+            <span className="ml-3 text-sm" style={{ color: C.muted }}>
+              Loading users...
+            </span>
+          </div>
+        ) : isError ? (
+          <ErrorDisplay
+            error={error as Error}
+            onRetry={handleRetry}
+            message="Failed to load users. Please check your connection and try again."
+          />
+        ) : searchEmail && searchQuery.isError ? (
+          <ErrorDisplay
+            error={searchQuery.error as Error}
+            onRetry={() => {
+              searchQuery.refetch();
+              toast.info("Retrying search...", { duration: 2000 });
+            }}
+            message={`Failed to search for user with email: ${searchEmail}`}
+          />
+        ) : displayedUsers.length === 0 ? (
+          <div className="p-12 text-center">
+            <div
+              className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full"
+              style={{ backgroundColor: C.bg }}
+            >
+              <Search size={24} style={{ color: C.muted }} />
             </div>
 
-            {searchEmail && searchResult && (
-              <div className="mt-4 rounded-lg bg-[#E8F5F0] px-4 py-2 text-sm text-[#0F6B4C]">
-                Showing search result for: <strong>{searchEmail}</strong>
-              </div>
-            )}
+            <p className="text-sm font-medium" style={{ color: C.ink }}>
+              No users found
+            </p>
 
-            <div className="mt-6 overflow-x-auto rounded-2xl border border-[#E7E4DC] bg-white shadow-sm">
-              {isLoading || (searchEmail && searchQuery.isLoading) ? (
-                <div className="flex min-h-48 items-center justify-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#0F6B4C]" />
-                  <span className="ml-3 text-sm text-[#6B7A72]">
-                    Loading users...
-                  </span>
-                </div>
-              ) : isError ? (
-                <ErrorDisplay
-                  error={error as Error}
-                  onRetry={handleRetry}
-                  message="Failed to load users. Please check your connection and try again."
-                />
-              ) : searchEmail && searchQuery.isError ? (
-                <ErrorDisplay
-                  error={searchQuery.error as Error}
-                  onRetry={() => {
-                    searchQuery.refetch();
-                    toast.info("Retrying search...", { duration: 2000 });
-                  }}
-                  message={`Failed to search for user with email: ${searchEmail}`}
-                />
-              ) : displayedUsers.length === 0 ? (
-                <div className="p-12 text-center">
-                  <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#FAF9F6]">
-                    <Search size={24} className="text-[#6B7A72]" />
-                  </div>
+            <p className="mt-1 text-sm" style={{ color: C.muted }}>
+              {searchEmail
+                ? "Try a different email address"
+                : "No users match your filters"}
+            </p>
+          </div>
+        ) : (
+          <table className="w-full min-w-[650px] text-left text-sm">
+            <thead
+              className="border-b text-xs uppercase tracking-wider"
+              style={{
+                borderColor: C.line,
+                backgroundColor: C.bg,
+                color: C.muted,
+              }}
+            >
+              <tr>
+                <th className="px-5 py-4">Name</th>
+                <th className="px-5 py-4">Email</th>
+                <th className="px-5 py-4">Phone</th>
+                <th className="px-5 py-4">Role</th>
+                <th className="px-5 py-4">Action</th>
+              </tr>
+            </thead>
 
-                  <p className="text-sm font-medium text-[#14231C]">
-                    No users found
-                  </p>
+            <tbody className="divide-y" style={{ borderColor: C.line }}>
+              {displayedUsers.map((account) => (
+                <tr
+                  key={account.id}
+                  className="transition hover:bg-[#F9FAFB]"
+                >
+                  <td className="px-5 py-4 font-semibold" style={{ color: C.ink }}>
+                    {account.fullName}
+                  </td>
 
-                  <p className="mt-1 text-sm text-[#6B7A72]">
-                    {searchEmail
-                      ? "Try a different email address"
-                      : "No users match your filters"}
-                  </p>
-                </div>
+                  <td className="px-5 py-4" style={{ color: "#374151" }}>
+                    {account.email}
+                  </td>
+
+                  <td className="px-5 py-4" style={{ color: C.muted }}>
+                    {account.phone || "Not provided"}
+                  </td>
+
+                  <td className="px-5 py-4">
+                    <select
+                      value={account.role}
+                      disabled={
+                        roleMutation.isPending ||
+                        account.id === user.id
+                      }
+                      onChange={(event) =>
+                        handleRoleChange(
+                          account.id,
+                          event.target.value as UserRole
+                        )
+                      }
+                      className="rounded-lg border px-2 py-2 text-xs font-semibold outline-none transition-shadow disabled:opacity-50"
+                      style={{
+                        borderColor: "#E5E7EB",
+                        backgroundColor: "white",
+                        color: C.ink,
+                      }}
+                      onFocus={(e) => {
+                        e.currentTarget.style.borderColor = C.emerald;
+                        e.currentTarget.style.boxShadow = `0 0 0 2px ${C.emeraldLight}`;
+                      }}
+                      onBlur={(e) => {
+                        e.currentTarget.style.borderColor = "#E5E7EB";
+                        e.currentTarget.style.boxShadow = "none";
+                      }}
+                    >
+                      <option value="CITIZEN">Citizen</option>
+                      <option value="ADMIN">Admin</option>
+                    </select>
+                  </td>
+
+                  <td className="px-5 py-4">
+                    <button
+                      type="button"
+                      disabled={
+                        deleteUserMutation.isPending ||
+                        account.id === user.id
+                      }
+                      onClick={() =>
+                        handleDeleteClick(
+                          account.id,
+                          account.fullName
+                        )
+                      }
+                      className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition disabled:opacity-50"
+                      style={{
+                        borderColor: "#FECACA",
+                        color: C.red,
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = C.redLight;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = "transparent";
+                      }}
+                    >
+                      <Trash2 size={14} />
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {/* Pagination */}
+      {!searchEmail && totalUsers > 0 && (
+        <div className="mt-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="text-sm" style={{ color: C.muted }}>
+            Showing {(currentPage - 1) * itemsPerPage + 1} -{" "}
+            {Math.min(currentPage * itemsPerPage, totalUsers)} of{" "}
+            {totalUsers} users
+            {selectedRole !== "ALL" &&
+              ` with role: ${selectedRole}`}
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="rounded-lg border px-3 py-2 text-sm transition disabled:opacity-50"
+              style={{
+                borderColor: "#E5E7EB",
+                color: C.muted,
+              }}
+              onMouseEnter={(e) => {
+                if (currentPage !== 1) {
+                  e.currentTarget.style.backgroundColor = C.bg;
+                }
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "transparent";
+              }}
+            >
+              <ChevronLeft size={16} />
+            </button>
+
+            {getPageNumbers().map((page, index) =>
+              page === "..." ? (
+                <span
+                  key={`dots-${index}`}
+                  className="px-2 text-sm"
+                  style={{ color: C.muted }}
+                >
+                  ...
+                </span>
               ) : (
-                <table className="w-full min-w-[650px] text-left text-sm">
-                  <thead className="border-b border-[#E7E4DC] bg-[#FAF9F6] text-xs uppercase tracking-wider text-[#6B7A72]">
-                    <tr>
-                      <th className="px-5 py-4">Name</th>
-                      <th className="px-5 py-4">Email</th>
-                      <th className="px-5 py-4">Phone</th>
-                      <th className="px-5 py-4">Role</th>
-                      <th className="px-5 py-4">Action</th>
-                    </tr>
-                  </thead>
-
-                  <tbody className="divide-y divide-[#EFEDE6]">
-                    {displayedUsers.map((account) => (
-                      <tr
-                        key={account.id}
-                        className="transition hover:bg-[#FAF9F6]"
-                      >
-                        <td className="px-5 py-4 font-semibold text-[#14231C]">
-                          {account.fullName}
-                        </td>
-
-                        <td className="px-5 py-4 text-[#4B5A52]">
-                          {account.email}
-                        </td>
-
-                        <td className="px-5 py-4 text-[#6B7A72]">
-                          {account.phone || "Not provided"}
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <select
-                            value={account.role}
-                            disabled={
-                              roleMutation.isPending ||
-                              account.id === user.id
-                            }
-                            onChange={(event) =>
-                              handleRoleChange(
-                                account.id,
-                                event.target.value as UserRole
-                              )
-                            }
-                            className="rounded-lg border border-[#D9D5CA] bg-white px-2 py-2 text-xs font-semibold text-[#14231C] focus:outline-none focus:ring-2 focus:ring-[#0F6B4C] disabled:opacity-50"
-                          >
-                            <option value="CITIZEN">Citizen</option>
-                            <option value="ADMIN">Admin</option>
-                          </select>
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <button
-                            type="button"
-                            disabled={
-                              deleteUserMutation.isPending ||
-                              account.id === user.id
-                            }
-                            onClick={() =>
-                              handleDeleteClick(
-                                account.id,
-                                account.fullName
-                              )
-                            }
-                            className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-                          >
-                            <Trash2 size={14} />
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-
-            {!searchEmail && totalUsers > 0 && (
-              <div className="mt-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
-                <div className="text-sm text-[#6B7A72]">
-                  Showing {(currentPage - 1) * itemsPerPage + 1} -{" "}
-                  {Math.min(currentPage * itemsPerPage, totalUsers)} of{" "}
-                  {totalUsers} users
-                  {selectedRole !== "ALL" &&
-                    ` with role: ${selectedRole}`}
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => goToPage(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    className="rounded-lg border border-[#D9D5CA] px-3 py-2 text-sm text-[#6B7A72] transition hover:bg-[#FAF9F6] disabled:opacity-50 disabled:hover:bg-transparent"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-
-                  {getPageNumbers().map((page, index) =>
-                    page === "..." ? (
-                      <span
-                        key={`dots-${index}`}
-                        className="px-2 text-sm text-[#6B7A72]"
-                      >
-                        ...
-                      </span>
-                    ) : (
-                      <button
-                        key={page}
-                        onClick={() => goToPage(page as number)}
-                        className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                          currentPage === page
-                            ? "bg-[#0F6B4C] text-white"
-                            : "text-[#6B7A72] hover:bg-[#FAF9F6]"
-                        }`}
-                      >
-                        {page}
-                      </button>
-                    )
-                  )}
-
-                  <button
-                    onClick={() => goToPage(currentPage + 1)}
-                    disabled={currentPage === totalPages}
-                    className="rounded-lg border border-[#D9D5CA] px-3 py-2 text-sm text-[#6B7A72] transition hover:bg-[#FAF9F6] disabled:opacity-50 disabled:hover:bg-transparent"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-              </div>
+                <button
+                  key={page}
+                  onClick={() => goToPage(page as number)}
+                  className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                    currentPage === page
+                      ? "text-white"
+                      : ""
+                  }`}
+                  style={
+                    currentPage === page
+                      ? { backgroundColor: C.emerald }
+                      : { color: C.muted }
+                  }
+                  onMouseEnter={(e) => {
+                    if (currentPage !== page) {
+                      e.currentTarget.style.backgroundColor = C.bg;
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (currentPage !== page) {
+                      e.currentTarget.style.backgroundColor = "transparent";
+                    }
+                  }}
+                >
+                  {page}
+                </button>
+              )
             )}
+
+            <button
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="rounded-lg border px-3 py-2 text-sm transition disabled:opacity-50"
+              style={{
+                borderColor: "#E5E7EB",
+                color: C.muted,
+              }}
+              onMouseEnter={(e) => {
+                if (currentPage !== totalPages) {
+                  e.currentTarget.style.backgroundColor = C.bg;
+                }
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "transparent";
+              }}
+            >
+              <ChevronRight size={16} />
+            </button>
           </div>
         </div>
-      </section>
+      )}
 
+      {/* Delete Confirmation Modal */}
       <DeleteConfirmationModal
         isOpen={deleteModalOpen}
         onClose={handleCloseDeleteModal}
@@ -759,6 +920,6 @@ export default function AdminUsersPage() {
         userName={userToDelete?.name || "this user"}
         isDeleting={deleteUserMutation.isPending}
       />
-    </main>
+    </>
   );
 }

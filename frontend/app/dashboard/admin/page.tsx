@@ -1,32 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-
-import {
-  LayoutDashboard,
-  Users,
-  FileText,
-  Settings,
-  LogOut,
-  Plus,
-  X,
-  Loader2,
-  CheckCircle,
-  AlertCircle,
-  Pencil,
-  Trash2,
-  RotateCcw,
-  Eye,
-  Search,
-  Power,
-  ShieldAlert,
-  Clock,
-} from "lucide-react";
-
+import { useState, useEffect, useMemo } from "react";
 import { useUserStore } from "@/services/user/store/user.store";
-
 import {
   useGetAllGovernmentServices,
   useGetActiveGovernmentServices,
@@ -43,6 +18,26 @@ import type {
   GovernmentServiceResponse,
 } from "@/services/government-service/types/government-service.types";
 
+import {
+  FileText,
+  CheckCircle2,
+  Power,
+  TrendingUp,
+  TrendingDown,
+  ArrowUpRight,
+  Search,
+  Eye,
+  Pencil,
+  RotateCcw,
+  Trash2,
+  Clock,
+  Plus,
+  X,
+  Loader2,
+  AlertCircle,
+  ShieldAlert,
+} from "lucide-react";
+
 type ModalType =
   | "create"
   | "edit"
@@ -53,27 +48,77 @@ type ModalType =
 
 type FilterType = "ALL" | "ACTIVE" | "INACTIVE";
 
-/* =====================================================
-   PALETTE (single source of truth for the refresh)
-   bg      #FAF9F6  page background, warm paper
-   panel   #FFFFFF  cards / surfaces
-   ink     #14231C  primary text (deep forest, not pure black)
-   muted   #6B7A72  secondary text
-   line    #E7E4DC  hairline borders
-   emerald #0F6B4C  primary brand / active state
-   gold    #B08D57  eyebrow / ceremonial accent
-   amber   #A16207  inactive-state accent
-   red     #B3261E  destructive
-===================================================== */
+const C = {
+  bg: "#F9FAFB",
+  panel: "#FFFFFF",
+  ink: "#111827",
+  muted: "#6B7280",
+  faint: "#9CA3AF",
+  line: "#F3F4F6",
+  emerald: "#16A34A",
+  emeraldDark: "#15803D",
+  emeraldLight: "#F0FDF4",
+  gold: "#D97706",
+  amber: "#D97706",
+  red: "#DC2626",
+};
 
-export default function AdminDashboard() {
-  const router = useRouter();
-  const pathname = usePathname();
+const weeklyRequests = [
+  { label: "Mon", value: 42 },
+  { label: "Tue", value: 58 },
+  { label: "Wed", value: 51 },
+  { label: "Thu", value: 67 },
+  { label: "Fri", value: 74 },
+  { label: "Sat", value: 33 },
+  { label: "Sun", value: 21 },
+];
 
+const recentActivity = [
+  {
+    id: "a1",
+    icon: FileText,
+    title: "New service created",
+    detail: '"Business License Renewal" was added',
+    time: "12 min ago",
+    tint: "emerald" as const,
+  },
+  {
+    id: "a2",
+    icon: FileText,
+    title: "New resident registered",
+    detail: "Selamawit G. created an account",
+    time: "48 min ago",
+    tint: "gold" as const,
+  },
+  {
+    id: "a3",
+    icon: CheckCircle2,
+    title: "Application approved",
+    detail: "Resident ID #10432 marked complete",
+    time: "1 hr ago",
+    tint: "emerald" as const,
+  },
+  {
+    id: "a4",
+    icon: Power,
+    title: "Service deactivated",
+    detail: '"Weekend Permit Desk" set to inactive',
+    time: "3 hrs ago",
+    tint: "amber" as const,
+  },
+  {
+    id: "a5",
+    icon: FileText,
+    title: "Reminder sent",
+    detail: "24 pending applications flagged for review",
+    time: "Yesterday",
+    tint: "gold" as const,
+  },
+];
+
+export default function AdminDashboardPage() {
   const user = useUserStore((state) => state.user);
-  const clearUser = useUserStore((state) => state.clearUser);
 
-  // Queries
   const {
     data: services = [],
     isLoading,
@@ -85,14 +130,12 @@ export default function AdminDashboard() {
   const { refetch: refetchActive } = useGetActiveGovernmentServices();
   const { refetch: refetchInactive } = useGetInactiveGovernmentServices();
 
-  // Mutations
   const createMutation = useCreateGovernmentService();
   const updateMutation = useUpdateGovernmentService();
   const deleteMutation = useDeleteGovernmentService();
   const activateMutation = useActivateGovernmentService();
   const permanentDeleteMutation = usePermanentlyDeleteGovernmentService();
 
-  // State
   const [modal, setModal] = useState<ModalType>(null);
   const [selectedService, setSelectedService] =
     useState<GovernmentServiceResponse | null>(null);
@@ -109,21 +152,6 @@ export default function AdminDashboard() {
     processingTime: "",
   });
 
-  /**
-   * -------------------------
-   * LOGOUT
-   * -------------------------
-   */
-  const handleLogout = () => {
-    clearUser();
-    router.push("/login");
-  };
-
-  /**
-   * -------------------------
-   * FORM HANDLERS
-   * -------------------------
-   */
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -133,11 +161,6 @@ export default function AdminDashboard() {
     }));
   };
 
-  /**
-   * -------------------------
-   * MODAL OPENERS
-   * -------------------------
-   */
   const openCreateModal = () => {
     setForm({
       name: "",
@@ -175,11 +198,6 @@ export default function AdminDashboard() {
     setModal("permanentDelete");
   };
 
-  /**
-   * -------------------------
-   * CLOSE MODAL
-   * -------------------------
-   */
   const closeModal = () => {
     if (
       createMutation.isPending ||
@@ -194,11 +212,6 @@ export default function AdminDashboard() {
     setSelectedService(null);
   };
 
-  /**
-   * -------------------------
-   * CREATE
-   * -------------------------
-   */
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -217,7 +230,7 @@ export default function AdminDashboard() {
         });
         refetchAll();
       },
-      onError: (err: any) => {
+      onError: (err: Error) => {
         setToast({
           type: "error",
           message: err?.message || "Failed to create service.",
@@ -226,11 +239,6 @@ export default function AdminDashboard() {
     });
   };
 
-  /**
-   * -------------------------
-   * UPDATE
-   * -------------------------
-   */
   const handleUpdate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedService) return;
@@ -249,7 +257,7 @@ export default function AdminDashboard() {
           closeModal();
           refetchAll();
         },
-        onError: (err: any) => {
+        onError: (err: Error) => {
           setToast({
             type: "error",
             message: err?.message || "Failed to update service.",
@@ -259,11 +267,6 @@ export default function AdminDashboard() {
     );
   };
 
-  /**
-   * -------------------------
-   * ACTIVATE
-   * -------------------------
-   */
   const handleActivate = (service: GovernmentServiceResponse) => {
     activateMutation.mutate(service.id, {
       onSuccess: () => {
@@ -275,7 +278,7 @@ export default function AdminDashboard() {
         refetchActive();
         refetchInactive();
       },
-      onError: (err: any) => {
+      onError: (err: Error) => {
         setToast({
           type: "error",
           message: err?.message || "Failed to activate service.",
@@ -284,11 +287,6 @@ export default function AdminDashboard() {
     });
   };
 
-  /**
-   * -------------------------
-   * SOFT DELETE (DEACTIVATE)
-   * -------------------------
-   */
   const handleDeactivate = () => {
     if (!selectedService) return;
 
@@ -303,7 +301,7 @@ export default function AdminDashboard() {
         refetchActive();
         refetchInactive();
       },
-      onError: (err: any) => {
+      onError: (err: Error) => {
         setToast({
           type: "error",
           message: err?.message || "Failed to deactivate service.",
@@ -312,11 +310,6 @@ export default function AdminDashboard() {
     });
   };
 
-  /**
-   * -------------------------
-   * PERMANENT DELETE
-   * -------------------------
-   */
   const handlePermanentDelete = () => {
     if (!selectedService) return;
 
@@ -331,7 +324,7 @@ export default function AdminDashboard() {
         refetchActive();
         refetchInactive();
       },
-      onError: (err: any) => {
+      onError: (err: Error) => {
         setToast({
           type: "error",
           message: err?.message || "Failed to permanently delete service.",
@@ -340,11 +333,6 @@ export default function AdminDashboard() {
     });
   };
 
-  /**
-   * -------------------------
-   * SEARCH + FILTER
-   * -------------------------
-   */
   const filteredServices = useMemo(() => {
     return services.filter((service) => {
       const matchesFilter = filter === "ALL" || service.status === filter;
@@ -358,344 +346,492 @@ export default function AdminDashboard() {
     });
   }, [services, filter, search]);
 
-  /**
-   * -------------------------
-   * STATS
-   * -------------------------
-   */
   const totalServices = services.length;
-  const activeServices = services.filter((service) => service.status === "ACTIVE").length;
-  const inactiveServices = services.filter((service) => service.status === "INACTIVE").length;
+  const activeServices = services.filter(
+    (service) => service.status === "ACTIVE"
+  ).length;
+  const inactiveServices = services.filter(
+    (service) => service.status === "INACTIVE"
+  ).length;
 
-  /**
-   * -------------------------
-   * TOAST
-   * -------------------------
-   */
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(timer);
   }, [toast]);
 
-  /**
-   * -------------------------
-   * NAVIGATION
-   * -------------------------
-   */
-  const navItems = [
-    { href: "/dashboard/admin", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/dashboard/admin/applications", icon: FileText, label: "Applications" },
-    { href: "/dashboard/admin/users", icon: Users, label: "Users" },
-    { href: "/dashboard/admin/settings", icon: Settings, label: "Settings" },
-  ];
+  const todayLabel = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
 
-  const initials = (user?.fullName || "Administrator")
-    .split(" ")
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  const weeklyTotal = weeklyRequests.reduce((sum, day) => sum + day.value, 0);
+  const weeklyMax = Math.max(...weeklyRequests.map((day) => day.value));
 
-  /**
-   * -------------------------
-   * RENDER
-   * -------------------------
-   */
   return (
-    <main className="min-h-screen bg-[#FAF9F6]">
-      {/* HEADER */}
-      <header className="sticky top-0 z-40 border-b border-[#E7E4DC] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-10">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F6B4C] font-serif text-sm font-semibold text-white">
-              G
+    <>
+      {/* Page Header */}
+      <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em]"
+            style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+          >
+            <FileText size={12} />
+            Admin Portal
+          </span>
+          <h1
+            className="mt-3 text-[1.85rem] font-bold leading-tight"
+            style={{ color: C.ink }}
+          >
+            Dashboard
+          </h1>
+          <p className="mt-1.5 text-[14px]" style={{ color: C.muted }}>
+            Welcome back,{" "}
+            <span className="font-medium" style={{ color: C.ink }}>
+              {user?.fullName || "Administrator"}
             </span>
-            <span className="font-serif text-lg font-semibold tracking-tight text-[#14231C]">
-              Gov<span className="text-[#0F6B4C]">Portal</span>
-            </span>
-          </Link>
-          <div className="flex items-center gap-4">
-            <div className="hidden text-right leading-tight sm:block">
-              <p className="text-sm font-medium text-[#14231C]">
-                {user?.fullName || "Administrator"}
-              </p>
-              <p className="text-[11px] uppercase tracking-wider text-[#B08D57]">
-                {user?.role || "ADMIN"}
-              </p>
-            </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0F6B4C]/10 text-xs font-semibold text-[#0F6B4C]">
-              {initials}
-            </span>
-            <button
-              onClick={handleLogout}
-              title="Logout"
-              className="rounded-lg border border-[#E7E4DC] p-2.5 text-[#6B7A72] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-            >
-              <LogOut size={16} />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto flex max-w-7xl">
-        {/* SIDEBAR */}
-        <aside className="sticky top-16 hidden h-[calc(100vh-64px)] w-56 shrink-0 border-r border-[#E7E4DC] bg-white/40 px-4 py-8 md:block">
-          <p className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-widest text-[#6B7A72]">
-            Menu
+            . Here&apos;s what&apos;s happening today.
           </p>
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors ${
-                    isActive
-                      ? "bg-[#0F6B4C] text-white shadow-sm shadow-[#0F6B4C]/20"
-                      : "text-[#4B5A52] hover:bg-[#0F6B4C]/[0.06] hover:text-[#14231C]"
-                  }`}
-                >
-                  <item.icon size={16} strokeWidth={isActive ? 2.25 : 1.75} />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </aside>
-
-        {/* MAIN */}
-        <section className="min-w-0 flex-1 px-6 py-10 lg:px-10">
-          {/* WELCOME */}
-          <div className="mb-9">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#B08D57]">
-              Admin Portal
-            </p>
-            <h1 className="mt-1.5 font-serif text-[28px] font-semibold leading-tight text-[#14231C]">
-              Dashboard
-            </h1>
-            <p className="mt-1.5 text-sm text-[#6B7A72]">
-              Welcome back,{" "}
-              <span className="font-medium text-[#14231C]">
-                {user?.fullName || "Administrator"}
-              </span>
-              . Here's what's happening with your services.
-            </p>
-          </div>
-
-          {/* STATISTICS */}
-          <div className="mb-9 grid grid-cols-1 gap-5 sm:grid-cols-3">
-            <StatCard
-              title="Total Services"
-              value={totalServices}
-              icon={<FileText size={19} />}
-              tint="neutral"
-            />
-            <StatCard
-              title="Active Services"
-              value={activeServices}
-              icon={<CheckCircle size={19} />}
-              tint="emerald"
-            />
-            <StatCard
-              title="Inactive Services"
-              value={inactiveServices}
-              icon={<Power size={19} />}
-              tint="amber"
-            />
-          </div>
-
-          {/* SERVICES */}
-          <div className="overflow-hidden rounded-2xl border border-[#E7E4DC] bg-white shadow-sm shadow-black/[0.02]">
-            {/* HEADER */}
-            <div className="flex flex-col gap-4 border-b border-[#E7E4DC] px-7 py-6 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <h2 className="text-[16px] font-semibold text-[#14231C]">
-                  Government Services
-                </h2>
-                <p className="mt-1 text-[13px] text-[#6B7A72]">
-                  Create, update, activate and manage government services.
-                </p>
-              </div>
-              <button
-                onClick={openCreateModal}
-                className="flex items-center justify-center gap-1.5 rounded-lg bg-[#0F6B4C] px-4 py-2.5 text-[13px] font-medium text-white shadow-sm shadow-[#0F6B4C]/20 transition-colors hover:bg-[#0C5A3F]"
-              >
-                <Plus size={15} />
-                Create Service
-              </button>
-            </div>
-
-            {/* SEARCH */}
-            <div className="flex flex-col gap-3 border-b border-[#E7E4DC] bg-[#FAF9F6]/60 px-7 py-5 md:flex-row md:items-center md:justify-between">
-              <div className="relative w-full md:max-w-sm">
-                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7A72]" />
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search services..."
-                  className="w-full rounded-lg border border-[#E7E4DC] bg-white py-2.5 pl-10 pr-3 text-sm text-[#14231C] outline-none transition-shadow placeholder:text-[#9AA69E] focus:border-[#0F6B4C] focus:ring-4 focus:ring-[#0F6B4C]/10"
-                />
-              </div>
-              <div className="flex rounded-lg border border-[#E7E4DC] bg-white p-1">
-                {(["ALL", "ACTIVE", "INACTIVE"] as FilterType[]).map((item) => (
-                  <button
-                    key={item}
-                    onClick={() => setFilter(item)}
-                    className={`rounded-md px-3.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors ${
-                      filter === item
-                        ? "bg-[#0F6B4C] text-white"
-                        : "text-[#6B7A72] hover:text-[#14231C]"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* LOADING */}
-            {isLoading && (
-              <div className="flex min-h-[320px] items-center justify-center">
-                <div className="flex items-center gap-2.5 text-sm text-[#6B7A72]">
-                  <Loader2 size={18} className="animate-spin text-[#0F6B4C]" />
-                  Loading services...
-                </div>
-              </div>
-            )}
-
-            {/* ERROR */}
-            {isError && (
-              <div className="p-7">
-                <div className="flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 p-5 text-red-700">
-                  <AlertCircle size={18} className="mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-sm font-medium">Failed to load services</p>
-                    <p className="mt-1 text-xs text-red-600/80">{error?.message || "Something went wrong."}</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* EMPTY */}
-            {!isLoading && !isError && filteredServices.length === 0 && (
-              <div className="flex min-h-[320px] flex-col items-center justify-center px-6 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0F6B4C]/[0.08] text-[#0F6B4C]">
-                  <FileText size={22} />
-                </div>
-                <h3 className="mt-4 text-sm font-semibold text-[#14231C]">No services found</h3>
-                <p className="mt-1.5 text-[13px] text-[#6B7A72]">
-                  Try changing your search or filter.
-                </p>
-              </div>
-            )}
-
-            {/* TABLE */}
-            {!isLoading && !isError && filteredServices.length > 0 && (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[1050px] border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#E7E4DC] bg-[#FAF9F6]">
-                      {["ID", "Service", "Description", "Documents", "Processing", "Status", "Actions"].map(
-                        (column) => (
-                          <th
-                            key={column}
-                            className="px-5 py-3.5 text-left text-[10px] font-semibold uppercase tracking-widest text-[#6B7A72]"
-                          >
-                            {column}
-                          </th>
-                        )
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EFEDE6]">
-                    {filteredServices.map((service) => (
-                      <tr key={service.id} className="group transition-colors hover:bg-[#0F6B4C]/[0.03]">
-                        <td className="px-5 py-4 text-xs font-medium text-[#9AA69E]">#{service.id}</td>
-                        <td className="max-w-[180px] px-5 py-4">
-                          <p className="truncate text-[13px] font-semibold text-[#14231C]">{service.name}</p>
-                        </td>
-                        <td className="max-w-[220px] px-5 py-4">
-                          <p className="truncate text-[13px] text-[#6B7A72]">{service.description}</p>
-                        </td>
-                        <td className="max-w-[220px] px-5 py-4">
-                          <p className="truncate text-[13px] text-[#6B7A72]">{service.requiredDocuments}</p>
-                        </td>
-                        <td className="whitespace-nowrap px-5 py-4">
-                          <span className="inline-flex items-center gap-1.5 text-[13px] text-[#4B5A52]">
-                            <Clock size={13} className="text-[#B08D57]" />
-                            {service.processingTime}
-                          </span>
-                        </td>
-                        <td className="px-5 py-4">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                              service.status === "ACTIVE"
-                                ? "bg-[#0F6B4C]/10 text-[#0F6B4C]"
-                                : "bg-[#A16207]/10 text-[#A16207]"
-                            }`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                service.status === "ACTIVE" ? "bg-[#0F6B4C]" : "bg-[#A16207]"
-                              }`}
-                            />
-                            {service.status}
-                          </span>
-                        </td>
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-1 opacity-70 transition-opacity group-hover:opacity-100">
-                            <ActionButton title="View" onClick={() => openViewModal(service)}>
-                              <Eye size={15} />
-                            </ActionButton>
-                            <ActionButton title="Edit" onClick={() => openEditModal(service)}>
-                              <Pencil size={15} />
-                            </ActionButton>
-                            {service.status === "INACTIVE" ? (
-                              <ActionButton
-                                title="Activate"
-                                onClick={() => handleActivate(service)}
-                                disabled={activateMutation.isPending}
-                              >
-                                <RotateCcw size={15} />
-                              </ActionButton>
-                            ) : (
-                              <ActionButton
-                                title="Deactivate"
-                                onClick={() => openDeleteModal(service)}
-                                disabled={deleteMutation.isPending}
-                              >
-                                <Power size={15} />
-                              </ActionButton>
-                            )}
-                            {service.status === "INACTIVE" && (
-                              <ActionButton
-                                title="Permanent delete"
-                                danger
-                                onClick={() => openPermanentDeleteModal(service)}
-                                disabled={permanentDeleteMutation.isPending}
-                              >
-                                <Trash2 size={15} />
-                              </ActionButton>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </section>
+        </div>
+        <p className="text-[13px] font-medium" style={{ color: C.faint }}>
+          {todayLabel}
+        </p>
       </div>
 
-      {/* CREATE / EDIT MODAL */}
+      {/* Stats Cards */}
+      <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <StatCard
+          title="Total Services"
+          value={totalServices}
+          icon={<FileText size={17} strokeWidth={1.75} />}
+          tint="neutral"
+          trendLabel="+3 this month"
+          trendUp
+        />
+        <StatCard
+          title="Active Services"
+          value={activeServices}
+          icon={<CheckCircle2 size={17} strokeWidth={1.75} />}
+          tint="emerald"
+          trendLabel="+5.2% uptime"
+          trendUp
+        />
+        <StatCard
+          title="Inactive Services"
+          value={inactiveServices}
+          icon={<Power size={17} strokeWidth={1.75} />}
+          tint="amber"
+          trendLabel="-1 this week"
+          trendUp={false}
+        />
+      </div>
+
+      {/* Charts */}
+      <div className="mb-9 grid grid-cols-1 gap-5 lg:grid-cols-5">
+        <div
+          className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-3"
+          style={{ border: `1px solid ${C.line}` }}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-[16px] font-bold" style={{ color: C.ink }}>
+                Requests this week
+              </h3>
+              <p className="mt-0.5 text-[12.5px]" style={{ color: C.muted }}>
+                Sample overview across all services
+              </p>
+            </div>
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold"
+              style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+            >
+              <ArrowUpRight size={12} />
+              {weeklyTotal} total
+            </span>
+          </div>
+          <div className="mt-7 flex h-32 items-end gap-3">
+            {weeklyRequests.map((day) => (
+              <div
+                key={day.label}
+                className="flex flex-1 flex-col items-center gap-2"
+              >
+                <div
+                  className="w-full rounded-t-md transition-all duration-300 hover:opacity-80"
+                  style={{
+                    height: `${(day.value / weeklyMax) * 100}%`,
+                    backgroundColor:
+                      day.label === "Fri" ? C.emerald : C.emeraldLight,
+                    minHeight: "6px",
+                  }}
+                  title={`${day.value} requests`}
+                />
+                <span
+                  className="text-[10.5px] font-medium"
+                  style={{ color: C.faint }}
+                >
+                  {day.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div
+          className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-2"
+          style={{ border: `1px solid ${C.line}` }}
+        >
+          <h3 className="text-[16px] font-bold" style={{ color: C.ink }}>
+            Recent activity
+          </h3>
+          <p className="mt-0.5 text-[12.5px]" style={{ color: C.muted }}>
+            Latest updates across the portal
+          </p>
+          <div className="mt-5 space-y-4">
+            {recentActivity.map((item) => (
+              <div key={item.id} className="flex items-start gap-3">
+                <span
+                  className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                  style={{
+                    backgroundColor:
+                      item.tint === "emerald"
+                        ? C.emeraldLight
+                        : "rgba(176,141,87,0.14)",
+                    color: item.tint === "emerald" ? C.emerald : C.gold,
+                  }}
+                >
+                  <item.icon size={14} strokeWidth={1.9} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p
+                    className="truncate text-[13px] font-medium"
+                    style={{ color: C.ink }}
+                  >
+                    {item.title}
+                  </p>
+                  <p className="truncate text-[12px]" style={{ color: C.muted }}>
+                    {item.detail}
+                  </p>
+                </div>
+                <span
+                  className="shrink-0 whitespace-nowrap text-[11px]"
+                  style={{ color: C.faint }}
+                >
+                  {item.time}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Services Table */}
+      <div
+        className="overflow-hidden rounded-2xl bg-white shadow-sm"
+        style={{ border: `1px solid ${C.line}` }}
+      >
+        <div
+          className="flex flex-col gap-4 px-7 py-6 lg:flex-row lg:items-center lg:justify-between"
+          style={{ borderBottom: `1px solid ${C.line}` }}
+        >
+          <div>
+            <h2 className="text-[19px] font-bold" style={{ color: C.ink }}>
+              Government Services
+            </h2>
+            <p className="mt-1 text-[13px]" style={{ color: C.muted }}>
+              Create, update, activate and manage government services.
+            </p>
+          </div>
+          <button
+            onClick={openCreateModal}
+            className="flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-colors"
+            style={{ backgroundColor: C.emerald }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = C.emeraldDark)
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor = C.emerald)
+            }
+          >
+            <Plus size={15} />
+            Create Service
+          </button>
+        </div>
+
+        <div
+          className="flex flex-col gap-3 px-7 py-5 md:flex-row md:items-center md:justify-between"
+          style={{
+            borderBottom: `1px solid ${C.line}`,
+            backgroundColor: "rgba(250,249,246,0.6)",
+          }}
+        >
+          <div className="relative w-full md:max-w-sm">
+            <Search
+              size={16}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2"
+              style={{ color: C.muted }}
+            />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search services..."
+              className="w-full rounded-xl bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition-shadow"
+              style={{
+                border: `1px solid ${C.line}`,
+                color: C.ink,
+              }}
+              onFocus={(e) => {
+                e.currentTarget.style.borderColor = C.emerald;
+                e.currentTarget.style.boxShadow = `0 0 0 4px ${C.emeraldLight}`;
+              }}
+              onBlur={(e) => {
+                e.currentTarget.style.borderColor = C.line;
+                e.currentTarget.style.boxShadow = "none";
+              }}
+            />
+          </div>
+          <div
+            className="flex rounded-xl bg-white p-1"
+            style={{ border: `1px solid ${C.line}` }}
+          >
+            {(["ALL", "ACTIVE", "INACTIVE"] as FilterType[]).map((item) => (
+              <button
+                key={item}
+                onClick={() => setFilter(item)}
+                className="rounded-lg px-3.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors"
+                style={
+                  filter === item
+                    ? { backgroundColor: C.emerald, color: "white" }
+                    : { color: C.muted }
+                }
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isLoading && (
+          <div className="space-y-3 p-7">
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className="h-14 animate-pulse rounded-xl"
+                style={{ backgroundColor: "rgba(20,35,28,0.05)" }}
+              />
+            ))}
+          </div>
+        )}
+
+        {isError && (
+          <div className="p-7">
+            <div className="flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 p-5 text-red-700">
+              <AlertCircle size={18} className="mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-medium">Failed to load services</p>
+                <p className="mt-1 text-xs text-red-600/80">
+                  {error?.message || "Something went wrong."}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!isLoading && !isError && filteredServices.length === 0 && (
+          <div className="flex min-h-[320px] flex-col items-center justify-center px-6 text-center">
+            <div
+              className="flex h-14 w-14 items-center justify-center rounded-full"
+              style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+            >
+              <FileText size={22} />
+            </div>
+            <h3 className="mt-4 text-sm font-semibold" style={{ color: C.ink }}>
+              No services found
+            </h3>
+            <p className="mt-1.5 text-[13px]" style={{ color: C.muted }}>
+              Try changing your search or filter.
+            </p>
+          </div>
+        )}
+
+        {!isLoading && !isError && filteredServices.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1050px] border-collapse">
+              <thead>
+                <tr
+                  style={{
+                    borderBottom: `1px solid ${C.line}`,
+                    backgroundColor: C.bg,
+                  }}
+                >
+                  {[
+                    "ID",
+                    "Service",
+                    "Description",
+                    "Documents",
+                    "Processing",
+                    "Status",
+                    "Actions",
+                  ].map((column) => (
+                    <th
+                      key={column}
+                      className="px-5 py-3.5 text-left text-[10px] font-semibold uppercase tracking-widest"
+                      style={{ color: C.muted }}
+                    >
+                      {column}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y" style={{ borderColor: "#EFEDE6" }}>
+                {filteredServices.map((service) => (
+                  <tr
+                    key={service.id}
+                    className="group transition-colors"
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.backgroundColor =
+                        "rgba(15,107,76,0.03)")
+                    }
+                    onMouseLeave={(e) =>
+                      (e.currentTarget.style.backgroundColor = "transparent")
+                    }
+                  >
+                    <td
+                      className="px-5 py-4 text-xs font-medium"
+                      style={{ color: C.faint }}
+                    >
+                      #{service.id}
+                    </td>
+                    <td className="max-w-[200px] px-5 py-4">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+                          style={{
+                            backgroundColor: C.emeraldLight,
+                            color: C.emerald,
+                          }}
+                        >
+                          {service.name?.[0]?.toUpperCase() || "S"}
+                        </span>
+                        <p
+                          className="truncate text-[13px] font-semibold"
+                          style={{ color: C.ink }}
+                        >
+                          {service.name}
+                        </p>
+                      </div>
+                    </td>
+                    <td className="max-w-[220px] px-5 py-4">
+                      <p className="truncate text-[13px]" style={{ color: C.muted }}>
+                        {service.description}
+                      </p>
+                    </td>
+                    <td className="max-w-[220px] px-5 py-4">
+                      <p className="truncate text-[13px]" style={{ color: C.muted }}>
+                        {service.requiredDocuments}
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4">
+                      <span
+                        className="inline-flex items-center gap-1.5 text-[13px]"
+                        style={{ color: "#4B5A52" }}
+                      >
+                        <Clock size={13} style={{ color: C.gold }} />
+                        {service.processingTime}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span
+                        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold"
+                        style={
+                          service.status === "ACTIVE"
+                            ? {
+                                backgroundColor: C.emeraldLight,
+                                color: C.emerald,
+                              }
+                            : {
+                                backgroundColor: "rgba(161,98,7,0.1)",
+                                color: C.amber,
+                              }
+                        }
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            service.status === "ACTIVE" ? "animate-pulse" : ""
+                          }`}
+                          style={{
+                            backgroundColor:
+                              service.status === "ACTIVE" ? C.emerald : C.amber,
+                          }}
+                        />
+                        {service.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-1 opacity-70 transition-opacity group-hover:opacity-100">
+                        <ActionButton
+                          title="View"
+                          onClick={() => openViewModal(service)}
+                        >
+                          <Eye size={15} strokeWidth={1.75} />
+                        </ActionButton>
+                        <ActionButton
+                          title="Edit"
+                          onClick={() => openEditModal(service)}
+                        >
+                          <Pencil size={15} strokeWidth={1.75} />
+                        </ActionButton>
+                        {service.status === "INACTIVE" ? (
+                          <ActionButton
+                            title="Activate"
+                            onClick={() => handleActivate(service)}
+                            disabled={activateMutation.isPending}
+                          >
+                            <RotateCcw size={15} strokeWidth={1.75} />
+                          </ActionButton>
+                        ) : (
+                          <ActionButton
+                            title="Deactivate"
+                            onClick={() => openDeleteModal(service)}
+                            disabled={deleteMutation.isPending}
+                          >
+                            <Power size={15} strokeWidth={1.75} />
+                          </ActionButton>
+                        )}
+                        {service.status === "INACTIVE" && (
+                          <ActionButton
+                            title="Permanent delete"
+                            danger
+                            onClick={() => openPermanentDeleteModal(service)}
+                            disabled={permanentDeleteMutation.isPending}
+                          >
+                            <Trash2 size={15} strokeWidth={1.75} />
+                          </ActionButton>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
       {(modal === "create" || modal === "edit") && (
         <ServiceFormModal
-          title={modal === "create" ? "Create Government Service" : "Edit Government Service"}
-          subtitle={modal === "create" ? "Add a new service for citizens." : "Update this government service."}
+          title={
+            modal === "create"
+              ? "Create Government Service"
+              : "Edit Government Service"
+          }
+          subtitle={
+            modal === "create"
+              ? "Add a new service for citizens."
+              : "Update this government service."
+          }
           form={form}
           isPending={createMutation.isPending || updateMutation.isPending}
           onChange={handleChange}
@@ -705,12 +841,10 @@ export default function AdminDashboard() {
         />
       )}
 
-      {/* VIEW MODAL */}
       {modal === "view" && selectedService && (
         <ViewServiceModal service={selectedService} onClose={closeModal} />
       )}
 
-      {/* SOFT DELETE MODAL */}
       {modal === "delete" && selectedService && (
         <ConfirmModal
           title="Deactivate service?"
@@ -723,7 +857,6 @@ export default function AdminDashboard() {
         />
       )}
 
-      {/* PERMANENT DELETE MODAL */}
       {modal === "permanentDelete" && selectedService && (
         <ConfirmModal
           title="Permanently delete service?"
@@ -737,78 +870,118 @@ export default function AdminDashboard() {
         />
       )}
 
-      {/* TOAST */}
+      {/* Toast */}
       {toast && (
         <div className="fixed inset-x-0 top-6 z-[100] flex justify-center px-4 sm:justify-end sm:pr-6">
           <div
-            className={`flex items-center gap-3 rounded-xl border px-5 py-4 shadow-xl backdrop-blur-md ${
+            className="flex items-center gap-3 rounded-2xl border px-5 py-4 shadow-xl backdrop-blur-md transition-all"
+            style={
               toast.type === "success"
-                ? "border-[#E7E4DC] bg-white/95"
-                : "border-red-100 bg-red-50/95"
-            }`}
+                ? {
+                    borderColor: C.line,
+                    backgroundColor: "rgba(255,255,255,0.95)",
+                  }
+                : {
+                    borderColor: "#FECACA",
+                    backgroundColor: "rgba(254,242,242,0.95)",
+                  }
+            }
           >
             <div
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+              style={
                 toast.type === "success"
-                  ? "bg-[#0F6B4C]/10 text-[#0F6B4C]"
-                  : "bg-red-100 text-red-600"
-              }`}
+                  ? { backgroundColor: C.emeraldLight, color: C.emerald }
+                  : { backgroundColor: "#FEE2E2", color: "#DC2626" }
+              }
             >
-              {toast.type === "success" ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+              {toast.type === "success" ? (
+                <CheckCircle2 size={18} />
+              ) : (
+                <AlertCircle size={18} />
+              )}
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#14231C]">
+              <p className="text-sm font-semibold" style={{ color: C.ink }}>
                 {toast.type === "success" ? "Success" : "Something went wrong"}
               </p>
-              <p className="text-xs text-[#6B7A72]">{toast.message}</p>
+              <p className="text-xs" style={{ color: C.muted }}>
+                {toast.message}
+              </p>
             </div>
             <button
               onClick={() => setToast(null)}
-              className="ml-2 rounded-md p-1 text-[#9AA69E] hover:bg-black/5 hover:text-[#14231C]"
+              aria-label="Dismiss"
+              className="ml-2 rounded-md p-1 hover:bg-black/5"
+              style={{ color: C.faint }}
             >
               <X size={15} />
             </button>
           </div>
         </div>
       )}
-    </main>
+    </>
   );
 }
 
-/* =====================================================
-   STAT CARD
-===================================================== */
+// ============ COMPONENTS ============
+
 function StatCard({
   title,
   value,
   icon,
   tint,
+  trendLabel,
+  trendUp,
 }: {
   title: string;
   value: number;
   icon: React.ReactNode;
   tint: "neutral" | "emerald" | "amber";
+  trendLabel: string;
+  trendUp: boolean;
 }) {
-  const tints = {
-    neutral: "bg-[#14231C]/[0.06] text-[#14231C]",
-    emerald: "bg-[#0F6B4C]/10 text-[#0F6B4C]",
-    amber: "bg-[#A16207]/10 text-[#A16207]",
-  } as const;
+  const tints: Record<string, { bg: string; fg: string }> = {
+    neutral: { bg: "rgba(20,35,28,0.06)", fg: C.ink },
+    emerald: { bg: C.emeraldLight, fg: C.emerald },
+    amber: { bg: "rgba(161,98,7,0.12)", fg: C.amber },
+  };
+  const t = tints[tint];
 
   return (
-    <div className="rounded-2xl border border-[#E7E4DC] bg-white p-6 shadow-sm shadow-black/[0.02] transition-shadow hover:shadow-md hover:shadow-black/[0.04]">
-      <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${tints[tint]}`}>
-        {icon}
+    <div
+      className="rounded-2xl bg-white p-6 shadow-sm transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      style={{ border: `1px solid ${C.line}` }}
+    >
+      <div className="flex items-center justify-between">
+        <div
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+          style={{ backgroundColor: t.bg, color: t.fg }}
+        >
+          {icon}
+        </div>
+        <span
+          className="flex items-center gap-1 text-[11px] font-semibold"
+          style={{ color: trendUp ? C.emerald : C.red }}
+        >
+          {trendUp ? (
+            <TrendingUp size={13} strokeWidth={2} />
+          ) : (
+            <TrendingDown size={13} strokeWidth={2} />
+          )}
+          {trendLabel}
+        </span>
       </div>
-      <p className="mt-5 text-[13px] text-[#6B7A72]">{title}</p>
-      <p className="mt-1 font-serif text-3xl font-semibold text-[#14231C]">{value}</p>
+      <p className="mt-5 text-[2rem] font-bold leading-none" style={{ color: C.ink }}>
+        {value}
+      </p>
+      <p className="mt-1.5 text-[12.5px]" style={{ color: C.muted }}>
+        {title}
+      </p>
     </div>
   );
 }
 
-/* =====================================================
-   ACTION BUTTON
-===================================================== */
 function ActionButton({
   children,
   onClick,
@@ -828,20 +1001,23 @@ function ActionButton({
       title={title}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-lg p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger
-          ? "text-[#9AA69E] hover:bg-red-50 hover:text-red-600"
-          : "text-[#9AA69E] hover:bg-[#0F6B4C]/10 hover:text-[#0F6B4C]"
-      }`}
+      className="rounded-lg p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+      style={{ color: C.faint }}
+      onMouseEnter={(e) => {
+        if (disabled) return;
+        e.currentTarget.style.backgroundColor = danger ? "#FEF2F2" : C.emeraldLight;
+        e.currentTarget.style.color = danger ? "#DC2626" : C.emerald;
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.backgroundColor = "transparent";
+        e.currentTarget.style.color = C.faint;
+      }}
     >
       {children}
     </button>
   );
 }
 
-/* =====================================================
-   SERVICE FORM
-===================================================== */
 function ServiceFormModal({
   title,
   subtitle,
@@ -862,23 +1038,38 @@ function ServiceFormModal({
   submitText: string;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#14231C]/40 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+      style={{ backgroundColor: "rgba(20,35,28,0.4)" }}
+    >
       <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex shrink-0 items-center justify-between border-b border-[#E7E4DC] px-7 py-6">
+        <div
+          className="flex shrink-0 items-center justify-between px-7 py-6"
+          style={{ borderBottom: `1px solid ${C.line}` }}
+        >
           <div className="flex items-center gap-3.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F6B4C]/10 text-[#0F6B4C]">
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-2xl"
+              style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+            >
               <FileText size={18} />
             </span>
             <div>
-              <h2 className="font-serif text-lg font-semibold text-[#14231C]">{title}</h2>
-              <p className="mt-0.5 text-[13px] text-[#6B7A72]">{subtitle}</p>
+              <h2 className="text-lg font-bold" style={{ color: C.ink }}>
+                {title}
+              </h2>
+              <p className="mt-0.5 text-[13px]" style={{ color: C.muted }}>
+                {subtitle}
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="rounded-lg p-2 text-[#9AA69E] hover:bg-[#FAF9F6] hover:text-[#14231C] disabled:opacity-50"
+            aria-label="Close"
+            className="rounded-lg p-2 transition-colors hover:bg-[#FAF9F6] disabled:opacity-50"
+            style={{ color: C.faint }}
           >
             <X size={18} />
           </button>
@@ -916,19 +1107,31 @@ function ServiceFormModal({
             placeholder="e.g., 5-10 working days"
             disabled={isPending}
           />
-          <div className="flex justify-end gap-3 border-t border-[#E7E4DC] pt-6">
+          <div
+            className="flex justify-end gap-3 pt-6"
+            style={{ borderTop: `1px solid ${C.line}` }}
+          >
             <button
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="rounded-lg border border-[#E7E4DC] px-4 py-2.5 text-[13px] font-medium text-[#4B5A52] hover:bg-[#FAF9F6] disabled:opacity-50"
+              className="rounded-xl px-4 py-2.5 text-[13px] font-medium transition-colors hover:bg-[#FAF9F6] disabled:opacity-50"
+              style={{ border: `1px solid ${C.line}`, color: "#4B5A52" }}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="flex min-w-[140px] items-center justify-center gap-2 rounded-lg bg-[#0F6B4C] px-4 py-2.5 text-[13px] font-medium text-white shadow-sm shadow-[#0F6B4C]/20 hover:bg-[#0C5A3F] disabled:opacity-60"
+              className="flex min-w-[140px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-colors disabled:opacity-60"
+              style={{ backgroundColor: C.emerald }}
+              onMouseEnter={(e) =>
+                !isPending &&
+                (e.currentTarget.style.backgroundColor = C.emeraldDark)
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.backgroundColor = C.emerald)
+              }
             >
               {isPending ? (
                 <>
@@ -937,7 +1140,7 @@ function ServiceFormModal({
                 </>
               ) : (
                 <>
-                  <CheckCircle size={15} />
+                  <CheckCircle2 size={15} />
                   {submitText}
                 </>
               )}
@@ -949,9 +1152,6 @@ function ServiceFormModal({
   );
 }
 
-/* =====================================================
-   FORM FIELD
-===================================================== */
 function FormField({
   label,
   name,
@@ -969,7 +1169,11 @@ function FormField({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1.5 block text-[13px] font-medium text-[#4B5A52]">
+      <label
+        htmlFor={name}
+        className="mb-1.5 block text-[13px] font-medium"
+        style={{ color: "#4B5A52" }}
+      >
         {label}
       </label>
       <input
@@ -980,15 +1184,21 @@ function FormField({
         placeholder={placeholder}
         required
         disabled={disabled}
-        className="w-full rounded-lg border border-[#E7E4DC] bg-white px-3.5 py-2.5 text-sm text-[#14231C] outline-none transition-shadow placeholder:text-[#9AA69E] focus:border-[#0F6B4C] focus:ring-4 focus:ring-[#0F6B4C]/10 disabled:bg-[#FAF9F6] disabled:text-[#9AA69E]"
+        className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none transition-shadow disabled:bg-[#FAF9F6]"
+        style={{ border: `1px solid ${C.line}`, color: C.ink }}
+        onFocus={(e) => {
+          e.currentTarget.style.borderColor = C.emerald;
+          e.currentTarget.style.boxShadow = `0 0 0 4px ${C.emeraldLight}`;
+        }}
+        onBlur={(e) => {
+          e.currentTarget.style.borderColor = C.line;
+          e.currentTarget.style.boxShadow = "none";
+        }}
       />
     </div>
   );
 }
 
-/* =====================================================
-   FORM TEXTAREA
-===================================================== */
 function FormTextarea({
   label,
   name,
@@ -1006,7 +1216,11 @@ function FormTextarea({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1.5 block text-[13px] font-medium text-[#4B5A52]">
+      <label
+        htmlFor={name}
+        className="mb-1.5 block text-[13px] font-medium"
+        style={{ color: "#4B5A52" }}
+      >
         {label}
       </label>
       <textarea
@@ -1018,15 +1232,21 @@ function FormTextarea({
         rows={3}
         required
         disabled={disabled}
-        className="w-full resize-none rounded-lg border border-[#E7E4DC] bg-white px-3.5 py-2.5 text-sm text-[#14231C] outline-none transition-shadow placeholder:text-[#9AA69E] focus:border-[#0F6B4C] focus:ring-4 focus:ring-[#0F6B4C]/10 disabled:bg-[#FAF9F6] disabled:text-[#9AA69E]"
+        className="w-full resize-none rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none transition-shadow disabled:bg-[#FAF9F6]"
+        style={{ border: `1px solid ${C.line}`, color: C.ink }}
+        onFocus={(e) => {
+          e.currentTarget.style.borderColor = C.emerald;
+          e.currentTarget.style.boxShadow = `0 0 0 4px ${C.emeraldLight}`;
+        }}
+        onBlur={(e) => {
+          e.currentTarget.style.borderColor = C.line;
+          e.currentTarget.style.boxShadow = "none";
+        }}
       />
     </div>
   );
 }
 
-/* =====================================================
-   VIEW SERVICE
-===================================================== */
 function ViewServiceModal({
   service,
   onClose,
@@ -1035,21 +1255,40 @@ function ViewServiceModal({
   onClose: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#14231C]/40 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+      style={{ backgroundColor: "rgba(20,35,28,0.4)" }}
+    >
       <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E7E4DC] px-7 py-6">
+        <div
+          className="flex items-center justify-between px-7 py-6"
+          style={{ borderBottom: `1px solid ${C.line}` }}
+        >
           <div className="flex items-center gap-3.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F6B4C]/10 text-[#0F6B4C]">
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-2xl"
+              style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+            >
               <Eye size={18} />
             </span>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-[#B08D57]">
+              <p
+                className="text-[10px] font-semibold uppercase tracking-widest"
+                style={{ color: C.gold }}
+              >
                 Government Service
               </p>
-              <h2 className="mt-0.5 font-serif text-lg font-semibold text-[#14231C]">Service Details</h2>
+              <h2 className="mt-0.5 text-lg font-bold" style={{ color: C.ink }}>
+                Service Details
+              </h2>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-[#9AA69E] hover:bg-[#FAF9F6] hover:text-[#14231C]">
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-lg p-2 transition-colors hover:bg-[#FAF9F6]"
+            style={{ color: C.faint }}
+          >
             <X size={18} />
           </button>
         </div>
@@ -1059,27 +1298,42 @@ function ViewServiceModal({
           <Detail label="Required Documents" value={service.requiredDocuments} />
           <Detail label="Processing Time" value={service.processingTime} />
           <div>
-            <p className="mb-2 text-xs font-medium text-[#9AA69E]">Status</p>
+            <p className="mb-2 text-xs font-medium" style={{ color: C.faint }}>
+              Status
+            </p>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+              style={
                 service.status === "ACTIVE"
-                  ? "bg-[#0F6B4C]/10 text-[#0F6B4C]"
-                  : "bg-[#A16207]/10 text-[#A16207]"
-              }`}
+                  ? { backgroundColor: C.emeraldLight, color: C.emerald }
+                  : { backgroundColor: "rgba(161,98,7,0.1)", color: C.amber }
+              }
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  service.status === "ACTIVE" ? "bg-[#0F6B4C]" : "bg-[#A16207]"
-                }`}
+                className="h-1.5 w-1.5 rounded-full"
+                style={{
+                  backgroundColor:
+                    service.status === "ACTIVE" ? C.emerald : C.amber,
+                }}
               />
               {service.status}
             </span>
           </div>
         </div>
-        <div className="border-t border-[#E7E4DC] px-7 py-5 text-right">
+        <div
+          className="px-7 py-5 text-right"
+          style={{ borderTop: `1px solid ${C.line}` }}
+        >
           <button
             onClick={onClose}
-            className="rounded-lg bg-[#0F6B4C] px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-[#0F6B4C]/20 hover:bg-[#0C5A3F]"
+            className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors"
+            style={{ backgroundColor: C.emerald }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = C.emeraldDark)
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor = C.emerald)
+            }
           >
             Close
           </button>
@@ -1089,21 +1343,19 @@ function ViewServiceModal({
   );
 }
 
-/* =====================================================
-   DETAIL
-===================================================== */
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="mb-1 text-xs font-medium text-[#9AA69E]">{label}</p>
-      <p className="text-sm leading-6 text-[#14231C]">{value}</p>
+      <p className="mb-1 text-xs font-medium" style={{ color: C.faint }}>
+        {label}
+      </p>
+      <p className="text-sm leading-6" style={{ color: C.ink }}>
+        {value}
+      </p>
     </div>
   );
 }
 
-/* =====================================================
-   CONFIRM MODAL
-===================================================== */
 function ConfirmModal({
   title,
   description,
@@ -1124,31 +1376,52 @@ function ConfirmModal({
   onConfirm: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#14231C]/45 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 backdrop-blur-sm"
+      style={{ backgroundColor: "rgba(20,35,28,0.45)" }}
+    >
       <div className="w-full max-w-md rounded-2xl bg-white p-7 shadow-2xl">
         <div
-          className={`flex h-12 w-12 items-center justify-center rounded-full ${
-            danger ? "bg-red-50 text-red-600" : "bg-[#0F6B4C]/10 text-[#0F6B4C]"
-          }`}
+          className="flex h-12 w-12 items-center justify-center rounded-full"
+          style={
+            danger
+              ? { backgroundColor: "#FEF2F2", color: "#DC2626" }
+              : { backgroundColor: C.emeraldLight, color: C.emerald }
+          }
         >
           {icon}
         </div>
-        <h2 className="mt-5 text-lg font-semibold text-[#14231C]">{title}</h2>
-        <p className="mt-2 text-sm leading-6 text-[#6B7A72]">{description}</p>
+        <h2 className="mt-5 text-lg font-semibold" style={{ color: C.ink }}>
+          {title}
+        </h2>
+        <p className="mt-2 text-sm leading-6" style={{ color: C.muted }}>
+          {description}
+        </p>
         <div className="mt-7 flex justify-end gap-3">
           <button
             onClick={onClose}
             disabled={isPending}
-            className="rounded-lg border border-[#E7E4DC] px-4 py-2.5 text-sm font-medium text-[#4B5A52] hover:bg-[#FAF9F6] disabled:opacity-50"
+            className="rounded-xl px-4 py-2.5 text-sm font-medium transition-colors hover:bg-[#FAF9F6] disabled:opacity-50"
+            style={{ border: `1px solid ${C.line}`, color: "#4B5A52" }}
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
             disabled={isPending}
-            className={`flex min-w-[150px] items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-sm disabled:opacity-60 ${
-              danger ? "bg-red-600 shadow-red-600/20 hover:bg-red-700" : "bg-[#0F6B4C] shadow-[#0F6B4C]/20 hover:bg-[#0C5A3F]"
-            }`}
+            className="flex min-w-[150px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors disabled:opacity-60"
+            style={{ backgroundColor: danger ? "#DC2626" : C.emerald }}
+            onMouseEnter={(e) =>
+              !isPending &&
+              (e.currentTarget.style.backgroundColor = danger
+                ? "#B91C1C"
+                : C.emeraldDark)
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor = danger
+                ? "#DC2626"
+                : C.emerald)
+            }
           >
             {isPending ? (
               <>
