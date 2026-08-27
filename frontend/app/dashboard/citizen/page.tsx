@@ -2,46 +2,63 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Fraunces, Inter } from "next/font/google";
 import {
-  LayoutDashboard,
   FileText,
-  Search,
-  User,
-  LogOut,
   Clock,
-  CheckCircle,
-  Plus,
-  Loader2,
+  CheckCircle2,
   AlertCircle,
   ArrowRight,
+  ArrowUpRight,
   Eye,
   Building2,
-  Bell,
-  X,
-  Sparkles,
-  ChevronRight,
-  Shield,
+  ShieldCheck,
   Info,
-  Check,
+  CheckCheck,
+  Plus,
+  Loader2,
 } from "lucide-react";
 
 import { useUserStore } from "@/services/user/store/user.store";
 import { useGetAllGovernmentServices } from "@/services/government-service/hooks/useGovernmentServices";
 import { useMyApplications } from "@/services/application/hooks/useApplications";
 
-// ✅ Import types with 'type' keyword - THIS FIXES THE ERROR
 import type {
   Application,
   ApplicationStatus,
 } from "@/services/application/types/application.types";
 
+const display = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+});
+
+const body = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-body",
+});
+
+const C = {
+  bg: "#F9FAFB",
+  ink: "#111827",
+  muted: "#6B7280",
+  faint: "#9CA3AF",
+  line: "#F3F4F6",
+  emerald: "#16A34A",
+  emeraldDark: "#15803D",
+  emeraldLight: "#F0FDF4",
+  gold: "#D97706",
+  amber: "#D97706",
+  red: "#DC2626",
+  white: "#FFFFFF",
+};
+
 export default function CitizenDashboard() {
   const router = useRouter();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
   const user = useUserStore((state) => state.user);
-  const clearUser = useUserStore((state) => state.clearUser);
 
   const {
     data: services,
@@ -58,19 +75,20 @@ export default function CitizenDashboard() {
     refetch: refetchApplications,
   } = useMyApplications();
 
-  const handleLogout = () => {
-    clearUser();
-    router.push("/login");
-  };
-
   const handleApply = (serviceId: number) => {
     router.push(`/service/${serviceId}/apply`);
   };
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FAF9F6]">
-        <Loader2 size={30} className="animate-spin text-[#0F6B4C]" />
+      <main
+        className="flex min-h-screen items-center justify-center"
+        style={{ backgroundColor: C.bg }}
+      >
+        <div
+          className="h-8 w-8 animate-spin rounded-full border-4 border-t-transparent"
+          style={{ borderColor: C.emerald, borderTopColor: "transparent" }}
+        />
       </main>
     );
   }
@@ -79,19 +97,19 @@ export default function CitizenDashboard() {
 
   const totalApps = applications.length;
   const pendingApps = applications.filter(
-    (a: Application) => a.status === "PENDING",
+    (a: Application) => a.status === "PENDING"
   ).length;
   const underReviewApps = applications.filter(
-    (a: Application) => a.status === "UNDER_REVIEW",
+    (a: Application) => a.status === "UNDER_REVIEW"
   ).length;
   const approvedApps = applications.filter(
-    (a: Application) => a.status === "APPROVED",
+    (a: Application) => a.status === "APPROVED"
   ).length;
   const completedApps = applications.filter(
-    (a: Application) => a.status === "COMPLETED",
+    (a: Application) => a.status === "COMPLETED"
   ).length;
   const rejectedApps = applications.filter(
-    (a: Application) => a.status === "REJECTED",
+    (a: Application) => a.status === "REJECTED"
   ).length;
 
   const processingApps = pendingApps + underReviewApps;
@@ -101,523 +119,387 @@ export default function CitizenDashboard() {
     .sort(
       (a: Application, b: Application) =>
         new Date(b.createdAt || "").getTime() -
-        new Date(a.createdAt || "").getTime(),
+        new Date(a.createdAt || "").getTime()
     )
     .slice(0, 4);
 
-  const initials = user.fullName
-    .split(" ")
-    .filter(Boolean)
-    .map((p: string) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  const firstName = user.fullName.split(" ")[0];
 
-  const navItems = [
-    {
-      href: "/citizen/dashboard",
-      icon: LayoutDashboard,
-      label: "Dashboard",
-      active: true,
+  const STATUS_META: Record<
+    ApplicationStatus,
+    { label: string; badge: string; dot: string; icon: string }
+  > = {
+    PENDING: {
+      label: "Pending",
+      badge: "bg-[#D97706]/10 text-[#B45309] border-[#D97706]/25",
+      dot: "bg-[#D97706]",
+      icon: "text-[#B45309]",
     },
-    { href: "/services", icon: Search, label: "Services", active: false },
-    {
-      href: "/citizen/applications",
-      icon: FileText,
-      label: "My Applications",
-      active: false,
+    UNDER_REVIEW: {
+      label: "Under Review",
+      badge: "bg-blue-50 text-blue-700 border-blue-200",
+      dot: "bg-blue-600",
+      icon: "text-blue-600",
     },
-    { href: "/citizen/profile", icon: User, label: "Profile", active: false },
-  ];
-
-  // ==========================================
-  // Status Helpers
-  // ==========================================
-
-  const getStatusColor = (status: ApplicationStatus) => {
-    const colors: Record<ApplicationStatus, string> = {
-      PENDING: "yellow",
-      UNDER_REVIEW: "blue",
-      APPROVED: "green",
-      REJECTED: "red",
-      COMPLETED: "purple",
-    };
-    return colors[status] || "gray";
+    APPROVED: {
+      label: "Approved",
+      badge: "bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/20",
+      dot: "bg-[#16A34A]",
+      icon: "text-[#16A34A]",
+    },
+    REJECTED: {
+      label: "Rejected",
+      badge: "bg-red-50 text-red-600 border-red-200",
+      dot: "bg-red-500",
+      icon: "text-red-600",
+    },
+    COMPLETED: {
+      label: "Completed",
+      badge: "bg-purple-50 text-purple-700 border-purple-200",
+      dot: "bg-purple-600",
+      icon: "text-purple-600",
+    },
   };
 
-  const getStatusLabel = (status: ApplicationStatus) => {
-    const labels: Record<ApplicationStatus, string> = {
-      PENDING: "Pending",
-      UNDER_REVIEW: "Under Review",
-      APPROVED: "Approved",
-      REJECTED: "Rejected",
-      COMPLETED: "Completed",
+  const getStatusMeta = (status: ApplicationStatus) =>
+    STATUS_META[status] ?? {
+      label: status,
+      badge: "bg-gray-100 text-gray-600 border-gray-200",
+      dot: "bg-gray-400",
+      icon: "text-gray-500",
     };
-    return labels[status] || status;
-  };
-
-  const getStatusStyle = (status: ApplicationStatus) => {
-    const color = getStatusColor(status);
-    const styles: Record<string, string> = {
-      yellow: "bg-[#A16207]/10 text-[#A16207] border-[#A16207]/20",
-      blue: "bg-blue-50 text-blue-700 border-blue-200",
-      green: "bg-[#0F6B4C]/10 text-[#0F6B4C] border-[#0F6B4C]/20",
-      red: "bg-red-50 text-red-600 border-red-200",
-      purple: "bg-purple-50 text-purple-700 border-purple-200",
-      gray: "bg-gray-100 text-gray-600 border-gray-200",
-    };
-    return styles[color] || styles.gray;
-  };
-
-  const getDotColor = (status: ApplicationStatus) => {
-    const color = getStatusColor(status);
-    const dots: Record<string, string> = {
-      yellow: "bg-[#A16207]",
-      blue: "bg-blue-600",
-      green: "bg-[#0F6B4C]",
-      red: "bg-red-500",
-      purple: "bg-purple-600",
-      gray: "bg-gray-400",
-    };
-    return dots[color] || dots.gray;
-  };
-
-  const getIconColor = (status: ApplicationStatus) => {
-    const color = getStatusColor(status);
-    const colors: Record<string, string> = {
-      yellow: "text-[#A16207]",
-      blue: "text-blue-600",
-      green: "text-[#0F6B4C]",
-      red: "text-red-600",
-      purple: "text-purple-600",
-      gray: "text-gray-500",
-    };
-    return colors[color] || colors.gray;
-  };
 
   const getStatusIcon = (status: ApplicationStatus) => {
     switch (status) {
       case "COMPLETED":
-        return <CheckCircle size={18} />;
+        return <CheckCheck size={17} />;
       case "APPROVED":
-        return <Check size={18} />;
+        return <CheckCircle2 size={17} />;
       case "REJECTED":
-        return <AlertCircle size={18} />;
+        return <AlertCircle size={17} />;
       case "UNDER_REVIEW":
-        return <Eye size={18} />;
+        return <Eye size={17} />;
       default:
-        return <Clock size={18} />;
+        return <Clock size={17} />;
     }
   };
 
-  const isLoading = servicesLoading || appsLoading;
-
   return (
-    <main className="min-h-screen bg-[#FAF9F6]">
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-[#E7E4DC] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F6B4C] font-serif text-sm font-semibold text-white">
-              G
-            </span>
-            <span className="font-serif text-lg font-semibold tracking-tight text-[#14231C]">
-              Gov<span className="text-[#0F6B4C]">Portal</span>
-            </span>
-          </Link>
+    <>
+      {/* Welcome banner */}
+      <div
+        className="relative overflow-hidden rounded-[22px] p-6 sm:p-8"
+        style={{
+          background: `linear-gradient(135deg, ${C.emerald} 0%, ${C.emeraldDark} 45%, #0A5A3A 100%)`,
+        }}
+      >
+        {/* dot-grid texture */}
+        <svg
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.10]"
+          aria-hidden="true"
+        >
+          <pattern id="dotgrid" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="1.5" fill="white" />
+          </pattern>
+          <rect width="100%" height="100%" fill="url(#dotgrid)" />
+        </svg>
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
 
-          <div className="flex items-center gap-3 sm:gap-4">
-            <button className="relative rounded-lg p-2 text-[#6B7A72] transition-colors hover:bg-[#0F6B4C]/10 hover:text-[#0F6B4C]">
-              <Bell size={20} />
-              {processingApps > 0 && (
-                <span className="absolute right-1 top-1 flex h-2 w-2 rounded-full bg-red-500">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-                </span>
-              )}
-            </button>
-
-            <div className="hidden text-right leading-tight sm:block">
-              <p className="text-sm font-medium text-[#14231C]">
-                {user.fullName}
-              </p>
-              <p className="text-[11px] uppercase tracking-wider text-[#B08D57]">
-                {user.role}
-              </p>
-            </div>
-
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0F6B4C] to-[#0C5A3F] text-xs font-semibold text-white shadow-sm shadow-[#0F6B4C]/20">
-              {initials}
+        <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-white">
+              <ShieldCheck size={11} />
+              Citizen Portal
             </span>
 
-            <button
-              onClick={handleLogout}
-              className="hidden rounded-lg border border-[#E7E4DC] p-2.5 text-[#6B7A72] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:block"
+            <h1
+              className="mt-3 font-[var(--font-display)] text-[1.4rem] font-medium leading-tight text-white sm:text-2xl"
             >
-              <LogOut size={16} />
-            </button>
-
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="rounded-lg border border-[#E7E4DC] p-2.5 text-[#6B7A72] transition-colors hover:bg-[#0F6B4C]/10 hover:text-[#0F6B4C] md:hidden"
-            >
-              {isMobileMenuOpen ? <X size={20} /> : <MenuIcon size={20} />}
-            </button>
+              Welcome back, <span className="italic">{firstName}</span>
+            </h1>
+            <p className="mt-1 max-w-md text-[12px] leading-5 text-white/75">
+              Manage your government services and track every application
+              from one secure place.
+            </p>
           </div>
+
+          <Link
+            href="/services"
+            className="inline-flex w-fit items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-semibold shadow-lg transition-transform hover:-translate-y-0.5"
+            style={{ color: C.emerald }}
+          >
+            <FileText size={15} /> New Application
+          </Link>
         </div>
 
-        {isMobileMenuOpen && (
-          <div className="border-t border-[#E7E4DC] bg-white p-4 md:hidden">
-            <nav className="space-y-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors ${
-                    item.active
-                      ? "bg-[#0F6B4C] text-white"
-                      : "text-[#4B5A52] hover:bg-[#0F6B4C]/[0.06]"
-                  }`}
-                >
-                  <item.icon size={18} />
-                  {item.label}
-                </Link>
-              ))}
-              <button
-                onClick={handleLogout}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-red-600 hover:bg-red-50"
-              >
-                <LogOut size={18} /> Logout
-              </button>
-            </nav>
+        <div
+          className="relative mt-5 grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-4"
+        >
+          <div className="pr-3 text-center sm:pr-5">
+            <p
+              className="font-[var(--font-display)] text-2xl font-medium text-white"
+            >
+              {totalApps}
+            </p>
+            <p className="mt-0.5 text-[10px] text-white/70">Total</p>
+          </div>
+          <div className="px-3 text-center sm:px-5">
+            <p
+              className="font-[var(--font-display)] text-2xl font-medium text-white"
+            >
+              {processingApps}
+            </p>
+            <p className="mt-0.5 text-[10px] text-white/70">Processing</p>
+          </div>
+          <div className="pl-3 text-center sm:pl-5">
+            <p
+              className="font-[var(--font-display)] text-2xl font-medium text-white"
+            >
+              {successfulApps}
+            </p>
+            <p className="mt-0.5 text-[10px] text-white/70">Successful</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Statistics strip */}
+      <div
+        className="mt-5 grid grid-cols-2 divide-y sm:grid-cols-4 sm:divide-x sm:divide-y-0 rounded-2xl bg-white shadow-sm"
+        style={{ border: `1px solid ${C.line}` }}
+      >
+        <StatCell
+          title="Total"
+          value={totalApps}
+          icon={<FileText size={15} strokeWidth={1.75} />}
+          tint="neutral"
+        />
+        <StatCell
+          title="Processing"
+          value={processingApps}
+          icon={<Clock size={15} strokeWidth={1.75} />}
+          tint="amber"
+        />
+        <StatCell
+          title="Approved"
+          value={approvedApps}
+          icon={<CheckCircle2 size={15} strokeWidth={1.75} />}
+          tint="emerald"
+        />
+        <StatCell
+          title="Rejected"
+          value={rejectedApps}
+          icon={<AlertCircle size={15} strokeWidth={1.75} />}
+          tint="red"
+        />
+      </div>
+
+      {/* Services */}
+      <div
+        className="mt-6 overflow-hidden rounded-2xl bg-white shadow-sm"
+        style={{ border: `1px solid ${C.line}` }}
+      >
+        <div
+          className="flex flex-col items-start justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center"
+          style={{ borderBottom: `1px solid ${C.line}` }}
+        >
+          <div>
+            <h2
+              className="font-[var(--font-display)] text-[16px] font-medium"
+              style={{ color: C.ink }}
+            >
+              Available Services
+            </h2>
+            <p className="mt-0.5 text-[12px]" style={{ color: C.muted }}>
+              Choose a service to start your application
+            </p>
+          </div>
+          <Link
+            href="/services"
+            className="flex items-center gap-1 text-[12px] font-semibold"
+            style={{ color: C.emerald }}
+          >
+            View all <ArrowRight size={14} />
+          </Link>
+        </div>
+
+        {servicesLoading && (
+          <div className="flex min-h-[240px] flex-col items-center justify-center">
+            <div
+              className="h-6 w-6 animate-spin rounded-full border-4 border-t-transparent"
+              style={{ borderColor: C.emerald, borderTopColor: "transparent" }}
+            />
+            <p className="mt-3 text-[12px]" style={{ color: C.muted }}>
+              Loading available services...
+            </p>
           </div>
         )}
-      </header>
 
-      <div className="mx-auto flex max-w-7xl">
-        {/* Sidebar */}
-        <aside className="sticky top-16 hidden h-[calc(100vh-64px)] w-56 shrink-0 border-r border-[#E7E4DC] bg-white/40 px-4 py-8 md:block">
-          <p className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-widest text-[#6B7A72]">
-            Menu
-          </p>
-          <nav className="space-y-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors ${
-                  item.active
-                    ? "bg-[#0F6B4C] text-white shadow-sm shadow-[#0F6B4C]/20"
-                    : "text-[#4B5A52] hover:bg-[#0F6B4C]/[0.06] hover:text-[#14231C]"
-                }`}
-              >
-                <item.icon size={16} strokeWidth={item.active ? 2.25 : 1.75} />
-                {item.label}
-                {item.active && (
-                  <span className="absolute right-3 h-1.5 w-1.5 rounded-full bg-white/60" />
-                )}
-              </Link>
+        {servicesError && (
+          <div className="flex min-h-[240px] flex-col items-center justify-center px-6 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <AlertCircle size={22} />
+            </div>
+            <h3 className="mt-4 text-[13px] font-semibold" style={{ color: C.ink }}>
+              Unable to load services
+            </h3>
+            <p className="mt-1 max-w-md text-[12px]" style={{ color: C.muted }}>
+              {servicesErrorData?.message || "Something went wrong."}
+            </p>
+          </div>
+        )}
+
+        {!servicesLoading && !servicesError && activeServices.length === 0 && (
+          <div className="flex min-h-[240px] flex-col items-center justify-center px-6 text-center">
+            <div
+              className="flex h-12 w-12 items-center justify-center rounded-full"
+              style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+            >
+              <FileText size={20} />
+            </div>
+            <h3 className="mt-3 text-[13px] font-semibold" style={{ color: C.ink }}>
+              No services available
+            </h3>
+            <p className="mt-1.5 text-[12px]" style={{ color: C.muted }}>
+              There are currently no active government services.
+            </p>
+          </div>
+        )}
+
+        {!servicesLoading && !servicesError && activeServices.length > 0 && (
+          <div className="grid grid-cols-1 gap-3 p-5 md:grid-cols-2">
+            {activeServices.slice(0, 4).map((service) => (
+              <ServiceCard key={service.id} service={service} onApply={handleApply} />
             ))}
-          </nav>
+          </div>
+        )}
+      </div>
 
-          <div className="mt-8 border-t border-[#E7E4DC] pt-6">
-            <p className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-widest text-[#6B7A72]">
-              Quick Actions
+      {/* My Applications */}
+      <div
+        className="mt-6 overflow-hidden rounded-2xl bg-white shadow-sm"
+        style={{ border: `1px solid ${C.line}` }}
+      >
+        <div
+          className="flex flex-col items-start justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center"
+          style={{ borderBottom: `1px solid ${C.line}` }}
+        >
+          <div>
+            <h2
+              className="font-[var(--font-display)] text-[16px] font-medium"
+              style={{ color: C.ink }}
+            >
+              My Applications
+            </h2>
+            <p className="mt-0.5 text-[12px]" style={{ color: C.muted }}>
+              Track your recent applications
+            </p>
+          </div>
+          <Link
+            href="/dashboard/citizen/applications"
+            className="flex items-center gap-1 text-[12px] font-semibold"
+            style={{ color: C.emerald }}
+          >
+            View all <ArrowRight size={14} />
+          </Link>
+        </div>
+
+        {appsLoading && (
+          <div className="flex min-h-[200px] flex-col items-center justify-center">
+            <div
+              className="h-6 w-6 animate-spin rounded-full border-4 border-t-transparent"
+              style={{ borderColor: C.emerald, borderTopColor: "transparent" }}
+            />
+            <p className="mt-3 text-[12px]" style={{ color: C.muted }}>
+              Loading your applications...
+            </p>
+          </div>
+        )}
+
+        {appsError && (
+          <div className="flex min-h-[200px] flex-col items-center justify-center px-6 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <AlertCircle size={22} />
+            </div>
+            <h3 className="mt-4 text-[13px] font-semibold" style={{ color: C.ink }}>
+              Unable to load applications
+            </h3>
+            <p className="mt-1 text-[12px]" style={{ color: C.muted }}>
+              {appsErrorData?.message ||
+                "Something went wrong while loading your applications."}
             </p>
             <button
-              onClick={() => router.push("/services")}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-[#0F6B4C] transition-colors hover:bg-[#0F6B4C]/10"
+              onClick={() => refetchApplications()}
+              className="mt-4 rounded-lg px-4 py-2 text-[12px] font-semibold text-white"
+              style={{ backgroundColor: C.emerald }}
             >
-              <Plus size={16} /> New Application
+              Retry
             </button>
           </div>
-        </aside>
+        )}
 
-        {/* Main Content */}
-        <section className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-          {/* Welcome Banner */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F6B4C] to-[#0C5A3F] p-6 sm:p-8">
-            <div className="absolute right-0 top-0 -mr-10 -mt-10 h-32 w-32 rounded-full bg-white/10" />
-            <div className="absolute bottom-0 left-1/2 -mb-10 -ml-10 h-24 w-24 rounded-full bg-white/5" />
-
-            <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-sm font-medium text-white/80">
-                  Welcome back, {user.fullName.split(" ")[0]}! 👋
-                </p>
-                <h1 className="mt-1 font-serif text-2xl font-semibold text-white sm:text-3xl">
-                  Citizen Dashboard
-                </h1>
-                <p className="mt-1 text-sm text-white/70">
-                  Manage your government services and applications in one place.
-                </p>
-              </div>
-              <Link
-                href="/services"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#0F6B4C] shadow-lg transition-all hover:shadow-xl"
-              >
-                <Sparkles size={18} /> New Application
-              </Link>
+        {!appsLoading && !appsError && recentApps.length === 0 && (
+          <div className="flex min-h-[200px] flex-col items-center justify-center px-6 text-center">
+            <div
+              className="flex h-12 w-12 items-center justify-center rounded-full"
+              style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+            >
+              <FileText size={20} />
             </div>
-
-            <div className="relative mt-6 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
-              <div className="text-center">
-                <p className="text-2xl font-bold text-white">{totalApps}</p>
-                <p className="text-xs text-white/70">Total</p>
-              </div>
-              <div className="text-center">
-                <p className="text-2xl font-bold text-white">
-                  {processingApps}
-                </p>
-                <p className="text-xs text-white/70">Processing</p>
-              </div>
-              <div className="text-center">
-                <p className="text-2xl font-bold text-white">
-                  {successfulApps}
-                </p>
-                <p className="text-xs text-white/70">Successful</p>
-              </div>
-            </div>
+            <h3 className="mt-3 text-[13px] font-semibold" style={{ color: C.ink }}>
+              No applications yet
+            </h3>
+            <p className="mt-1.5 text-[12px]" style={{ color: C.muted }}>
+              Start your first application by selecting a service.
+            </p>
+            <Link
+              href="/services"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12px] font-semibold text-white"
+              style={{ backgroundColor: C.emerald }}
+            >
+              <Plus size={14} /> Apply Now
+            </Link>
           </div>
+        )}
 
-          {/* Statistics */}
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <StatCard
-              title="Total"
-              value={String(totalApps)}
-              icon={<FileText size={18} />}
-              tint="neutral"
-            />
-            <StatCard
-              title="Processing"
-              value={String(processingApps)}
-              icon={<Clock size={18} />}
-              tint="amber"
-            />
-            <StatCard
-              title="Approved"
-              value={String(approvedApps)}
-              icon={<CheckCircle size={18} />}
-              tint="emerald"
-            />
-            <StatCard
-              title="Rejected"
-              value={String(rejectedApps)}
-              icon={<AlertCircle size={18} />}
-              tint="red"
-            />
+        {!appsLoading && !appsError && recentApps.length > 0 && (
+          <div className="divide-y" style={{ borderColor: C.line }}>
+            {recentApps.map((app: Application) => (
+              <ApplicationItem
+                key={app.id}
+                app={app}
+                getStatusMeta={getStatusMeta}
+                getStatusIcon={getStatusIcon}
+              />
+            ))}
           </div>
-
-          {/* Services */}
-          <div className="mt-8 overflow-hidden rounded-2xl border border-[#E7E4DC] bg-white shadow-sm">
-            <div className="flex flex-col items-start justify-between gap-4 border-b border-[#E7E4DC] px-6 py-5 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="text-[16px] font-semibold text-[#14231C]">
-                  Available Services
-                </h2>
-                <p className="mt-1 text-[13px] text-[#6B7A72]">
-                  Choose a service to start your application
-                </p>
-              </div>
-              <Link
-                href="/services"
-                className="flex items-center gap-1 text-[13px] font-medium text-[#0F6B4C] hover:text-[#0C5A3F]"
-              >
-                View all <ArrowRight size={16} />
-              </Link>
-            </div>
-
-            {servicesLoading && (
-              <div className="flex min-h-[260px] flex-col items-center justify-center">
-                <Loader2 size={26} className="animate-spin text-[#0F6B4C]" />
-                <p className="mt-3 text-sm text-[#6B7A72]">
-                  Loading available services...
-                </p>
-              </div>
-            )}
-
-            {servicesError && (
-              <div className="flex min-h-[260px] flex-col items-center justify-center px-6 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
-                  <AlertCircle size={22} />
-                </div>
-                <h3 className="mt-4 text-sm font-semibold text-[#14231C]">
-                  Unable to load services
-                </h3>
-                <p className="mt-1 max-w-md text-[13px] text-[#6B7A72]">
-                  {servicesErrorData?.message || "Something went wrong."}
-                </p>
-              </div>
-            )}
-
-            {!servicesLoading &&
-              !servicesError &&
-              activeServices.length === 0 && (
-                <div className="flex min-h-[260px] flex-col items-center justify-center px-6 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0F6B4C]/[0.08] text-[#0F6B4C]">
-                    <FileText size={22} />
-                  </div>
-                  <h3 className="mt-4 text-sm font-semibold text-[#14231C]">
-                    No services available
-                  </h3>
-                  <p className="mt-1.5 text-[13px] text-[#6B7A72]">
-                    There are currently no active government services.
-                  </p>
-                </div>
-              )}
-
-            {!servicesLoading &&
-              !servicesError &&
-              activeServices.length > 0 && (
-                <div className="grid grid-cols-1 gap-4 p-6 md:grid-cols-2">
-                  {activeServices.slice(0, 4).map((service) => (
-                    <ServiceCard
-                      key={service.id}
-                      service={service}
-                      onApply={handleApply}
-                    />
-                  ))}
-                </div>
-              )}
-          </div>
-
-          {/* My Applications */}
-          <div className="mt-8 overflow-hidden rounded-2xl border border-[#E7E4DC] bg-white shadow-sm">
-            <div className="flex flex-col items-start justify-between gap-4 border-b border-[#E7E4DC] px-6 py-5 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="text-[16px] font-semibold text-[#14231C]">
-                  My Applications
-                </h2>
-                <p className="mt-1 text-[13px] text-[#6B7A72]">
-                  Track your recent applications
-                </p>
-              </div>
-              <Link
-                href="/citizen/applications"
-                className="flex items-center gap-1 text-[13px] font-medium text-[#0F6B4C] hover:text-[#0C5A3F]"
-              >
-                View all <ArrowRight size={16} />
-              </Link>
-            </div>
-
-            {appsLoading && (
-              <div className="flex min-h-[220px] flex-col items-center justify-center">
-                <Loader2 size={26} className="animate-spin text-[#0F6B4C]" />
-                <p className="mt-3 text-sm text-[#6B7A72]">
-                  Loading your applications...
-                </p>
-              </div>
-            )}
-
-            {appsError && (
-              <div className="flex min-h-[220px] flex-col items-center justify-center px-6 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
-                  <AlertCircle size={22} />
-                </div>
-                <h3 className="mt-4 text-sm font-semibold text-[#14231C]">
-                  Unable to load applications
-                </h3>
-                <p className="mt-1 text-[13px] text-[#6B7A72]">
-                  {appsErrorData?.message ||
-                    "Something went wrong while loading your applications."}
-                </p>
-                <button
-                  onClick={() => refetchApplications()}
-                  className="mt-4 rounded-lg bg-[#0F6B4C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0C5A3F]"
-                >
-                  Retry
-                </button>
-              </div>
-            )}
-
-            {!appsLoading && !appsError && recentApps.length === 0 && (
-              <div className="flex min-h-[220px] flex-col items-center justify-center px-6 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0F6B4C]/[0.08] text-[#0F6B4C]">
-                  <FileText size={22} />
-                </div>
-                <h3 className="mt-4 text-sm font-semibold text-[#14231C]">
-                  No applications yet
-                </h3>
-                <p className="mt-1.5 text-[13px] text-[#6B7A72]">
-                  Start your first application by selecting a service.
-                </p>
-                <Link
-                  href="/services"
-                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0F6B4C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0C5A3F]"
-                >
-                  <Plus size={16} /> Apply Now
-                </Link>
-              </div>
-            )}
-
-            {!appsLoading && !appsError && recentApps.length > 0 && (
-              <div className="divide-y divide-[#EFEDE6]">
-                {recentApps.map((app: Application) => (
-                  <ApplicationItem
-                    key={app.id}
-                    app={app}
-                    getStatusStyle={getStatusStyle}
-                    getDotColor={getDotColor}
-                    getIconColor={getIconColor}
-                    getStatusLabel={getStatusLabel}
-                    getStatusIcon={getStatusIcon}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Quick Tips */}
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <TipCard
-              icon={<Info size={20} />}
-              title="Need Help?"
-              desc="Visit our help center for guides and support."
-              link="/help"
-              linkText="Learn more"
-              color="blue"
-            />
-            <TipCard
-              icon={<Shield size={20} />}
-              title="Secure Portal"
-              desc="Your application data is protected."
-              link="/security"
-              linkText="Learn more"
-              color="emerald"
-            />
-          </div>
-        </section>
+        )}
       </div>
-    </main>
+
+      {/* Quick tips */}
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <TipCard
+          icon={<Info size={17} strokeWidth={1.75} />}
+          title="Need Help?"
+          desc="Visit our help center for guides and support."
+          link="/help"
+          linkText="Learn more"
+          tone="blue"
+        />
+        <TipCard
+          icon={<ShieldCheck size={17} strokeWidth={1.75} />}
+          title="Secure Portal"
+          desc="Your application data is encrypted and protected."
+          link="/security"
+          linkText="Learn more"
+          tone="emerald"
+        />
+      </div>
+    </>
   );
 }
 
 // ==========================================
 // Components
-// ==========================================
-
-function MenuIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M4 6h16M4 12h16M4 18h16"
-      />
-    </svg>
-  );
-}
-
-// ==========================================
-// Service Card
 // ==========================================
 
 function ServiceCard({
@@ -634,147 +516,156 @@ function ServiceCard({
   };
   onApply: (id: number) => void;
 }) {
-  const docCount =
-    service.requiredDocuments?.split(",").filter(Boolean).length || 0;
+  const docCount = service.requiredDocuments?.split(",").filter(Boolean).length || 0;
 
   return (
-    <div className="group rounded-xl border border-[#E7E4DC] bg-white p-5 transition-all hover:border-[#0F6B4C]/30 hover:shadow-lg">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0F6B4C]/10 text-[#0F6B4C] transition-colors group-hover:bg-[#0F6B4C] group-hover:text-white">
-          <Building2 size={20} />
+    <div
+      className="group relative overflow-hidden rounded-2xl bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-lg"
+      style={{ border: `1px solid ${C.line}` }}
+    >
+      <span
+        className="absolute inset-x-0 top-0 h-[3px] scale-x-0 transition-transform duration-300 group-hover:scale-x-100"
+        style={{ backgroundColor: C.emerald }}
+      />
+
+      <div className="flex items-start justify-between gap-3">
+        <div
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-colors group-hover:text-white"
+          style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.emerald)}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.emeraldLight)}
+        >
+          <Building2 size={17} strokeWidth={1.75} />
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F6B4C]/10 px-3 py-1 text-[11px] font-semibold text-[#0F6B4C]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#0F6B4C]" /> Available
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+          style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+        >
+          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: C.emerald }} />
+          Available
         </span>
       </div>
 
-      <h3 className="mt-4 text-base font-semibold text-[#14231C] group-hover:text-[#0F6B4C]">
+      <h3 className="mt-3 text-[14px] font-semibold" style={{ color: C.ink }}>
         {service.name}
       </h3>
-      <p className="mt-2 line-clamp-2 text-[13px] leading-6 text-[#6B7A72]">
+      <p className="mt-1 line-clamp-2 text-[12px] leading-5" style={{ color: C.muted }}>
         {service.description}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#6B7A72]">
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px]" style={{ color: C.muted }}>
         <div className="flex items-center gap-1.5">
-          <Clock size={13} className="text-[#B08D57]" />{" "}
+          <Clock size={12} style={{ color: C.gold }} />
           <span>{service.processingTime}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <FileText size={13} className="text-[#B08D57]" />{" "}
+          <FileText size={12} style={{ color: C.gold }} />
           <span>{docCount} documents</span>
         </div>
       </div>
 
-      <div className="mt-5 flex gap-3">
+      <div className="mt-4 flex gap-2.5">
         <Link
           href={`/services/${service.id}`}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#E7E4DC] px-3 py-2.5 text-sm font-medium text-[#6B7A72] transition-colors hover:border-[#0F6B4C] hover:bg-[#0F6B4C]/5 hover:text-[#0F6B4C]"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-[12px] font-medium transition-colors"
+          style={{ border: `1px solid ${C.line}`, color: C.muted }}
         >
-          <Eye size={16} /> Details
+          <Eye size={14} strokeWidth={1.75} /> Details
         </Link>
         <button
           onClick={() => onApply(service.id)}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#0F6B4C] px-3 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#0F6B4C]/20 transition-all hover:bg-[#0C5A3F]"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-[12px] font-semibold text-white shadow-sm transition-colors"
+          style={{ backgroundColor: C.emerald }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.emeraldDark)}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.emerald)}
         >
-          <Plus size={16} /> Apply Now
+          <FileText size={14} strokeWidth={1.75} /> Apply Now
         </button>
       </div>
     </div>
   );
 }
 
-// ==========================================
-// Stat Card
-// ==========================================
-
-function StatCard({
+function StatCell({
   title,
   value,
   icon,
   tint,
 }: {
   title: string;
-  value: string;
+  value: number;
   icon: React.ReactNode;
   tint: "neutral" | "emerald" | "amber" | "red";
 }) {
-  const tints = {
-    neutral: "bg-[#14231C]/[0.06] text-[#14231C]",
-    emerald: "bg-[#0F6B4C]/10 text-[#0F6B4C]",
-    amber: "bg-[#A16207]/10 text-[#A16207]",
-    red: "bg-red-50 text-red-600",
+  const tints: Record<string, { bg: string; fg: string }> = {
+    neutral: { bg: "rgba(20,35,28,0.06)", fg: C.ink },
+    emerald: { bg: C.emeraldLight, fg: C.emerald },
+    amber: { bg: "rgba(217,119,6,0.12)", fg: C.gold },
+    red: { bg: "#FEF2F2", fg: C.red },
   };
-  const borders = {
-    neutral: "border-[#14231C]/10",
-    emerald: "border-[#0F6B4C]/10",
-    amber: "border-[#A16207]/10",
-    red: "border-red-100",
-  };
+  const t = tints[tint];
 
   return (
-    <div
-      className={`rounded-2xl border ${borders[tint]} bg-white p-5 transition-all hover:shadow-md`}
-    >
+    <div className="flex items-center gap-3 p-4">
       <div
-        className={`flex h-10 w-10 items-center justify-center rounded-xl ${tints[tint]}`}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+        style={{ backgroundColor: t.bg, color: t.fg }}
       >
         {icon}
       </div>
-      <p className="mt-3 font-serif text-2xl font-semibold text-[#14231C]">
-        {value}
-      </p>
-      <p className="mt-0.5 text-[12px] text-[#6B7A72]">{title}</p>
+      <div>
+        <p
+          className="font-[var(--font-display)] text-xl font-medium leading-none"
+          style={{ color: C.ink }}
+        >
+          {value}
+        </p>
+        <p className="mt-1 text-[11px]" style={{ color: C.muted }}>
+          {title}
+        </p>
+      </div>
     </div>
   );
 }
 
-// ==========================================
-// Application Item
-// ==========================================
-
 function ApplicationItem({
   app,
-  getStatusStyle,
-  getDotColor,
-  getIconColor,
-  getStatusLabel,
+  getStatusMeta,
   getStatusIcon,
 }: {
   app: Application;
-  getStatusStyle: (status: ApplicationStatus) => string;
-  getDotColor: (status: ApplicationStatus) => string;
-  getIconColor: (status: ApplicationStatus) => string;
-  getStatusLabel: (status: ApplicationStatus) => string;
+  getStatusMeta: (status: ApplicationStatus) => {
+    label: string;
+    badge: string;
+    dot: string;
+    icon: string;
+  };
   getStatusIcon: (status: ApplicationStatus) => React.ReactNode;
 }) {
   const router = useRouter();
   const status = app.status as ApplicationStatus;
-  const statusLabel = getStatusLabel(status);
-  const statusStyle = getStatusStyle(status);
-  const dotColor = getDotColor(status);
-  const iconColor = getIconColor(status);
+  const meta = getStatusMeta(status);
 
   return (
-    <div className="flex flex-col gap-3 px-6 py-4 transition-colors hover:bg-[#0F6B4C]/[0.03] sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-4">
+    <div
+      className="flex flex-col gap-2.5 px-5 py-3.5 transition-colors hover:bg-[#16A34A]/[0.03] sm:flex-row sm:items-center sm:justify-between"
+      style={{ borderColor: C.line }}
+    >
+      <div className="flex items-center gap-3.5">
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${statusStyle} border`}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${meta.badge}`}
         >
-          <span className={iconColor}>{getStatusIcon(status)}</span>
+          <span className={meta.icon}>{getStatusIcon(status)}</span>
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-[#14231C]">
+          <p className="truncate text-[13px] font-medium" style={{ color: C.ink }}>
             {app.serviceName || `Service #${app.serviceId}`}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-3">
-            <p className="text-xs text-[#6B7A72]">
-              Ref:{" "}
-              <span className="font-mono">
-                {app.referenceNumber || `APP-${app.id}`}
-              </span>
+          <div className="mt-0.5 flex flex-wrap items-center gap-2.5">
+            <p className="text-[11px]" style={{ color: C.muted }}>
+              Ref: <span className="font-mono">{app.referenceNumber || `APP-${app.id}`}</span>
             </p>
-            <p className="text-xs text-[#6B7A72]">
+            <p className="text-[11px]" style={{ color: C.muted }}>
               {app.submittedAt
                 ? new Date(app.submittedAt).toLocaleDateString("en-US", {
                     month: "short",
@@ -786,27 +677,25 @@ function ApplicationItem({
           </div>
         </div>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${statusStyle}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${meta.badge}`}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />{" "}
-          {statusLabel}
+          <span className={`h-1 w-1 rounded-full ${meta.dot}`} />
+          {meta.label}
         </span>
         <button
-          onClick={() => router.push(`/citizen/applications/${app.id}`)}
-          className="rounded-lg p-2 text-[#6B7A72] transition-colors hover:bg-[#0F6B4C]/10 hover:text-[#0F6B4C]"
+          onClick={() => router.push(`/dashboard/citizen/applications/${app.id}`)}
+          aria-label="View application"
+          className="rounded-full p-1.5 transition-colors hover:bg-[#16A34A]/10"
+          style={{ color: C.muted }}
         >
-          <Eye size={16} />
+          <Eye size={14} strokeWidth={1.75} />
         </button>
       </div>
     </div>
   );
 }
-
-// ==========================================
-// Tip Card
-// ==========================================
 
 function TipCard({
   icon,
@@ -814,39 +703,55 @@ function TipCard({
   desc,
   link,
   linkText,
-  color,
+  tone,
 }: {
   icon: React.ReactNode;
   title: string;
   desc: string;
   link: string;
   linkText: string;
-  color: "blue" | "emerald";
+  tone: "blue" | "emerald";
 }) {
-  const colors = {
-    blue: "from-blue-50 to-blue-100/30 border-blue-100 text-blue-600",
-    emerald:
-      "from-emerald-50 to-emerald-100/30 border-emerald-100 text-emerald-600",
-  };
+  const tones = {
+    blue: {
+      border: "#DBEAFE",
+      gradient: "linear-gradient(135deg, #EFF6FF, rgba(239,246,255,0.3))",
+      iconBg: "rgba(37,99,235,0.1)",
+      iconFg: "#2563EB",
+    },
+    emerald: {
+      border: C.emeraldLight,
+      gradient: `linear-gradient(135deg, ${C.emeraldLight}, rgba(240,253,244,0.3))`,
+      iconBg: C.emeraldLight,
+      iconFg: C.emerald,
+    },
+  }[tone];
 
   return (
     <div
-      className={`rounded-2xl border bg-gradient-to-br ${colors[color]} p-6`}
+      className="rounded-2xl p-5"
+      style={{ border: `1px solid ${tones.border}`, background: tones.gradient }}
     >
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3.5">
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-${color}-500/10`}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
+          style={{ backgroundColor: tones.iconBg, color: tones.iconFg }}
         >
           {icon}
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-[#14231C]">{title}</h4>
-          <p className="mt-1 text-xs text-[#6B7A72]">{desc}</p>
+          <h4 className="text-[13px] font-semibold" style={{ color: C.ink }}>
+            {title}
+          </h4>
+          <p className="mt-0.5 text-[11px]" style={{ color: C.muted }}>
+            {desc}
+          </p>
           <Link
             href={link}
-            className="mt-2 inline-flex items-center gap-1 text-xs font-medium hover:underline"
+            className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold hover:underline"
+            style={{ color: tones.iconFg }}
           >
-            {linkText} <ChevronRight size={14} />
+            {linkText} <ArrowRight size={12} />
           </Link>
         </div>
       </div>

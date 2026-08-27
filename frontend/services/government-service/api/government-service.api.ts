@@ -18,7 +18,7 @@ import {
   saveGovernmentService,
   saveGovernmentServices,
   updateCachedServiceFields,
-} from "@/app/services/offline/governmentServices.db";
+} from "@/app/dashboard/citizen/services/offline/governmentServices.db";
 
 const isBrowserOnline = (): boolean =>
   typeof navigator !== "undefined" ? navigator.onLine : false;

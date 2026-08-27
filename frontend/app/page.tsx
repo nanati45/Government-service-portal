@@ -4,40 +4,43 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
+  Clock,
   FileText,
+  Globe,
+  HeartHandshake,
+  Lock,
+  Mail,
+  MapPin,
+  Phone,
+  Quote,
   ShieldCheck,
+  Smartphone,
+  Sparkles,
   User,
   UserPlus,
   Zap,
-  CheckCircle,
-  Clock,
-  Headphones,
-  BookOpen,
-  Award,
-  Globe,
-  Smartphone,
-  Users,
-  Building,
-  Mail,
-  Phone,
-  MapPin,
-  ArrowRight,
-  Star,
-  ThumbsUp,
-  ExternalLink,
 } from "lucide-react";
 
 export default function Home() {
   const [accountOpen, setAccountOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const servicesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
+        accountRef.current &&
+        !accountRef.current.contains(event.target as Node)
       ) {
         setAccountOpen(false);
+      }
+      if (
+        servicesRef.current &&
+        !servicesRef.current.contains(event.target as Node)
+      ) {
+        setServicesOpen(false);
       }
     };
 
@@ -47,6 +50,105 @@ export default function Home() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  const services = [
+    {
+      title: "Resident ID Card",
+      desc: "Apply for or renew your official Resident ID online.",
+      img: "https://picsum.photos/id/1027/500/400",
+    },
+    {
+      title: "Birth Certificate",
+      desc: "Request certified copies for you or a family member.",
+      img: "https://picsum.photos/id/1005/500/400",
+    },
+    {
+      title: "Property & Land Records",
+      desc: "Look up, update, or transfer property registrations.",
+      img: "https://picsum.photos/id/1031/500/400",
+    },
+    {
+      title: "Business License",
+      desc: "Register a new business or renew an existing license.",
+      img: "https://picsum.photos/id/1048/500/400",
+    },
+    {
+      title: "Utility Connection",
+      desc: "Set up or transfer water and electricity service.",
+      img: "https://picsum.photos/id/1069/500/400",
+    },
+    {
+      title: "Building Permits",
+      desc: "Submit plans and track approval for construction work.",
+      img: "https://picsum.photos/id/1084/500/400",
+    },
+  ];
+
+  const testimonials = [
+    {
+      name: "Marta A.",
+      role: "Resident since 2021",
+      quote:
+        "Renewing my Resident ID took ten minutes instead of an afternoon in line.",
+      img: "https://picsum.photos/id/1011/100/100",
+    },
+    {
+      name: "Daniel K.",
+      role: "Small business owner",
+      quote:
+        "I registered my business and tracked the license approval from my phone.",
+      img: "https://picsum.photos/id/1012/100/100",
+    },
+    {
+      name: "Sara T.",
+      role: "New resident",
+      quote:
+        "The status tracker actually tells you what's happening. No more guessing.",
+      img: "https://picsum.photos/id/1027/100/100",
+    },
+  ];
+
+  const whyChooseUs = [
+    {
+      icon: Lock,
+      title: "Bank-Grade Security",
+      desc: "Your documents and data are encrypted end to end and never shared without consent.",
+    },
+    {
+      icon: Clock,
+      title: "Save Hours, Not Minutes",
+      desc: "Skip the queue entirely — most applications are submitted in under 10 minutes.",
+    },
+    {
+      icon: Globe,
+      title: "Access From Anywhere",
+      desc: "Apply from your phone, tablet, or computer — no office visit required.",
+    },
+    {
+      icon: HeartHandshake,
+      title: "Built With Residents",
+      desc: "Every feature is shaped by feedback from the residents who use it daily.",
+    },
+  ];
+
+  const faqs = [
+    {
+      q: "How long does it take to get my Resident ID?",
+      a: "Most Resident ID applications are reviewed within 3–5 business days. You'll get real-time status updates the entire way.",
+    },
+    {
+      q: "Is my personal information safe on GovPortal?",
+      a: "Yes. All data is encrypted in transit and at rest, and only authorized municipal staff can access your application.",
+    },
+    {
+      q: "Can I use GovPortal on my phone?",
+      a: "Absolutely. GovPortal is fully responsive and works on any modern phone, tablet, or desktop browser.",
+    },
+    {
+      q: "What if I make a mistake on my application?",
+      a: "You can edit and resubmit any application that hasn't been approved yet, directly from your dashboard.",
+    },
+  ];
 
   return (
     <main className="min-h-screen bg-white">
@@ -61,30 +163,82 @@ export default function Home() {
 
           {/* Navigation */}
           <nav className="hidden items-center gap-8 text-sm font-medium text-gray-600 md:flex">
-            <Link
-              href="/services"
-              className="transition hover:text-green-600"
-            >
-              Services
-            </Link>
+            {/* Services dropdown */}
+            <div className="relative" ref={servicesRef}>
+              <button
+                type="button"
+                onClick={() => setServicesOpen((prev) => !prev)}
+                className="flex items-center gap-1 transition hover:text-green-600"
+              >
+                Services
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform ${
+                    servicesOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {servicesOpen && (
+                <div className="absolute left-1/2 mt-3 w-64 -translate-x-1/2 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg">
+                  <Link
+                    href="/services/resident-id"
+                    onClick={() => setServicesOpen(false)}
+                    className="block px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                  >
+                    Resident ID Card
+                  </Link>
+                  <Link
+                    href="/services/birth-certificate"
+                    onClick={() => setServicesOpen(false)}
+                    className="block border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                  >
+                    Birth Certificate
+                  </Link>
+                  <Link
+                    href="/services/business-license"
+                    onClick={() => setServicesOpen(false)}
+                    className="block border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                  >
+                    Business License
+                  </Link>
+                  <div className="flex items-center justify-between border-t border-gray-100 bg-gray-50 px-4 py-3">
+                    <span className="text-sm text-gray-400">
+                      More services
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-600">
+                      Coming soon
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <Link
-              href="/track"
+              href="/applications"
               className="transition hover:text-green-600"
             >
+              Applications
+            </Link>
+
+            <Link href="/track" className="transition hover:text-green-600">
               Track Application
             </Link>
 
             <Link
-              href="/help"
+              href="/about"
               className="transition hover:text-green-600"
             >
+              About Us
+            </Link>
+
+            <Link href="/help" className="transition hover:text-green-600">
               Help
             </Link>
           </nav>
 
           {/* Account */}
-          <div className="relative" ref={dropdownRef}>
+          <div className="relative" ref={accountRef}>
             <button
               type="button"
               onClick={() => setAccountOpen((prev) => !prev)}
@@ -142,6 +296,7 @@ export default function Home() {
           requests online from one secure platform.
         </p>
 
+       
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link
             href="/register"
@@ -162,23 +317,185 @@ export default function Home() {
         <div className="mt-14 grid w-full grid-cols-1 gap-6 border-t border-gray-100 pt-8 sm:grid-cols-3">
           <div>
             <p className="text-lg font-semibold text-gray-900">Easy</p>
-            <p className="mt-1 text-sm text-gray-500">
-              Simple applications
-            </p>
+            <p className="mt-1 text-sm text-gray-500">Simple applications</p>
           </div>
 
           <div>
             <p className="text-lg font-semibold text-gray-900">Secure</p>
-            <p className="mt-1 text-sm text-gray-500">
-              Protected accounts
-            </p>
+            <p className="mt-1 text-sm text-gray-500">Protected accounts</p>
           </div>
 
           <div>
             <p className="text-lg font-semibold text-gray-900">Fast</p>
-            <p className="mt-1 text-sm text-gray-500">
-              Track applications
+            <p className="mt-1 text-sm text-gray-500">Track applications</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Image Showcase */}
+      <section className="border-t border-gray-100 bg-gray-50">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 py-20 md:grid-cols-2">
+          <div className="overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
+            <img
+              src="https://picsum.photos/id/1073/900/700"
+              alt="Resident using GovPortal on a laptop at a city services desk"
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
+              Built For Your City
             </p>
+
+            <h2 className="mt-3 text-3xl font-bold text-gray-900">
+              One portal for every resident service
+            </h2>
+
+            <p className="mt-4 text-gray-500">
+              From applying for a Resident ID to tracking a permit request,
+              GovPortal brings municipal services into a single secure
+              dashboard — no lines, no lost paperwork, no guesswork.
+            </p>
+
+            <ul className="mt-6 space-y-3 text-sm text-gray-600">
+              <li className="flex items-center gap-3">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-600" />
+                Apply and track from any device
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-600" />
+                Documents saved securely to your account
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-600" />
+                Real-time status updates on every request
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Services Scroll */}
+      <section className="border-t border-gray-100">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
+              Popular Services
+            </p>
+
+            <h2 className="mt-3 text-3xl font-bold text-gray-900">
+              Services residents use most
+            </h2>
+          </div>
+
+          <div className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {services.map((service) => (
+              <div
+                key={service.title}
+                className="w-72 flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
+              >
+                <img
+                  src={service.img}
+                  alt={service.title}
+                  className="h-40 w-full object-cover"
+                />
+
+                <div className="p-5">
+                  <h3 className="font-semibold text-gray-900">
+                    {service.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm text-gray-500">{service.desc}</p>
+
+                  <Link
+                    href="/services"
+                    className="mt-4 inline-block text-sm font-medium text-green-600 transition hover:text-green-700"
+                  >
+                    Learn more →
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="border-t border-gray-100 bg-gray-50">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
+              Why GovPortal
+            </p>
+
+            <h2 className="mt-3 text-3xl font-bold text-gray-900">
+              Everything you&apos;d want from a government platform
+            </h2>
+          </div>
+
+          <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {whyChooseUs.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-gray-100 bg-white p-6"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-green-50 text-green-600">
+                  <item.icon size={20} />
+                </div>
+
+                <h3 className="mt-4 font-semibold text-gray-900">
+                  {item.title}
+                </h3>
+
+                <p className="mt-2 text-sm text-gray-500">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="border-t border-gray-100">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
+              What Residents Say
+            </p>
+
+            <h2 className="mt-3 text-3xl font-bold text-gray-900">
+              Real experiences, real time saved
+            </h2>
+          </div>
+
+          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {testimonials.map((t) => (
+              <div
+                key={t.name}
+                className="relative rounded-2xl border border-gray-100 bg-white p-6 shadow-sm"
+              >
+                <Quote size={22} className="text-green-200" />
+
+                <p className="mt-4 text-sm leading-6 text-gray-600">
+                  “{t.quote}”
+                </p>
+
+                <div className="mt-6 flex items-center gap-3">
+                  <img
+                    src={t.img}
+                    alt={t.name}
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      {t.name}
+                    </p>
+                    <p className="text-xs text-gray-500">{t.role}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -246,63 +563,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Popular Services */}
-      <section className="border-t border-gray-100 bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-20">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
-              Popular Services
-            </p>
-
-            <h2 className="mt-3 text-3xl font-bold text-gray-900">
-              Most requested government services
-            </h2>
-
-            <p className="mt-4 text-gray-500">
-              Access the most commonly used services quickly and efficiently.
-            </p>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              { icon: FileText, title: "Passport Renewal", desc: "Renew your passport online in minutes" },
-              { icon: ShieldCheck, title: "Tax Filing", desc: "File your taxes securely and easily" },
-              { icon: Building, title: "Business License", desc: "Apply for or renew your business license" },
-              { icon: Users, title: "Voter Registration", desc: "Register to vote or update your details" },
-              { icon: BookOpen, title: "Education Grants", desc: "Apply for educational funding and support" },
-              { icon: Globe, title: "Immigration Services", desc: "Visa, residency, and citizenship applications" },
-            ].map((service, index) => (
-              <Link
-                key={index}
-                href={`/services/${service.title.toLowerCase().replace(/\s+/g, "-")}`}
-                className="group rounded-xl border border-gray-100 bg-white p-6 transition hover:border-green-200 hover:shadow-md"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-50 text-green-600 group-hover:bg-green-100">
-                    <service.icon size={22} />
-                  </div>
-                  <ArrowRight size={18} className="text-gray-300 transition group-hover:text-green-600" />
-                </div>
-                <h3 className="mt-4 font-semibold text-gray-900">{service.title}</h3>
-                <p className="mt-1 text-sm text-gray-500">{service.desc}</p>
-              </Link>
-            ))}
-          </div>
-
-          <div className="mt-8 text-center">
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 text-sm font-medium text-green-600 transition hover:text-green-700"
-            >
-              View all services
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* Stats */}
-      <section className="border-t border-gray-100 bg-green-50">
+      <section className="border-t border-gray-100">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-6 py-16 text-center md:grid-cols-4">
           <div>
             <p className="text-3xl font-bold text-green-600">120K+</p>
@@ -313,206 +575,176 @@ export default function Home() {
 
           <div>
             <p className="text-3xl font-bold text-green-600">40+</p>
-            <p className="mt-1 text-sm text-gray-500">
-              Services available
-            </p>
+            <p className="mt-1 text-sm text-gray-500">Services available</p>
           </div>
 
           <div>
             <p className="text-3xl font-bold text-green-600">98%</p>
-            <p className="mt-1 text-sm text-gray-500">
-              Satisfaction rate
-            </p>
+            <p className="mt-1 text-sm text-gray-500">Satisfaction rate</p>
           </div>
 
           <div>
             <p className="text-3xl font-bold text-green-600">24/7</p>
-            <p className="mt-1 text-sm text-gray-500">
-              Online access
-            </p>
+            <p className="mt-1 text-sm text-gray-500">Online access</p>
           </div>
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="border-t border-gray-100 bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-20">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
-              Testimonials
-            </p>
-
-            <h2 className="mt-3 text-3xl font-bold text-gray-900">
-              What people are saying
-            </h2>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[
-              { name: "Sarah Johnson", role: "Small Business Owner", content: "The business license renewal process used to take weeks. Now I can do it in under 30 minutes." },
-              { name: "Michael Chen", role: "Recent Graduate", content: "I applied for my passport and received it in less than a week. Incredibly efficient service." },
-              { name: "Priya Patel", role: "Parent", content: "The education grant application was straightforward. My daughter received funding for her studies." },
-            ].map((testimonial, index) => (
-              <div key={index} className="rounded-xl border border-gray-100 bg-gray-50 p-6">
-                <div className="flex items-center gap-1 text-green-600">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={16} fill="currentColor" />
-                  ))}
-                </div>
-                <p className="mt-3 text-gray-600">{testimonial.content}</p>
-                <div className="mt-4 border-t border-gray-200 pt-4">
-                  <p className="font-semibold text-gray-900">{testimonial.name}</p>
-                  <p className="text-sm text-gray-500">{testimonial.role}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features Grid */}
+      {/* FAQ */}
       <section className="border-t border-gray-100 bg-gray-50">
-        <div className="mx-auto max-w-6xl px-6 py-20">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
-              Features
-            </p>
-
-            <h2 className="mt-3 text-3xl font-bold text-gray-900">
-              Why choose GovPortal
-            </h2>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-2">
-            {[
-              { icon: ShieldCheck, title: "Secure & Private", desc: "Your data is protected with enterprise-grade encryption and security protocols." },
-              { icon: Clock, title: "24/7 Availability", desc: "Access government services anytime, anywhere, from any device." },
-              { icon: Smartphone, title: "Mobile Friendly", desc: "Our platform works seamlessly on desktop, tablet, and mobile devices." },
-              { icon: Headphones, title: "Dedicated Support", desc: "Our support team is available to help you with any questions or issues." },
-              { icon: Award, title: "Trusted Service", desc: "We're a certified government service provider with years of experience." },
-              { icon: ThumbsUp, title: "User-Friendly", desc: "Our intuitive interface makes it easy for anyone to use government services." },
-            ].map((feature, index) => (
-              <div key={index} className="flex gap-4 rounded-xl bg-white p-6 border border-gray-100">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-green-50 text-green-600">
-                  <feature.icon size={22} />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">{feature.title}</h3>
-                  <p className="mt-1 text-sm text-gray-500">{feature.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="border-t border-gray-100 bg-white">
-        <div className="mx-auto max-w-4xl px-6 py-20">
-          <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-3xl px-6 py-20">
+          <div className="text-center">
             <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
               FAQ
             </p>
 
             <h2 className="mt-3 text-3xl font-bold text-gray-900">
-              Frequently asked questions
+              Common questions
             </h2>
           </div>
 
-          <div className="mt-14 space-y-4">
-            {[
-              { q: "How do I create an account?", a: "Click the 'Get Started' or 'Register' button and follow the simple registration process. You'll need to provide some basic information and create a secure password." },
-              { q: "Is my personal information secure?", a: "Yes, we use industry-standard encryption and security measures to protect your data. We never share your information with third parties without your consent." },
-              { q: "How long do applications take?", a: "Processing times vary by service. Most applications are processed within 5-10 business days. You can track the status of your application in real-time." },
-              { q: "What services are available?", a: "We offer over 40 government services including passport renewal, tax filing, business licenses, voter registration, and more." },
-            ].map((faq, index) => (
-              <div key={index} className="rounded-lg border border-gray-100 bg-gray-50 p-6">
-                <h3 className="font-semibold text-gray-900">{faq.q}</h3>
-                <p className="mt-2 text-gray-500">{faq.a}</p>
+          <div className="mt-10 space-y-3">
+            {faqs.map((faq, i) => (
+              <div
+                key={faq.q}
+                className="overflow-hidden rounded-xl border border-gray-100 bg-white"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-semibold text-gray-900"
+                >
+                  {faq.q}
+                  <ChevronDown
+                    size={18}
+                    className={`shrink-0 text-gray-400 transition-transform ${
+                      openFaq === i ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {openFaq === i && (
+                  <p className="px-5 pb-4 text-sm leading-6 text-gray-500">
+                    {faq.a}
+                  </p>
+                )}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="border-t border-gray-100 bg-green-600">
-        <div className="mx-auto flex max-w-6xl flex-col items-center px-6 py-16 text-center">
-          <ShieldCheck size={32} className="text-white" />
-
-          <h2 className="mt-4 text-2xl font-bold text-white md:text-3xl">
-            Secure, verified, and built for you
-          </h2>
-
-          <p className="mt-3 max-w-xl text-green-50">
-            Create your account and start managing your government services
-            online.
-          </p>
-
-          <Link
-            href="/register"
-            className="mt-6 rounded-lg bg-white px-6 py-3 font-medium text-green-700 transition hover:bg-green-50"
-          >
-            Create Account
-          </Link>
-        </div>
-      </section>
 
       {/* Footer */}
       <footer className="border-t border-gray-100 bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-12">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-            <div>
-              <p className="text-xl font-bold">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
+            {/* Brand column */}
+            <div className="col-span-2">
+              <Link href="/" className="text-lg font-bold">
                 <span className="text-green-600">Gov</span>
                 <span className="text-gray-800">Portal</span>
+              </Link>
+
+              <p className="mt-3 max-w-xs text-sm text-gray-500">
+                The official digital platform for accessing municipal
+                services, submitting applications, and tracking requests
+                online.
               </p>
-              <p className="mt-2 text-sm text-gray-500">
-                Digital Government Services
-              </p>
-              <div className="mt-4 flex gap-4">
-                <Mail size={18} className="text-gray-400" />
-                <Phone size={18} className="text-gray-400" />
-                <MapPin size={18} className="text-gray-400" />
+
+              <div className="mt-5 space-y-2 text-sm text-gray-500">
+                <p className="flex items-center gap-2">
+                  <MapPin size={15} className="text-green-600" />
+                  City Hall, Municipal District
+                </p>
+                <p className="flex items-center gap-2">
+                  <Phone size={15} className="text-green-600" />
+                  +251 11 000 0000
+                </p>
+                <p className="flex items-center gap-2">
+                  <Mail size={15} className="text-green-600" />
+                  support@govportal.gov
+                </p>
               </div>
             </div>
 
+            {/* Quick links */}
             <div>
-              <h4 className="font-semibold text-gray-900">Services</h4>
-              <ul className="mt-3 space-y-2 text-sm text-gray-500">
-                <li><Link href="/services/passport" className="hover:text-green-600">Passport</Link></li>
-                <li><Link href="/services/tax" className="hover:text-green-600">Tax</Link></li>
-                <li><Link href="/services/business" className="hover:text-green-600">Business</Link></li>
-                <li><Link href="/services/education" className="hover:text-green-600">Education</Link></li>
+              <p className="text-sm font-semibold text-gray-900">Quick Links</p>
+              <ul className="mt-4 space-y-2 text-sm text-gray-500">
+                <li>
+                  <Link href="/services" className="transition hover:text-green-600">
+                    Services
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/applications" className="transition hover:text-green-600">
+                    Applications
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/track" className="transition hover:text-green-600">
+                    Track Application
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/about" className="transition hover:text-green-600">
+                    About Us
+                  </Link>
+                </li>
               </ul>
             </div>
 
+            {/* Services */}
             <div>
-              <h4 className="font-semibold text-gray-900">Support</h4>
-              <ul className="mt-3 space-y-2 text-sm text-gray-500">
-                <li><Link href="/help" className="hover:text-green-600">Help Center</Link></li>
-                <li><Link href="/contact" className="hover:text-green-600">Contact Us</Link></li>
-                <li><Link href="/faq" className="hover:text-green-600">FAQ</Link></li>
+              <p className="text-sm font-semibold text-gray-900">Services</p>
+              <ul className="mt-4 space-y-2 text-sm text-gray-500">
+                <li>
+                  <Link href="/services/resident-id" className="transition hover:text-green-600">
+                    Resident ID
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/services/birth-certificate" className="transition hover:text-green-600">
+                    Birth Certificate
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/services/business-license" className="transition hover:text-green-600">
+                    Business License
+                  </Link>
+                </li>
               </ul>
             </div>
 
+            {/* Support */}
             <div>
-              <h4 className="font-semibold text-gray-900">Legal</h4>
-              <ul className="mt-3 space-y-2 text-sm text-gray-500">
-                <li><Link href="/privacy" className="hover:text-green-600">Privacy Policy</Link></li>
-                <li><Link href="/terms" className="hover:text-green-600">Terms of Service</Link></li>
-                <li><Link href="/cookies" className="hover:text-green-600">Cookie Policy</Link></li>
+              <p className="text-sm font-semibold text-gray-900">Support</p>
+              <ul className="mt-4 space-y-2 text-sm text-gray-500">
+                <li>
+                  <Link href="/help" className="transition hover:text-green-600">
+                    Help Center
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy" className="transition hover:text-green-600">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="transition hover:text-green-600">
+                    Terms of Service
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
 
-          <div className="mt-8 border-t border-gray-100 pt-6 text-center text-sm text-gray-500">
-            <p>
-              Gov<span className="font-semibold text-green-600">Portal</span> — Digital Government Services
-            </p>
-
-            <p className="mt-2">
-              © {new Date().getFullYear()} GovPortal. All rights reserved.
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-gray-100 pt-8 text-sm text-gray-500 md:flex-row">
+            <p>© {new Date().getFullYear()} GovPortal. All rights reserved.</p>
+            <p className="flex items-center gap-1.5">
+              <ShieldCheck size={14} className="text-green-600" />
+              Official digital government service
             </p>
           </div>
         </div>
