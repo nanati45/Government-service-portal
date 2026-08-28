@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -17,7 +18,6 @@ import {
   X,
 } from "lucide-react";
 import { useUserStore } from "@/services/user/store/user.store";
-const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
 const body = Inter({
   subsets: ["latin"],
@@ -49,6 +49,7 @@ export default function AdminLayout({
   const pathname = usePathname();
   const user = useUserStore((state) => state.user);
   const clearUser = useUserStore((state) => state.clearUser);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const handleLogout = () => {
     clearUser();
@@ -74,10 +75,6 @@ export default function AdminLayout({
     .toUpperCase();
 
   const weeklyTotal = 346;
-
-  function setIsMobileMenuOpen(arg0: boolean) {
-    throw new Error("Function not implemented.");
-  }
 
   return (
     <main
@@ -171,6 +168,14 @@ export default function AdminLayout({
             >
               <LogOut size={14} strokeWidth={1.75} />
             </button>
+            <button
+              onClick={() => setIsMobileMenuOpen((v) => !v)}
+              aria-label="Toggle menu"
+              className="rounded-full p-2 transition-colors hover:bg-[#16A34A]/10 md:hidden"
+              style={{ border: `1px solid ${C.line}`, color: C.muted }}
+            >
+              {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
         </div>
         {/* Mobile Menu */}
@@ -207,14 +212,6 @@ export default function AdminLayout({
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-red-600 hover:bg-red-50"
               >
                 <LogOut size={18} /> Logout
-              </button>
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label="Toggle menu"
-                className="rounded-full p-2 transition-colors hover:bg-[#16A34A]/10 md:hidden"
-                style={{ border: `1px solid ${C.line}`, color: C.muted }}
-              >
-                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
               </button>
             </nav>
           </div>
@@ -314,8 +311,4 @@ export default function AdminLayout({
       </div>
     </main>
   );
-}
-
-function useState(arg0: boolean): [any, any] {
-  throw new Error("Function not implemented.");
 }
