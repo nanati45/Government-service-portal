@@ -561,7 +561,7 @@ export default function AdminUsersPage() {
           <select
             value={selectedRole}
             onChange={(e) => {
-              setSelectedRole(e.target.value);
+              setSelectedRole(e.target.value as "ALL" | UserRole);
               if (searchEmail) setSearchEmail("");
             }}
             className="rounded-lg border px-4 py-2 text-sm outline-none transition-shadow"
@@ -596,7 +596,6 @@ export default function AdminUsersPage() {
                   borderColor: "#E5E7EB",
                   backgroundColor: "white",
                   color: C.ink,
-                  placeholderColor: C.muted,
                 }}
                 onFocus={(e) => {
                   e.currentTarget.style.borderColor = C.emerald;

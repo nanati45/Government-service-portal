@@ -76,7 +76,7 @@ export default function CitizenDashboard() {
   } = useMyApplications();
 
   const handleApply = (serviceId: number) => {
-    router.push(`/service/${serviceId}/apply`);
+    router.push(`/dashboard/citizen/service/${serviceId}/apply`);
   };
 
   if (!user) {
@@ -97,19 +97,19 @@ export default function CitizenDashboard() {
 
   const totalApps = applications.length;
   const pendingApps = applications.filter(
-    (a: Application) => a.status === "PENDING"
+    (a: Application) => a.status === "PENDING",
   ).length;
   const underReviewApps = applications.filter(
-    (a: Application) => a.status === "UNDER_REVIEW"
+    (a: Application) => a.status === "UNDER_REVIEW",
   ).length;
   const approvedApps = applications.filter(
-    (a: Application) => a.status === "APPROVED"
+    (a: Application) => a.status === "APPROVED",
   ).length;
   const completedApps = applications.filter(
-    (a: Application) => a.status === "COMPLETED"
+    (a: Application) => a.status === "COMPLETED",
   ).length;
   const rejectedApps = applications.filter(
-    (a: Application) => a.status === "REJECTED"
+    (a: Application) => a.status === "REJECTED",
   ).length;
 
   const processingApps = pendingApps + underReviewApps;
@@ -119,7 +119,7 @@ export default function CitizenDashboard() {
     .sort(
       (a: Application, b: Application) =>
         new Date(b.createdAt || "").getTime() -
-        new Date(a.createdAt || "").getTime()
+        new Date(a.createdAt || "").getTime(),
     )
     .slice(0, 4);
 
@@ -198,7 +198,14 @@ export default function CitizenDashboard() {
           className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.10]"
           aria-hidden="true"
         >
-          <pattern id="dotgrid" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse">
+          <pattern
+            id="dotgrid"
+            x="0"
+            y="0"
+            width="22"
+            height="22"
+            patternUnits="userSpaceOnUse"
+          >
             <circle cx="1.5" cy="1.5" r="1.5" fill="white" />
           </pattern>
           <rect width="100%" height="100%" fill="url(#dotgrid)" />
@@ -212,14 +219,12 @@ export default function CitizenDashboard() {
               Citizen Portal
             </span>
 
-            <h1
-              className="mt-3 font-[var(--font-display)] text-[1.4rem] font-medium leading-tight text-white sm:text-2xl"
-            >
+            <h1 className="mt-3 font-[var(--font-display)] text-[1.4rem] font-medium leading-tight text-white sm:text-2xl">
               Welcome back, <span className="italic">{firstName}</span>
             </h1>
             <p className="mt-1 max-w-md text-[12px] leading-5 text-white/75">
-              Manage your government services and track every application
-              from one secure place.
+              Manage your government services and track every application from
+              one secure place.
             </p>
           </div>
 
@@ -232,29 +237,21 @@ export default function CitizenDashboard() {
           </Link>
         </div>
 
-        <div
-          className="relative mt-5 grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-4"
-        >
+        <div className="relative mt-5 grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-4">
           <div className="pr-3 text-center sm:pr-5">
-            <p
-              className="font-[var(--font-display)] text-2xl font-medium text-white"
-            >
+            <p className="font-[var(--font-display)] text-2xl font-medium text-white">
               {totalApps}
             </p>
             <p className="mt-0.5 text-[10px] text-white/70">Total</p>
           </div>
           <div className="px-3 text-center sm:px-5">
-            <p
-              className="font-[var(--font-display)] text-2xl font-medium text-white"
-            >
+            <p className="font-[var(--font-display)] text-2xl font-medium text-white">
               {processingApps}
             </p>
             <p className="mt-0.5 text-[10px] text-white/70">Processing</p>
           </div>
           <div className="pl-3 text-center sm:pl-5">
-            <p
-              className="font-[var(--font-display)] text-2xl font-medium text-white"
-            >
+            <p className="font-[var(--font-display)] text-2xl font-medium text-white">
               {successfulApps}
             </p>
             <p className="mt-0.5 text-[10px] text-white/70">Successful</p>
@@ -339,7 +336,10 @@ export default function CitizenDashboard() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
               <AlertCircle size={22} />
             </div>
-            <h3 className="mt-4 text-[13px] font-semibold" style={{ color: C.ink }}>
+            <h3
+              className="mt-4 text-[13px] font-semibold"
+              style={{ color: C.ink }}
+            >
               Unable to load services
             </h3>
             <p className="mt-1 max-w-md text-[12px]" style={{ color: C.muted }}>
@@ -356,7 +356,10 @@ export default function CitizenDashboard() {
             >
               <FileText size={20} />
             </div>
-            <h3 className="mt-3 text-[13px] font-semibold" style={{ color: C.ink }}>
+            <h3
+              className="mt-3 text-[13px] font-semibold"
+              style={{ color: C.ink }}
+            >
               No services available
             </h3>
             <p className="mt-1.5 text-[12px]" style={{ color: C.muted }}>
@@ -368,7 +371,11 @@ export default function CitizenDashboard() {
         {!servicesLoading && !servicesError && activeServices.length > 0 && (
           <div className="grid grid-cols-1 gap-3 p-5 md:grid-cols-2">
             {activeServices.slice(0, 4).map((service) => (
-              <ServiceCard key={service.id} service={service} onApply={handleApply} />
+              <ServiceCard
+                key={service.id}
+                service={service}
+                onApply={handleApply}
+              />
             ))}
           </div>
         )}
@@ -420,7 +427,10 @@ export default function CitizenDashboard() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
               <AlertCircle size={22} />
             </div>
-            <h3 className="mt-4 text-[13px] font-semibold" style={{ color: C.ink }}>
+            <h3
+              className="mt-4 text-[13px] font-semibold"
+              style={{ color: C.ink }}
+            >
               Unable to load applications
             </h3>
             <p className="mt-1 text-[12px]" style={{ color: C.muted }}>
@@ -445,7 +455,10 @@ export default function CitizenDashboard() {
             >
               <FileText size={20} />
             </div>
-            <h3 className="mt-3 text-[13px] font-semibold" style={{ color: C.ink }}>
+            <h3
+              className="mt-3 text-[13px] font-semibold"
+              style={{ color: C.ink }}
+            >
               No applications yet
             </h3>
             <p className="mt-1.5 text-[12px]" style={{ color: C.muted }}>
@@ -516,7 +529,8 @@ function ServiceCard({
   };
   onApply: (id: number) => void;
 }) {
-  const docCount = service.requiredDocuments?.split(",").filter(Boolean).length || 0;
+  const docCount =
+    service.requiredDocuments?.split(",").filter(Boolean).length || 0;
 
   return (
     <div
@@ -532,8 +546,12 @@ function ServiceCard({
         <div
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-colors group-hover:text-white"
           style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.emerald)}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.emeraldLight)}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.backgroundColor = C.emerald)
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.backgroundColor = C.emeraldLight)
+          }
         >
           <Building2 size={17} strokeWidth={1.75} />
         </div>
@@ -541,7 +559,10 @@ function ServiceCard({
           className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
           style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
         >
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: C.emerald }} />
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{ backgroundColor: C.emerald }}
+          />
           Available
         </span>
       </div>
@@ -549,11 +570,17 @@ function ServiceCard({
       <h3 className="mt-3 text-[14px] font-semibold" style={{ color: C.ink }}>
         {service.name}
       </h3>
-      <p className="mt-1 line-clamp-2 text-[12px] leading-5" style={{ color: C.muted }}>
+      <p
+        className="mt-1 line-clamp-2 text-[12px] leading-5"
+        style={{ color: C.muted }}
+      >
         {service.description}
       </p>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px]" style={{ color: C.muted }}>
+      <div
+        className="mt-3 flex flex-wrap items-center gap-3 text-[11px]"
+        style={{ color: C.muted }}
+      >
         <div className="flex items-center gap-1.5">
           <Clock size={12} style={{ color: C.gold }} />
           <span>{service.processingTime}</span>
@@ -576,8 +603,12 @@ function ServiceCard({
           onClick={() => onApply(service.id)}
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-[12px] font-semibold text-white shadow-sm transition-colors"
           style={{ backgroundColor: C.emerald }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.emeraldDark)}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.emerald)}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.backgroundColor = C.emeraldDark)
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.backgroundColor = C.emerald)
+          }
         >
           <FileText size={14} strokeWidth={1.75} /> Apply Now
         </button>
@@ -658,12 +689,18 @@ function ApplicationItem({
           <span className={meta.icon}>{getStatusIcon(status)}</span>
         </div>
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-medium" style={{ color: C.ink }}>
+          <p
+            className="truncate text-[13px] font-medium"
+            style={{ color: C.ink }}
+          >
             {app.serviceName || `Service #${app.serviceId}`}
           </p>
           <div className="mt-0.5 flex flex-wrap items-center gap-2.5">
             <p className="text-[11px]" style={{ color: C.muted }}>
-              Ref: <span className="font-mono">{app.referenceNumber || `APP-${app.id}`}</span>
+              Ref:{" "}
+              <span className="font-mono">
+                {app.referenceNumber || `APP-${app.id}`}
+              </span>
             </p>
             <p className="text-[11px]" style={{ color: C.muted }}>
               {app.submittedAt
@@ -685,7 +722,9 @@ function ApplicationItem({
           {meta.label}
         </span>
         <button
-          onClick={() => router.push(`/dashboard/citizen/applications/${app.id}`)}
+          onClick={() =>
+            router.push(`/dashboard/citizen/applications/${app.id}`)
+          }
           aria-label="View application"
           className="rounded-full p-1.5 transition-colors hover:bg-[#16A34A]/10"
           style={{ color: C.muted }}
@@ -730,7 +769,10 @@ function TipCard({
   return (
     <div
       className="rounded-2xl p-5"
-      style={{ border: `1px solid ${tones.border}`, background: tones.gradient }}
+      style={{
+        border: `1px solid ${tones.border}`,
+        background: tones.gradient,
+      }}
     >
       <div className="flex items-start gap-3.5">
         <div

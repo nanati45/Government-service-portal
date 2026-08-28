@@ -13,8 +13,11 @@ import {
   ShieldCheck,
   Plus,
   TrendingUp,
+  Menu,
+  X,
 } from "lucide-react";
 import { useUserStore } from "@/services/user/store/user.store";
+const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
 const body = Inter({
   subsets: ["latin"],
@@ -71,6 +74,10 @@ export default function AdminLayout({
     .toUpperCase();
 
   const weeklyTotal = 346;
+
+  function setIsMobileMenuOpen(arg0: boolean) {
+    throw new Error("Function not implemented.");
+  }
 
   return (
     <main
@@ -166,6 +173,52 @@ export default function AdminLayout({
             </button>
           </div>
         </div>
+        {/* Mobile Menu */}
+        {isMobileMenuOpen && (
+          <div
+            className="bg-white p-4 md:hidden"
+            style={{ borderTop: `1px solid ${C.line}` }}
+          >
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors"
+                    style={
+                      isActive
+                        ? { backgroundColor: C.emerald, color: "white" }
+                        : { color: "#4B5A52" }
+                    }
+                  >
+                    <item.icon size={18} strokeWidth={1.75} />
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <button
+                onClick={() => {
+                  handleLogout();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-red-600 hover:bg-red-50"
+              >
+                <LogOut size={18} /> Logout
+              </button>
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label="Toggle menu"
+                className="rounded-full p-2 transition-colors hover:bg-[#16A34A]/10 md:hidden"
+                style={{ border: `1px solid ${C.line}`, color: C.muted }}
+              >
+                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </nav>
+          </div>
+        )}
       </header>
 
       <div className="mx-auto flex max-w-7xl">
@@ -261,4 +314,8 @@ export default function AdminLayout({
       </div>
     </main>
   );
+}
+
+function useState(arg0: boolean): [any, any] {
+  throw new Error("Function not implemented.");
 }
