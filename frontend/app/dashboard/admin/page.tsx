@@ -16,6 +16,9 @@ import {
 import type {
   GovernmentServiceRequest,
   GovernmentServiceResponse,
+  ServiceFieldRequest,
+  ServiceFieldResponse,
+  ServiceFieldType,
 } from "@/services/government-service/types/government-service.types";
 
 import {
@@ -36,6 +39,8 @@ import {
   Loader2,
   AlertCircle,
   ShieldAlert,
+  GripVertical,
+  List,
 } from "lucide-react";
 
 type ModalType =
@@ -62,6 +67,19 @@ const C = {
   amber: "#D97706",
   red: "#DC2626",
 };
+
+const FIELD_TYPES: ServiceFieldType[] = [
+  "TEXT",
+  "TEXTAREA",
+  "NUMBER",
+  "DATE",
+  "PHONE",
+  "EMAIL",
+  "SELECT",
+  "RADIO",
+  "CHECKBOX",
+  "FILE",
+];
 
 const weeklyRequests = [
   { label: "Mon", value: 42 },
@@ -145,20 +163,134 @@ export default function AdminDashboardPage() {
     type: "success" | "error";
     message: string;
   } | null>(null);
+
   const [form, setForm] = useState<GovernmentServiceRequest>({
     name: "",
     description: "",
     requiredDocuments: "",
     processingTime: "",
+    applicationFields: [],
   });
+
+  const [fieldForm, setFieldForm] = useState<ServiceFieldRequest>({
+    fieldName: "",
+    fieldType: "TEXT",
+    required: true,
+    options: null,
+    displayOrder: 0,
+  });
+
+  const [editingFieldIndex, setEditingFieldIndex] = useState<number | null>(null);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    setForm((previous) => ({
-      ...previous,
+    setForm((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
     }));
+  };
+
+  const handleFieldChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+
+    setFieldForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  const addField = () => {
+    if (!fieldForm.fieldName.trim()) return;
+
+    const newField: ServiceFieldRequest = {
+      ...fieldForm,
+      displayOrder: form.applicationFields.length + 1,
+    };
+
+    setForm((prev) => ({
+      ...prev,
+      applicationFields: [...prev.applicationFields, newField],
+    }));
+
+    setFieldForm({
+      fieldName: "",
+      fieldType: "TEXT",
+      required: true,
+      options: null,
+      displayOrder: 0,
+    });
+    setEditingFieldIndex(null);
+  };
+
+  const updateField = () => {
+    if (editingFieldIndex === null || !fieldForm.fieldName.trim()) return;
+
+    setForm((prev) => {
+      const updatedFields = [...prev.applicationFields];
+      updatedFields[editingFieldIndex] = {
+        ...fieldForm,
+        displayOrder: editingFieldIndex + 1,
+      };
+      return {
+        ...prev,
+        applicationFields: updatedFields,
+      };
+    });
+
+    setFieldForm({
+      fieldName: "",
+      fieldType: "TEXT",
+      required: true,
+      options: null,
+      displayOrder: 0,
+    });
+    setEditingFieldIndex(null);
+  };
+
+  const editField = (index: number) => {
+    const field = form.applicationFields[index];
+    setFieldForm({
+      fieldName: field.fieldName,
+      fieldType: field.fieldType,
+      required: field.required,
+      options: field.options,
+      displayOrder: field.displayOrder,
+    });
+    setEditingFieldIndex(index);
+  };
+
+  const removeField = (index: number) => {
+    setForm((prev) => ({
+      ...prev,
+      applicationFields: prev.applicationFields.filter((_, i) => i !== index),
+    }));
+    if (editingFieldIndex === index) {
+      setEditingFieldIndex(null);
+      setFieldForm({
+        fieldName: "",
+        fieldType: "TEXT",
+        required: true,
+        options: null,
+        displayOrder: 0,
+      });
+    }
+  };
+
+  const moveField = (index: number, direction: "up" | "down") => {
+    setForm((prev) => {
+      const fields = [...prev.applicationFields];
+      const newIndex = direction === "up" ? index - 1 : index + 1;
+      if (newIndex < 0 || newIndex >= fields.length) return prev;
+      [fields[index], fields[newIndex]] = [fields[newIndex], fields[index]];
+      fields.forEach((f, i) => (f.displayOrder = i + 1));
+      return { ...prev, applicationFields: fields };
+    });
   };
 
   const openCreateModal = () => {
@@ -167,8 +299,17 @@ export default function AdminDashboardPage() {
       description: "",
       requiredDocuments: "",
       processingTime: "",
+      applicationFields: [],
     });
     setSelectedService(null);
+    setFieldForm({
+      fieldName: "",
+      fieldType: "TEXT",
+      required: true,
+      options: null,
+      displayOrder: 0,
+    });
+    setEditingFieldIndex(null);
     setModal("create");
   };
 
@@ -179,7 +320,16 @@ export default function AdminDashboardPage() {
       description: service.description,
       requiredDocuments: service.requiredDocuments,
       processingTime: service.processingTime,
+      applicationFields: service.applicationFields || [],
     });
+    setFieldForm({
+      fieldName: "",
+      fieldType: "TEXT",
+      required: true,
+      options: null,
+      displayOrder: 0,
+    });
+    setEditingFieldIndex(null);
     setModal("edit");
   };
 
@@ -210,24 +360,26 @@ export default function AdminDashboardPage() {
     }
     setModal(null);
     setSelectedService(null);
+    setEditingFieldIndex(null);
   };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
 
-    createMutation.mutate(form, {
+    const payload = {
+      ...form,
+      applicationFields: form.applicationFields,
+    };
+
+    console.log("Creating service:", JSON.stringify(payload, null, 2));
+
+    createMutation.mutate(payload, {
       onSuccess: () => {
         setToast({
           type: "success",
-          message: "Government service created successfully.",
+          message: "Government service created successfully with fields.",
         });
         closeModal();
-        setForm({
-          name: "",
-          description: "",
-          requiredDocuments: "",
-          processingTime: "",
-        });
         refetchAll();
       },
       onError: (err: Error) => {
@@ -243,16 +395,23 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     if (!selectedService) return;
 
+    const payload = {
+      ...form,
+      applicationFields: form.applicationFields,
+    };
+
+    console.log("Updating service:", JSON.stringify(payload, null, 2));
+
     updateMutation.mutate(
       {
         id: selectedService.id,
-        data: form,
+        data: payload,
       },
       {
         onSuccess: () => {
           setToast({
             type: "success",
-            message: "Government service updated successfully.",
+            message: "Government service updated successfully with fields.",
           });
           closeModal();
           refetchAll();
@@ -371,7 +530,6 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      {/* Page Header */}
       <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <span
@@ -400,7 +558,6 @@ export default function AdminDashboardPage() {
         </p>
       </div>
 
-      {/* Stats Cards */}
       <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
         <StatCard
           title="Total Services"
@@ -428,7 +585,6 @@ export default function AdminDashboardPage() {
         />
       </div>
 
-      {/* Charts */}
       <div className="mb-9 grid grid-cols-1 gap-5 lg:grid-cols-5">
         <div
           className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-3"
@@ -526,7 +682,6 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Services Table */}
       <div
         className="overflow-hidden rounded-2xl bg-white shadow-sm"
         style={{ border: `1px solid ${C.line}` }}
@@ -819,7 +974,6 @@ export default function AdminDashboardPage() {
         )}
       </div>
 
-      {/* Modals */}
       {(modal === "create" || modal === "edit") && (
         <ServiceFormModal
           title={
@@ -829,12 +983,20 @@ export default function AdminDashboardPage() {
           }
           subtitle={
             modal === "create"
-              ? "Add a new service for citizens."
-              : "Update this government service."
+              ? "Add a new service with dynamic fields for citizens."
+              : "Update this government service and its fields."
           }
           form={form}
+          fieldForm={fieldForm}
+          editingFieldIndex={editingFieldIndex}
           isPending={createMutation.isPending || updateMutation.isPending}
           onChange={handleChange}
+          onFieldChange={handleFieldChange}
+          onAddField={addField}
+          onUpdateField={updateField}
+          onEditField={editField}
+          onRemoveField={removeField}
+          onMoveField={moveField}
           onClose={closeModal}
           onSubmit={modal === "create" ? handleCreate : handleUpdate}
           submitText={modal === "create" ? "Create Service" : "Save Changes"}
@@ -870,7 +1032,6 @@ export default function AdminDashboardPage() {
         />
       )}
 
-      {/* Toast */}
       {toast && (
         <div className="fixed inset-x-0 top-6 z-[100] flex justify-center px-4 sm:justify-end sm:pr-6">
           <div
@@ -924,7 +1085,9 @@ export default function AdminDashboardPage() {
   );
 }
 
-// ============ COMPONENTS ============
+// ============================================
+// COMPONENTS
+// ============================================
 
 function StatCard({
   title,
@@ -1022,8 +1185,16 @@ function ServiceFormModal({
   title,
   subtitle,
   form,
+  fieldForm,
+  editingFieldIndex,
   isPending,
   onChange,
+  onFieldChange,
+  onAddField,
+  onUpdateField,
+  onEditField,
+  onRemoveField,
+  onMoveField,
   onClose,
   onSubmit,
   submitText,
@@ -1031,18 +1202,32 @@ function ServiceFormModal({
   title: string;
   subtitle: string;
   form: GovernmentServiceRequest;
+  fieldForm: ServiceFieldRequest;
+  editingFieldIndex: number | null;
   isPending: boolean;
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onFieldChange: (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => void;
+  onAddField: () => void;
+  onUpdateField: () => void;
+  onEditField: (index: number) => void;
+  onRemoveField: (index: number) => void;
+  onMoveField: (index: number, direction: "up" | "down") => void;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
   submitText: string;
 }) {
+  const isEditing = editingFieldIndex !== null;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
       style={{ backgroundColor: "rgba(20,35,28,0.4)" }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div
           className="flex shrink-0 items-center justify-between px-7 py-6"
           style={{ borderBottom: `1px solid ${C.line}` }}
@@ -1074,41 +1259,304 @@ function ServiceFormModal({
             <X size={18} />
           </button>
         </div>
-        <form onSubmit={onSubmit} className="space-y-5 overflow-y-auto px-7 py-7">
-          <FormField
-            label="Service Name"
-            name="name"
-            value={form.name}
-            onChange={onChange}
-            placeholder="Enter service name"
-            disabled={isPending}
-          />
-          <FormTextarea
-            label="Description"
-            name="description"
-            value={form.description}
-            onChange={onChange}
-            placeholder="Describe the government service..."
-            disabled={isPending}
-          />
-          <FormTextarea
-            label="Required Documents"
-            name="requiredDocuments"
-            value={form.requiredDocuments}
-            onChange={onChange}
-            placeholder="Birth certificate, passport photo, proof of address"
-            disabled={isPending}
-          />
-          <FormField
-            label="Processing Time"
-            name="processingTime"
-            value={form.processingTime}
-            onChange={onChange}
-            placeholder="e.g., 5-10 working days"
-            disabled={isPending}
-          />
+
+        <form onSubmit={onSubmit} className="flex-1 overflow-y-auto px-7 py-6">
+          <div className="space-y-4">
+            <FormField
+              label="Service Name"
+              name="name"
+              value={form.name}
+              onChange={onChange}
+              placeholder="Enter service name"
+              disabled={isPending}
+              required
+            />
+            <FormTextarea
+              label="Description"
+              name="description"
+              value={form.description}
+              onChange={onChange}
+              placeholder="Describe the government service..."
+              disabled={isPending}
+              required
+            />
+            <FormTextarea
+              label="Required Documents"
+              name="requiredDocuments"
+              value={form.requiredDocuments}
+              onChange={onChange}
+              placeholder="Birth certificate, passport photo, proof of address"
+              disabled={isPending}
+              required
+            />
+            <FormField
+              label="Processing Time"
+              name="processingTime"
+              value={form.processingTime}
+              onChange={onChange}
+              placeholder="e.g., 5-10 working days"
+              disabled={isPending}
+              required
+            />
+          </div>
+
+          <div className="mt-6">
+            <div
+              className="flex items-center justify-between pb-3"
+              style={{ borderBottom: `1px solid ${C.line}` }}
+            >
+              <div className="flex items-center gap-2">
+                <List size={16} style={{ color: C.muted }} />
+                <h3 className="text-sm font-semibold" style={{ color: C.ink }}>
+                  Application Fields
+                </h3>
+                <span
+                  className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                  style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+                >
+                  {form.applicationFields.length}
+                </span>
+              </div>
+              <span className="text-xs" style={{ color: C.muted }}>
+                Define what citizens will fill out
+              </span>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {form.applicationFields.length === 0 ? (
+                <div className="py-6 text-center">
+                  <div className="flex justify-center">
+                    <div
+                      className="flex h-12 w-12 items-center justify-center rounded-full"
+                      style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+                    >
+                      <List size={20} />
+                    </div>
+                  </div>
+                  <p className="mt-3 text-sm font-medium" style={{ color: C.ink }}>
+                    No fields added yet
+                  </p>
+                  <p className="mt-1 text-xs" style={{ color: C.muted }}>
+                    Add fields below to build your application form
+                  </p>
+                </div>
+              ) : (
+                form.applicationFields.map((field, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2 transition-colors hover:bg-[#FAF9F6]"
+                    style={{ border: `1px solid ${C.line}` }}
+                  >
+                    <span className="cursor-move" style={{ color: C.faint }}>
+                      <GripVertical size={14} />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-medium" style={{ color: C.ink }}>
+                          {field.fieldName}
+                        </span>
+                        <span
+                          className="rounded-full px-2 py-0.5 text-[9px] font-medium uppercase"
+                          style={{
+                            backgroundColor: C.emeraldLight,
+                            color: C.emerald,
+                          }}
+                        >
+                          {field.fieldType}
+                        </span>
+                        {field.required && (
+                          <span className="text-[10px]" style={{ color: C.red }}>
+                            Required
+                          </span>
+                        )}
+                      </div>
+                      {field.options && (
+                        <p className="truncate text-xs" style={{ color: C.muted }}>
+                          Options: {field.options}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => onMoveField(index, "up")}
+                        disabled={index === 0}
+                        className="rounded p-1 transition-colors hover:bg-[#F3F4F6] disabled:opacity-30"
+                        style={{ color: C.muted }}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onMoveField(index, "down")}
+                        disabled={index === form.applicationFields.length - 1}
+                        className="rounded p-1 transition-colors hover:bg-[#F3F4F6] disabled:opacity-30"
+                        style={{ color: C.muted }}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onEditField(index)}
+                        className="rounded p-1 transition-colors hover:bg-[#F3F4F6]"
+                        style={{ color: C.muted }}
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveField(index)}
+                        className="rounded p-1 transition-colors hover:bg-red-50"
+                        style={{ color: C.muted }}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = C.red)}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = C.muted)}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div
+              className="mt-4 rounded-xl p-4"
+              style={{
+                backgroundColor: "rgba(250,249,246,0.6)",
+                border: `1px solid ${C.line}`,
+              }}
+            >
+              <p className="mb-3 text-xs font-medium" style={{ color: C.muted }}>
+                {isEditing ? "Edit Field" : "Add New Field"}
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField
+                  label="Field Name"
+                  name="fieldName"
+                  value={fieldForm.fieldName}
+                  onChange={
+                    onFieldChange as (
+                      e: React.ChangeEvent<HTMLInputElement>
+                    ) => void
+                  }
+                  placeholder="e.g., Full Name"
+                  disabled={isPending}
+                  required={false}
+                />
+                <div>
+                  <label
+                    htmlFor="fieldType"
+                    className="mb-1.5 block text-[13px] font-medium"
+                    style={{ color: "#4B5A52" }}
+                  >
+                    Field Type
+                  </label>
+                  <select
+                    id="fieldType"
+                    name="fieldType"
+                    value={fieldForm.fieldType}
+                    onChange={onFieldChange}
+                    disabled={isPending}
+                    className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none transition-shadow disabled:bg-[#FAF9F6]"
+                    style={{ border: `1px solid ${C.line}`, color: C.ink }}
+                    onFocus={(e) => {
+                      e.currentTarget.style.borderColor = C.emerald;
+                      e.currentTarget.style.boxShadow = `0 0 0 4px ${C.emeraldLight}`;
+                    }}
+                    onBlur={(e) => {
+                      e.currentTarget.style.borderColor = C.line;
+                      e.currentTarget.style.boxShadow = "none";
+                    }}
+                  >
+                    {FIELD_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex items-center gap-3">
+                  <label
+                    className="flex items-center gap-2 text-sm"
+                    style={{ color: "#4B5A52" }}
+                  >
+                    <input
+                      type="checkbox"
+                      name="required"
+                      checked={fieldForm.required}
+                      onChange={onFieldChange}
+                      disabled={isPending}
+                      className="h-4 w-4 rounded"
+                      style={{ accentColor: C.emerald }}
+                    />
+                    Required
+                  </label>
+                </div>
+                <FormField
+                  label="Options (for SELECT/RADIO)"
+                  name="options"
+                  value={fieldForm.options || ""}
+                  onChange={
+                    onFieldChange as (
+                      e: React.ChangeEvent<HTMLInputElement>
+                    ) => void
+                  }
+                  placeholder="e.g., Male,Female,Other"
+                  disabled={isPending}
+                  required={false}
+                />
+              </div>
+              <div className="mt-3 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    fieldForm({
+                      fieldName: "",
+                      fieldType: "TEXT",
+                      required: true,
+                      options: null,
+                      displayOrder: 0,
+                    });
+                    editingFieldIndex(null);
+                  }}
+                  className="rounded-xl px-4 py-2 text-sm font-medium transition-colors hover:bg-[#FAF9F6]"
+                  style={{ border: `1px solid ${C.line}`, color: "#4B5A52" }}
+                >
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  onClick={isEditing ? onUpdateField : onAddField}
+                  disabled={!fieldForm.fieldName.trim() || isPending}
+                  className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors disabled:opacity-50"
+                  style={{ backgroundColor: C.emerald }}
+                  onMouseEnter={(e) =>
+                    !isPending &&
+                    fieldForm.fieldName.trim() &&
+                    (e.currentTarget.style.backgroundColor = C.emeraldDark)
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.backgroundColor = C.emerald)
+                  }
+                >
+                  {isEditing ? (
+                    <>
+                      <CheckCircle2 size={14} />
+                      Update Field
+                    </>
+                  ) : (
+                    <>
+                      <Plus size={14} />
+                      Add Field
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div
-            className="flex justify-end gap-3 pt-6"
+            className="mt-6 flex justify-end gap-3 pt-6"
             style={{ borderTop: `1px solid ${C.line}` }}
           >
             <button
@@ -1159,6 +1607,7 @@ function FormField({
   onChange,
   placeholder,
   disabled,
+  required = true,
 }: {
   label: string;
   name: string;
@@ -1166,6 +1615,7 @@ function FormField({
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   placeholder: string;
   disabled: boolean;
+  required?: boolean;
 }) {
   return (
     <div>
@@ -1175,6 +1625,7 @@ function FormField({
         style={{ color: "#4B5A52" }}
       >
         {label}
+        {required && <span style={{ color: C.red }}> *</span>}
       </label>
       <input
         id={name}
@@ -1182,7 +1633,7 @@ function FormField({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        required
+        required={required}
         disabled={disabled}
         className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none transition-shadow disabled:bg-[#FAF9F6]"
         style={{ border: `1px solid ${C.line}`, color: C.ink }}
@@ -1206,6 +1657,7 @@ function FormTextarea({
   onChange,
   placeholder,
   disabled,
+  required = true,
 }: {
   label: string;
   name: string;
@@ -1213,6 +1665,7 @@ function FormTextarea({
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   placeholder: string;
   disabled: boolean;
+  required?: boolean;
 }) {
   return (
     <div>
@@ -1222,6 +1675,7 @@ function FormTextarea({
         style={{ color: "#4B5A52" }}
       >
         {label}
+        {required && <span style={{ color: C.red }}> *</span>}
       </label>
       <textarea
         id={name}
@@ -1230,7 +1684,7 @@ function FormTextarea({
         onChange={onChange}
         placeholder={placeholder}
         rows={3}
-        required
+        required={required}
         disabled={disabled}
         className="w-full resize-none rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none transition-shadow disabled:bg-[#FAF9F6]"
         style={{ border: `1px solid ${C.line}`, color: C.ink }}
@@ -1292,32 +1746,88 @@ function ViewServiceModal({
             <X size={18} />
           </button>
         </div>
-        <div className="space-y-5 px-7 py-7">
-          <Detail label="Service Name" value={service.name} />
-          <Detail label="Description" value={service.description} />
-          <Detail label="Required Documents" value={service.requiredDocuments} />
-          <Detail label="Processing Time" value={service.processingTime} />
-          <div>
-            <p className="mb-2 text-xs font-medium" style={{ color: C.faint }}>
-              Status
-            </p>
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-              style={
-                service.status === "ACTIVE"
-                  ? { backgroundColor: C.emeraldLight, color: C.emerald }
-                  : { backgroundColor: "rgba(161,98,7,0.1)", color: C.amber }
-              }
-            >
+        <div className="max-h-[60vh] overflow-y-auto px-7 py-6">
+          <div className="space-y-5">
+            <Detail label="Service Name" value={service.name} />
+            <Detail label="Description" value={service.description} />
+            <Detail label="Required Documents" value={service.requiredDocuments} />
+            <Detail label="Processing Time" value={service.processingTime} />
+            <div>
+              <p className="mb-2 text-xs font-medium" style={{ color: C.faint }}>
+                Status
+              </p>
               <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{
-                  backgroundColor:
-                    service.status === "ACTIVE" ? C.emerald : C.amber,
-                }}
-              />
-              {service.status}
-            </span>
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+                style={
+                  service.status === "ACTIVE"
+                    ? { backgroundColor: C.emeraldLight, color: C.emerald }
+                    : { backgroundColor: "rgba(161,98,7,0.1)", color: C.amber }
+                }
+              >
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{
+                    backgroundColor:
+                      service.status === "ACTIVE" ? C.emerald : C.amber,
+                  }}
+                />
+                {service.status}
+              </span>
+            </div>
+
+            <div>
+              <p className="mb-3 text-xs font-medium" style={{ color: C.faint }}>
+                Application Fields ({service.applicationFields?.length || 0})
+              </p>
+              {service.applicationFields && service.applicationFields.length > 0 ? (
+                <div className="space-y-2">
+                  {service.applicationFields.map((field) => (
+                    <div
+                      key={field.id}
+                      className="rounded-lg px-3 py-2"
+                      style={{
+                        backgroundColor: "rgba(250,249,246,0.6)",
+                        border: `1px solid ${C.line}`,
+                      }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-medium" style={{ color: C.ink }}>
+                            {field.fieldName}
+                          </span>
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[9px] font-medium uppercase"
+                            style={{
+                              backgroundColor: C.emeraldLight,
+                              color: C.emerald,
+                            }}
+                          >
+                            {field.fieldType}
+                          </span>
+                          {field.required && (
+                            <span className="text-[10px]" style={{ color: C.red }}>
+                              Required
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[10px]" style={{ color: C.faint }}>
+                          Order #{field.displayOrder}
+                        </span>
+                      </div>
+                      {field.options && (
+                        <p className="mt-1 text-xs" style={{ color: C.muted }}>
+                          Options: {field.options}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm" style={{ color: C.muted }}>
+                  No fields defined for this service.
+                </p>
+              )}
+            </div>
           </div>
         </div>
         <div

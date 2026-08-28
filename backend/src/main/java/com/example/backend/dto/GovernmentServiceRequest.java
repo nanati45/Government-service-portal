@@ -3,6 +3,8 @@ package com.example.backend.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.List;
+
 public class GovernmentServiceRequest {
 
     @NotBlank(message = "Name is required.")
@@ -16,6 +18,8 @@ public class GovernmentServiceRequest {
 
     @NotNull(message = "Processing time is required.")
     private String processingTime;
+
+    private List<ServiceFieldRequestDTO> applicationFields;
 
     public String getName() {
         return name;
@@ -47,5 +51,13 @@ public class GovernmentServiceRequest {
 
     public void setProcessingTime(String processingTime) {
         this.processingTime = processingTime;
+    }
+
+    public List<ServiceFieldRequestDTO> getApplicationFields() {
+        return applicationFields;
+    }
+
+    public void setApplicationFields(List<ServiceFieldRequestDTO> applicationFields) {
+        this.applicationFields = applicationFields;
     }
 }

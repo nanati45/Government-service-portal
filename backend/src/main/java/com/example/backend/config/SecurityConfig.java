@@ -5,10 +5,13 @@ import com.example.backend.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -19,7 +22,6 @@ public class SecurityConfig {
 
         public SecurityConfig(
                         JwtAuthenticationFilter jwtAuthenticationFilter) {
-
                 this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         }
 
@@ -28,22 +30,46 @@ public class SecurityConfig {
                         HttpSecurity http) throws Exception {
 
                 http
+                                // ==========================================
+                                // CORS
+                                // ==========================================
                                 .cors(cors -> {
                                 })
 
+                                // ==========================================
+                                // CSRF
+                                // ==========================================
                                 .csrf(csrf -> csrf.disable())
 
+                                // ==========================================
+                                // AUTHORIZATION
+                                // ==========================================
                                 .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers(HttpMethod.OPTIONS, "/**")
+
+                                                // CORS preflight
+                                                .requestMatchers(
+                                                                HttpMethod.OPTIONS,
+                                                                "/**")
                                                 .permitAll()
-                                                .requestMatchers("/api/v1/auth/**")
+
+                                                // Authentication
+                                                .requestMatchers(
+                                                                "/api/v1/auth/**")
                                                 .permitAll()
+
+                                                // ==========================================
+                                                // PUBLIC SERVICES
+                                                // ==========================================
 
                                                 .requestMatchers(
                                                                 HttpMethod.GET,
                                                                 "/api/v1/services",
                                                                 "/api/v1/services/**")
                                                 .permitAll()
+
+                                                // ==========================================
+                                                // ADMIN SERVICE MANAGEMENT
+                                                // ==========================================
 
                                                 .requestMatchers(
                                                                 HttpMethod.POST,
@@ -65,41 +91,99 @@ public class SecurityConfig {
                                                                 "/api/v1/services/**")
                                                 .hasRole("ADMIN")
 
-                                                .requestMatchers("/api/v1/admin/**")
+                                                // ==========================================
+                                                // ADMIN ENDPOINTS
+                                                // ==========================================
+
+                                                .requestMatchers(
+                                                                "/api/v1/admin/**")
                                                 .hasRole("ADMIN")
 
-                                                .requestMatchers("/api/v1/citizen/**")
+                                                // ==========================================
+                                                // CITIZEN ENDPOINTS
+                                                // ==========================================
+
+                                                .requestMatchers(
+                                                                "/api/v1/citizen/**")
                                                 .hasRole("CITIZEN")
 
-                                                .requestMatchers("/api/v1/applications/my/**")
+                                                // ==========================================
+                                                // CITIZEN APPLICATIONS
+                                                // ==========================================
+
+                                                .requestMatchers(
+                                                                "/api/v1/applications/my/**")
                                                 .hasRole("CITIZEN")
 
-                                                .requestMatchers(HttpMethod.POST, "/api/v1/applications")
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/applications")
                                                 .hasRole("CITIZEN")
 
-                                                .requestMatchers(HttpMethod.GET, "/api/v1/applications")
+                                                // ==========================================
+                                                // ADMIN APPLICATIONS
+                                                // ==========================================
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/applications")
                                                 .hasRole("ADMIN")
 
-                                                .requestMatchers(HttpMethod.GET, "/api/v1/applications/*")
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/applications/*")
                                                 .hasRole("ADMIN")
 
-                                                .requestMatchers(HttpMethod.PATCH, "/api/v1/applications/*/status")
+                                                .requestMatchers(
+                                                                HttpMethod.PATCH,
+                                                                "/api/v1/applications/*/status")
                                                 .hasRole("ADMIN")
 
-                                                .requestMatchers("/api/v1/users/me/**")
-                                                .hasAnyRole("CITIZEN", "ADMIN")
+                                                // ==========================================
+                                                // CURRENT USER
+                                                // CITIZEN + ADMIN
+                                                // ==========================================
 
-                                                .requestMatchers("/api/v1/users/**")
+                                                .requestMatchers(
+                                                                "/api/v1/users/me/**")
+                                                .hasAnyRole(
+                                                                "CITIZEN",
+                                                                "ADMIN")
+
+                                                // ==========================================
+                                                // ADMIN USER MANAGEMENT
+                                                // ==========================================
+
+                                                .requestMatchers(
+                                                                "/api/v1/users/**")
                                                 .hasRole("ADMIN")
 
-                                                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                                                // ==========================================
+                                                // SWAGGER
+                                                // ==========================================
+
+                                                .requestMatchers(
+                                                                "/v3/api-docs/**",
+                                                                "/swagger-ui/**",
+                                                                "/swagger-ui.html")
                                                 .permitAll()
 
-                                                .anyRequest()
-                                                .authenticated())
+                                                // ==========================================
+                                                // EVERYTHING ELSE
+                                                // ==========================================
+
+                                                .anyRequest().authenticated())
+
+                                // ==========================================
+                                // STATELESS SESSION
+                                // ==========================================
 
                                 .sessionManagement(session -> session.sessionCreationPolicy(
                                                 SessionCreationPolicy.STATELESS))
+
+                                // ==========================================
+                                // JWT FILTER
+                                // ==========================================
 
                                 .addFilterBefore(
                                                 jwtAuthenticationFilter,
@@ -107,6 +191,10 @@ public class SecurityConfig {
 
                 return http.build();
         }
+
+        // ==========================================
+        // PASSWORD ENCODER
+        // ==========================================
 
         @Bean
         public PasswordEncoder passwordEncoder() {
