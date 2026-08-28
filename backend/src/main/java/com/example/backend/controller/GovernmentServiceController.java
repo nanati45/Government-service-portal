@@ -151,4 +151,14 @@ public class GovernmentServiceController {
                         "message",
                         governmentServiceService.activateService(id)));
     }
+
+    @PostMapping("/{serviceId}/versions/{versionId}/publish")
+        public ResponseEntity<Void> publishVersion(
+                @PathVariable Long serviceId,
+                @PathVariable Long versionId) {
+
+        governmentServiceService.publishVersion(serviceId, versionId);
+
+        return ResponseEntity.noContent().build();
+        }
 }

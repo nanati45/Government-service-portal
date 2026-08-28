@@ -2,6 +2,8 @@ package com.example.backend.dto;
 
 import com.example.backend.entity.ServiceFieldEntity;
 import com.example.backend.entity.ServiceFieldType;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class ServiceFieldResponseDTO {
 
@@ -9,7 +11,7 @@ public class ServiceFieldResponseDTO {
     private String fieldName;
     private ServiceFieldType fieldType;
     private boolean required;
-    private String options;
+    private List<FieldOptionResponse> options;
     private Integer displayOrder;
 
     public ServiceFieldResponseDTO() {
@@ -20,7 +22,7 @@ public class ServiceFieldResponseDTO {
             String fieldName,
             ServiceFieldType fieldType,
             boolean required,
-            String options,
+            List<FieldOptionResponse> options,
             Integer displayOrder) {
         this.id = id;
         this.fieldName = fieldName;
@@ -36,7 +38,10 @@ public class ServiceFieldResponseDTO {
         this.fieldName = entity.getFieldName();
         this.fieldType = entity.getFieldType();
         this.required = entity.isRequired();
-        this.options = entity.getOptions();
+        this.options = entity.getOptions().stream()
+            .map(option -> new FieldOptionResponse(
+                option.getId(), option.getLabel(), option.getValue(), option.getDisplayOrder()))
+            .collect(Collectors.toList());
         this.displayOrder = entity.getDisplayOrder();
     }
 
@@ -57,7 +62,7 @@ public class ServiceFieldResponseDTO {
         return required;
     }
 
-    public String getOptions() {
+    public List<FieldOptionResponse> getOptions() {
         return options;
     }
 
@@ -82,7 +87,7 @@ public class ServiceFieldResponseDTO {
         this.required = required;
     }
 
-    public void setOptions(String options) {
+    public void setOptions(List<FieldOptionResponse> options) {
         this.options = options;
     }
 

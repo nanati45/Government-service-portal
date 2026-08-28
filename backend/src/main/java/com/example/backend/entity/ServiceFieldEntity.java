@@ -1,6 +1,8 @@
 package com.example.backend.entity;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "service_fields")
@@ -20,15 +22,33 @@ public class ServiceFieldEntity {
     @Column(nullable = false)
     private boolean required;
 
-    @Column(length = 2000)
-    private String options;
+    // REPLACED String options WITH OneToMany List<FieldOptionEntity>
+    @OneToMany(
+        mappedBy = "field",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    @OrderBy("displayOrder ASC")
+    private List<FieldOptionEntity> options = new ArrayList<>();
 
     @Column(nullable = false)
     private Integer displayOrder;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "government_service_id", nullable = false)
-    private GovernmentServiceEntity governmentService;
+    @Column(nullable = false)
+    private String fieldKey;
+
+    @Column(nullable = false)
+    private String label;
+
+    @Column(length = 2000)
+    private String helpText;
+
+    @Column(columnDefinition = "TEXT")
+    private String validationConfig;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "step_id", nullable = false)
+    private FormStepEntity step;
 
     protected ServiceFieldEntity() {
         // Required by JPA
@@ -36,15 +56,24 @@ public class ServiceFieldEntity {
 
     public ServiceFieldEntity(
             String fieldName,
-            ServiceFieldType fieldType, // ✅ CORRECT parameter type
+            ServiceFieldType fieldType,
             boolean required,
-            String options,
             Integer displayOrder) {
         this.fieldName = fieldName;
         this.fieldType = fieldType;
         this.required = required;
-        this.options = options;
         this.displayOrder = displayOrder;
+    }
+
+    // ===== Relationship Helper Methods =====
+    public void addOption(FieldOptionEntity option) {
+        options.add(option);
+        option.setField(this);
+    }
+
+    public void removeOption(FieldOptionEntity option) {
+        options.remove(option);
+        option.setField(null);
     }
 
     // ===== Getters =====
@@ -56,7 +85,7 @@ public class ServiceFieldEntity {
         return fieldName;
     }
 
-    public ServiceFieldType getFieldType() { // ✅ Returns ServiceFieldType enum
+    public ServiceFieldType getFieldType() {
         return fieldType;
     }
 
@@ -64,7 +93,7 @@ public class ServiceFieldEntity {
         return required;
     }
 
-    public String getOptions() {
+    public List<FieldOptionEntity> getOptions() {
         return options;
     }
 
@@ -72,8 +101,24 @@ public class ServiceFieldEntity {
         return displayOrder;
     }
 
-    public GovernmentServiceEntity getGovernmentService() {
-        return governmentService;
+    public String getFieldKey() {
+        return fieldKey;
+    }
+
+    public String getLabel() {
+        return label;
+    }
+
+    public String getHelpText() {
+        return helpText;
+    }
+
+    public String getValidationConfig() {
+        return validationConfig;
+    }
+
+    public FormStepEntity getStep() {
+        return step;
     }
 
     // ===== Setters =====
@@ -81,7 +126,7 @@ public class ServiceFieldEntity {
         this.fieldName = fieldName;
     }
 
-    public void setFieldType(ServiceFieldType fieldType) { // ✅ Correct parameter
+    public void setFieldType(ServiceFieldType fieldType) {
         this.fieldType = fieldType;
     }
 
@@ -89,16 +134,37 @@ public class ServiceFieldEntity {
         this.required = required;
     }
 
-    public void setOptions(String options) {
-        this.options = options;
+    public void setOptions(List<FieldOptionEntity> options) {
+        this.options.clear();
+        if (options != null) {
+            for (FieldOptionEntity option : options) {
+                addOption(option);
+            }
+        }
     }
 
     public void setDisplayOrder(Integer displayOrder) {
         this.displayOrder = displayOrder;
     }
 
-    public void setGovernmentService(GovernmentServiceEntity governmentService) {
-        this.governmentService = governmentService;
+    public void setFieldKey(String fieldKey) {
+        this.fieldKey = fieldKey;
+    }
+
+    public void setLabel(String label) {
+        this.label = label;
+    }
+
+    public void setHelpText(String helpText) {
+        this.helpText = helpText;
+    }
+
+    public void setValidationConfig(String validationConfig) {
+        this.validationConfig = validationConfig;
+    }
+
+    public void setStep(FormStepEntity step) {
+        this.step = step;
     }
 
     // ===== toString for debugging =====
@@ -109,7 +175,6 @@ public class ServiceFieldEntity {
                 ", fieldName='" + fieldName + '\'' +
                 ", fieldType=" + fieldType +
                 ", required=" + required +
-                ", options='" + options + '\'' +
                 ", displayOrder=" + displayOrder +
                 '}';
     }

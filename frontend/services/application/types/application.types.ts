@@ -45,6 +45,7 @@ export interface Application {
 }
 
 export interface FormData {
+  [key: string]: string | undefined;
   "Father's Full Name": string;
   "House Number": string;
   "First Name": string;
@@ -72,11 +73,7 @@ export interface FormData {
 
 export interface ApplicationRequest {
   serviceId: number;
-  formData: Omit<FormData, "Additional Document" | "Passport Photo" | "Birth Certificate"> & {
-    AdditionalDocument?: File | string;
-    PassportPhoto?: File | string;
-    BirthCertificate?: File | string;
-  };
+  formData: Record<string, unknown>;
   message?: string;
 }
 

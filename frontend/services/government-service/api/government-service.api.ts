@@ -54,9 +54,8 @@ export const getActiveGovernmentServices = async (): Promise<
 
   if (isOnline) {
     try {
-      const services = await api<GovernmentServiceResponse[]>(
-        "/services/active",
-      );
+      const services =
+        await api<GovernmentServiceResponse[]>("/services/active");
 
       try {
         await saveGovernmentServices(services);
@@ -78,9 +77,8 @@ export const getInactiveGovernmentServices = async (): Promise<
 
   if (isOnline) {
     try {
-      const services = await api<GovernmentServiceResponse[]>(
-        "/services/inactive",
-      );
+      const services =
+        await api<GovernmentServiceResponse[]>("/services/inactive");
 
       try {
         await saveGovernmentServices(services);
@@ -102,9 +100,7 @@ export const getGovernmentServiceById = async (
 
   if (isOnline) {
     try {
-      const service = await api<GovernmentServiceResponse>(
-        `/services/${id}`,
-      );
+      const service = await api<GovernmentServiceResponse>(`/services/${id}`);
 
       try {
         await saveGovernmentService(service);
@@ -162,12 +158,37 @@ async function queueOfflineCreate(
     requiredDocuments: data.requiredDocuments,
     processingTime: data.processingTime,
     status: "ACTIVE",
+    versionId: null,
+    versionNumber: 1,
+    versionStatus: "PUBLISHED",
+    steps: data.steps.map((step, stepIndex) => ({
+      ...step,
+      id: -(stepIndex + 1),
+      description: step.description || null,
+      fields: step.fields.map((field, fieldIndex) => ({
+        ...field,
+        id: -(fieldIndex + 1),
+        helpText: field.helpText || null,
+        validationConfig: field.validationConfig || null,
+        options: field.options.map((option, optionIndex) => ({
+          ...option,
+          id: -(optionIndex + 1),
+        })),
+      })),
+    })),
     applicationFields: data.applicationFields.map((field, index) => ({
       id: -(index + 1),
       fieldName: field.fieldName,
       fieldType: field.fieldType,
       required: field.required,
-      options: field.options,
+      fieldKey: field.fieldKey,
+      label: field.label,
+      helpText: field.helpText,
+      validationConfig: field.validationConfig,
+      options: field.options.map((option, optionIndex) => ({
+        ...option,
+        id: -(optionIndex + 1),
+      })),
       displayOrder: field.displayOrder,
     })),
     _pendingSync: true,
@@ -193,13 +214,10 @@ export const updateGovernmentService = async (
 
   if (isOnline) {
     try {
-      const service = await api<GovernmentServiceResponse>(
-        `/services/${id}`,
-        {
-          method: "PUT",
-          body: JSON.stringify(data),
-        },
-      );
+      const service = await api<GovernmentServiceResponse>(`/services/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
 
       try {
         await saveGovernmentService(service);
@@ -228,7 +246,14 @@ async function queueOfflineUpdate(
       fieldName: field.fieldName,
       fieldType: field.fieldType,
       required: field.required,
-      options: field.options,
+      fieldKey: field.fieldKey,
+      label: field.label,
+      helpText: field.helpText,
+      validationConfig: field.validationConfig,
+      options: field.options.map((option, optionIndex) => ({
+        ...option,
+        id: -(optionIndex + 1),
+      })),
       displayOrder: field.displayOrder,
     })),
   });
@@ -406,13 +431,10 @@ export async function syncPendingGovernmentServices(): Promise<{
     try {
       switch (item.type) {
         case "CREATE": {
-          const service = await api<GovernmentServiceResponse>(
-            "/services",
-            {
-              method: "POST",
-              body: JSON.stringify(item.payload),
-            },
-          );
+          const service = await api<GovernmentServiceResponse>("/services", {
+            method: "POST",
+            body: JSON.stringify(item.payload),
+          });
 
           await replaceServiceId(resolvedId, service);
 
@@ -436,12 +458,9 @@ export async function syncPendingGovernmentServices(): Promise<{
         }
 
         case "DELETE": {
-          await api<{ message: string }>(
-            `/services/${resolvedId}`,
-            {
-              method: "DELETE",
-            },
-          );
+          await api<{ message: string }>(`/services/${resolvedId}`, {
+            method: "DELETE",
+          });
 
           await deleteCachedGovernmentService(resolvedId);
 
@@ -449,12 +468,9 @@ export async function syncPendingGovernmentServices(): Promise<{
         }
 
         case "PERMANENT_DELETE": {
-          await api<{ message: string }>(
-            `/services/${resolvedId}/permanent`,
-            {
-              method: "DELETE",
-            },
-          );
+          await api<{ message: string }>(`/services/${resolvedId}/permanent`, {
+            method: "DELETE",
+          });
 
           await deleteCachedGovernmentService(resolvedId);
 
@@ -462,12 +478,9 @@ export async function syncPendingGovernmentServices(): Promise<{
         }
 
         case "ACTIVATE": {
-          await api<{ message: string }>(
-            `/services/${resolvedId}/activate`,
-            {
-              method: "PATCH",
-            },
-          );
+          await api<{ message: string }>(`/services/${resolvedId}/activate`, {
+            method: "PATCH",
+          });
 
           const service = await getGovernmentServiceById(resolvedId);
 
