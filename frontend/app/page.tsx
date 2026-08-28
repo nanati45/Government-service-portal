@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+  Building2,
   ChevronDown,
+  CircleHelp,
   Clock,
   FileText,
   Globe,
   HeartHandshake,
+  Info,
   Lock,
   Mail,
   MapPin,
+  MessageSquare,
   Phone,
   Quote,
   ShieldCheck,
@@ -24,9 +28,12 @@ import {
 export default function Home() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
   const accountRef = useRef<HTMLDivElement>(null);
   const servicesRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -41,6 +48,12 @@ export default function Home() {
         !servicesRef.current.contains(event.target as Node)
       ) {
         setServicesOpen(false);
+      }
+      if (
+        moreRef.current &&
+        !moreRef.current.contains(event.target as Node)
+      ) {
+        setMoreOpen(false);
       }
     };
 
@@ -156,14 +169,19 @@ export default function Home() {
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
           {/* Logo */}
-          <Link href="/" className="text-xl font-bold">
-            <span className="text-green-600">Gov</span>
-            <span className="text-gray-800">Portal</span>
+          <Link href="/" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-600 text-white shadow-sm">
+              <ShieldCheck size={22} />
+            </div>
+            <div className="text-xl font-bold tracking-tight">
+              <span className="text-green-600">Gov</span>
+              <span className="text-gray-800">Portal</span>
+            </div>
           </Link>
 
           {/* Navigation */}
           <nav className="hidden items-center gap-8 text-sm font-medium text-gray-600 md:flex">
-            {/* Services dropdown */}
+            {/* Services Dropdown */}
             <div className="relative" ref={servicesRef}>
               <button
                 type="button"
@@ -184,29 +202,35 @@ export default function Home() {
                   <Link
                     href="/services/resident-id"
                     onClick={() => setServicesOpen(false)}
-                    className="block px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
                   >
+                    <FileText size={17} />
                     Resident ID Card
                   </Link>
+
                   <Link
                     href="/services/birth-certificate"
                     onClick={() => setServicesOpen(false)}
-                    className="block border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                    className="flex items-center gap-3 border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
                   >
+                    <FileText size={17} />
                     Birth Certificate
                   </Link>
+
                   <Link
                     href="/services/business-license"
                     onClick={() => setServicesOpen(false)}
-                    className="block border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                    className="flex items-center gap-3 border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
                   >
+                    <Building2 size={17} />
                     Business License
                   </Link>
+
                   <div className="flex items-center justify-between border-t border-gray-100 bg-gray-50 px-4 py-3">
                     <span className="text-sm text-gray-400">
                       More services
                     </span>
-                    <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-600">
+                    <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-600">
                       Coming soon
                     </span>
                   </div>
@@ -214,27 +238,63 @@ export default function Home() {
               )}
             </div>
 
-            <Link
-              href="/applications"
-              className="transition hover:text-green-600"
-            >
+            {/* Applications */}
+            <Link href="/applications" className="transition hover:text-green-600">
               Applications
             </Link>
 
+            {/* Track */}
             <Link href="/track" className="transition hover:text-green-600">
               Track Application
             </Link>
 
-            <Link
-              href="/about"
-              className="transition hover:text-green-600"
-            >
-              About Us
-            </Link>
+            {/* More Dropdown */}
+            <div className="relative" ref={moreRef}>
+              <button
+                type="button"
+                onClick={() => setMoreOpen((prev) => !prev)}
+                className="flex items-center gap-1 transition hover:text-green-600"
+              >
+                More
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform ${
+                    moreOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
 
-            <Link href="/help" className="transition hover:text-green-600">
-              Help
-            </Link>
+              {moreOpen && (
+                <div className="absolute left-1/2 mt-3 w-52 -translate-x-1/2 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg">
+                  <Link
+                    href="/about"
+                    onClick={() => setMoreOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                  >
+                    <Info size={17} />
+                    About Us
+                  </Link>
+
+                  <Link
+                    href="/help"
+                    onClick={() => setMoreOpen(false)}
+                    className="flex items-center gap-3 border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                  >
+                    <CircleHelp size={17} />
+                    Help & Support
+                  </Link>
+
+                  <Link
+                    href="/contact"
+                    onClick={() => setMoreOpen(false)}
+                    className="flex items-center gap-3 border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                  >
+                    <MessageSquare size={17} />
+                    Contact Us
+                  </Link>
+                </div>
+              )}
+            </div>
           </nav>
 
           {/* Account */}
@@ -242,10 +302,10 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setAccountOpen((prev) => !prev)}
-              className="flex items-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-700"
+              className="flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-700"
             >
+              <User size={16} />
               Account
-
               <ChevronDown
                 size={16}
                 className={`transition-transform ${
@@ -296,7 +356,6 @@ export default function Home() {
           requests online from one secure platform.
         </p>
 
-       
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link
             href="/register"
@@ -319,12 +378,10 @@ export default function Home() {
             <p className="text-lg font-semibold text-gray-900">Easy</p>
             <p className="mt-1 text-sm text-gray-500">Simple applications</p>
           </div>
-
           <div>
             <p className="text-lg font-semibold text-gray-900">Secure</p>
             <p className="mt-1 text-sm text-gray-500">Protected accounts</p>
           </div>
-
           <div>
             <p className="text-lg font-semibold text-gray-900">Fast</p>
             <p className="mt-1 text-sm text-gray-500">Track applications</p>
@@ -633,7 +690,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
 
       {/* Footer */}
       <footer className="border-t border-gray-100 bg-white">
