@@ -2,45 +2,69 @@ package com.example.backend.dto;
 
 import com.example.backend.entity.Application;
 
+import java.util.Map;
+
 public record ApplicationResponse(
+
         Long id,
+
         Long serviceId,
+
         String serviceName,
+
         Long applicantId,
+
         String applicantEmail,
+
         String referenceNumber,
-        String fullName,
-        String dateOfBirth,
-        String gender,
-        String nationalId,
-        String phone,
-        String address,
-        String documentUrls,
+
+        Map<String, String> formData,
+
         String message,
+
         String status,
+
         String submittedAt,
+
         String createdAt,
-        String updatedAt) {
+
+        String updatedAt
+
+) {
 
     public ApplicationResponse(Application application) {
+
         this(
                 application.getId(),
+
                 application.getService().getId(),
+
                 application.getService().getName(),
+
                 application.getUser().getId(),
+
                 application.getUser().getEmail(),
+
                 application.getReferenceNumber(),
-                application.getFullName(),
-                application.getDateOfBirth().toString(),
-                application.getGender(),
-                application.getNationalId(),
-                application.getPhone(),
-                application.getAddress(),
-                application.getDocumentUrls(),
+
+                application.getFormData(),
+
                 application.getMessage(),
-                application.getStatus().name(),
-                application.getSubmittedAt().toString(),
-                application.getCreatedAt().toString(),
-                application.getUpdatedAt().toString());
+
+                application.getStatus() != null
+                        ? application.getStatus().name()
+                        : null,
+
+                application.getSubmittedAt() != null
+                        ? application.getSubmittedAt().toString()
+                        : null,
+
+                application.getCreatedAt() != null
+                        ? application.getCreatedAt().toString()
+                        : null,
+
+                application.getUpdatedAt() != null
+                        ? application.getUpdatedAt().toString()
+                        : null);
     }
 }

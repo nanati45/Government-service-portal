@@ -83,9 +83,7 @@ export const getInactiveGovernmentServices = async (): Promise<
       );
 
       try {
-        for (const service of services) {
-          await saveGovernmentService(service);
-        }
+        await saveGovernmentServices(services);
       } catch {}
 
       return services;
@@ -158,8 +156,20 @@ async function queueOfflineCreate(
   const tempId = generateTempId();
 
   const pendingService: OfflineAwareService = {
-    ...(data as unknown as GovernmentServiceResponse),
     id: tempId,
+    name: data.name,
+    description: data.description,
+    requiredDocuments: data.requiredDocuments,
+    processingTime: data.processingTime,
+    status: "ACTIVE",
+    applicationFields: data.applicationFields.map((field, index) => ({
+      id: -(index + 1),
+      fieldName: field.fieldName,
+      fieldType: field.fieldType,
+      required: field.required,
+      options: field.options,
+      displayOrder: field.displayOrder,
+    })),
     _pendingSync: true,
   };
 
@@ -209,11 +219,22 @@ async function queueOfflineUpdate(
   data: GovernmentServiceRequest,
 ): Promise<OfflineAwareService> {
   const merged = await updateCachedServiceFields(id, {
-    ...(data as unknown as GovernmentServiceResponse),
+    name: data.name,
+    description: data.description,
+    requiredDocuments: data.requiredDocuments,
+    processingTime: data.processingTime,
+    applicationFields: data.applicationFields.map((field, index) => ({
+      id: -(index + 1),
+      fieldName: field.fieldName,
+      fieldType: field.fieldType,
+      required: field.required,
+      options: field.options,
+      displayOrder: field.displayOrder,
+    })),
   });
 
   const pending: OfflineAwareService = {
-    ...merged,
+    ...(merged as GovernmentServiceResponse),
     _pendingSync: true,
   };
 
@@ -315,7 +336,11 @@ export const activateGovernmentService = async (
       );
 
       try {
-        await deleteCachedGovernmentService(id);
+        const service = await getGovernmentServiceById(id);
+        await saveGovernmentService({
+          ...service,
+          status: "ACTIVE",
+        });
       } catch {}
 
       return result;
@@ -333,7 +358,7 @@ async function queueOfflineActivate(
   try {
     await updateCachedServiceFields(id, {
       status: "ACTIVE",
-    } as Partial<GovernmentServiceResponse>);
+    });
   } catch {}
 
   await addSyncQueueItem({
@@ -355,16 +380,23 @@ export async function syncPendingGovernmentServices(): Promise<{
   failed: number;
 }> {
   if (!isBrowserOnline()) {
-    return { synced: 0, failed: 0 };
+    return {
+      synced: 0,
+      failed: 0,
+    };
   }
 
   const queue = await getSyncQueue();
 
   if (queue.length === 0) {
-    return { synced: 0, failed: 0 };
+    return {
+      synced: 0,
+      failed: 0,
+    };
   }
 
   const idMap = new Map<number, number>();
+
   let synced = 0;
   let failed = 0;
 
@@ -383,7 +415,9 @@ export async function syncPendingGovernmentServices(): Promise<{
           );
 
           await replaceServiceId(resolvedId, service);
+
           idMap.set(item.serviceId, service.id);
+
           break;
         }
 
@@ -397,6 +431,7 @@ export async function syncPendingGovernmentServices(): Promise<{
           );
 
           await saveGovernmentService(service);
+
           break;
         }
 
@@ -409,6 +444,7 @@ export async function syncPendingGovernmentServices(): Promise<{
           );
 
           await deleteCachedGovernmentService(resolvedId);
+
           break;
         }
 
@@ -421,6 +457,7 @@ export async function syncPendingGovernmentServices(): Promise<{
           );
 
           await deleteCachedGovernmentService(resolvedId);
+
           break;
         }
 
@@ -432,7 +469,13 @@ export async function syncPendingGovernmentServices(): Promise<{
             },
           );
 
-          await deleteCachedGovernmentService(resolvedId);
+          const service = await getGovernmentServiceById(resolvedId);
+
+          await saveGovernmentService({
+            ...service,
+            status: "ACTIVE",
+          });
+
           break;
         }
       }
@@ -448,5 +491,8 @@ export async function syncPendingGovernmentServices(): Promise<{
     }
   }
 
-  return { synced, failed };
+  return {
+    synced,
+    failed,
+  };
 }

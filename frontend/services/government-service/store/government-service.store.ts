@@ -15,7 +15,9 @@ interface GovernmentServiceStore {
   setServices: (services: GovernmentServiceResponse[]) => void;
   setActiveServices: (services: GovernmentServiceResponse[]) => void;
   setInactiveServices: (services: GovernmentServiceResponse[]) => void;
-  setSelectedService: (service: GovernmentServiceResponse | null) => void;
+  setSelectedService: (
+    service: GovernmentServiceResponse | null
+  ) => void;
 
   clearCreatedService: () => void;
   clearServices: () => void;
