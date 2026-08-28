@@ -36,13 +36,7 @@ export interface Application {
   applicantId?: number;
   applicantEmail?: string;
   referenceNumber: string;
-  fullName: string;
-  dateOfBirth: string;
-  gender: string;
-  nationalId: string;
-  phone: string;
-  address: string;
-  documentUrls: string;
+  formData: FormData;
   message: string;
   status: ApplicationStatus;
   submittedAt: string;
@@ -50,14 +44,58 @@ export interface Application {
   updatedAt: string;
 }
 
+export interface FormData {
+  "Father's Full Name": string;
+  "House Number": string;
+  "First Name": string;
+  "Middle Name": string;
+  Gender: string;
+  Kebele: string;
+  "Sub-City": string;
+  "Previous ID Number": string;
+  "Mother's Full Name": string;
+  City: string;
+  "Reason for Application": string;
+  "Additional Document": string;
+  "Marital Status": string;
+  Nationality: string;
+  Woreda: string;
+  Occupation: string;
+  "Passport Photo": string;
+  Region: string;
+  "Date of Birth": string;
+  "Birth Certificate": string;
+  "Last Name": string;
+  "Phone Number": string;
+  "Email Address": string;
+}
+
 export interface ApplicationRequest {
   serviceId: number;
-  fullName: string;
-  dateOfBirth: string;
-  gender: string;
-  nationalId: string;
-  phone: string;
-  address: string;
-  documentUrls?: string;
+  formData: Omit<FormData, "Additional Document" | "Passport Photo" | "Birth Certificate"> & {
+    AdditionalDocument?: File | string;
+    PassportPhoto?: File | string;
+    BirthCertificate?: File | string;
+  };
   message?: string;
 }
+
+export const getFullNameFromFormData = (formData: FormData): string => {
+  return `${formData["First Name"]} ${formData["Middle Name"]} ${formData["Last Name"]}`.trim();
+};
+
+export const getDisplayFields = (formData: FormData) => {
+  return {
+    fullName: getFullNameFromFormData(formData),
+    dateOfBirth: formData["Date of Birth"],
+    gender: formData.Gender,
+    phone: formData["Phone Number"],
+    email: formData["Email Address"],
+    address: `${formData["Region"]}, ${formData["Sub-City"]}, Woreda ${formData.Woreda}, Kebele ${formData.Kebele}, House ${formData["House Number"]}`,
+    nationality: formData.Nationality,
+    maritalStatus: formData["Marital Status"],
+    occupation: formData.Occupation,
+    previousId: formData["Previous ID Number"],
+    reason: formData["Reason for Application"],
+  };
+};

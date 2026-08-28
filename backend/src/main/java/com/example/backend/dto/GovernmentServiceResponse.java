@@ -2,14 +2,23 @@ package com.example.backend.dto;
 
 import com.example.backend.entity.GovernmentServiceStatus;
 
+import java.util.List;
+
 public class GovernmentServiceResponse {
 
     private Long id;
+
     private String name;
+
     private String description;
+
     private String requiredDocuments;
+
     private String processingTime;
+
     private GovernmentServiceStatus status;
+
+    private List<ServiceFieldResponseDTO> applicationFields;
 
     public GovernmentServiceResponse(
             Long id,
@@ -17,14 +26,15 @@ public class GovernmentServiceResponse {
             String description,
             String requiredDocuments,
             String processingTime,
-            GovernmentServiceStatus status) {
-
+            GovernmentServiceStatus status,
+            List<ServiceFieldResponseDTO> applicationFields) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.requiredDocuments = requiredDocuments;
         this.processingTime = processingTime;
         this.status = status;
+        this.applicationFields = applicationFields;
     }
 
     public Long getId() {
@@ -73,5 +83,13 @@ public class GovernmentServiceResponse {
 
     public void setStatus(GovernmentServiceStatus status) {
         this.status = status;
+    }
+
+    public List<ServiceFieldResponseDTO> getApplicationFields() {
+        return applicationFields;
+    }
+
+    public void setApplicationFields(List<ServiceFieldResponseDTO> applicationFields) {
+        this.applicationFields = applicationFields;
     }
 }
