@@ -3,6 +3,7 @@ package com.example.backend.dto;
 import com.example.backend.entity.GovernmentServiceStatus;
 
 import java.util.List;
+import com.example.backend.entity.ServiceVersionStatus;
 
 public class GovernmentServiceResponse {
 
@@ -18,6 +19,11 @@ public class GovernmentServiceResponse {
 
     private GovernmentServiceStatus status;
 
+    private Long versionId;
+    private Integer versionNumber;
+    private ServiceVersionStatus versionStatus;
+    private List<FormStepResponse> steps;
+
     private List<ServiceFieldResponseDTO> applicationFields;
 
     public GovernmentServiceResponse(
@@ -27,6 +33,10 @@ public class GovernmentServiceResponse {
             String requiredDocuments,
             String processingTime,
             GovernmentServiceStatus status,
+            Long versionId,
+            Integer versionNumber,
+            ServiceVersionStatus versionStatus,
+            List<FormStepResponse> steps,
             List<ServiceFieldResponseDTO> applicationFields) {
         this.id = id;
         this.name = name;
@@ -34,6 +44,10 @@ public class GovernmentServiceResponse {
         this.requiredDocuments = requiredDocuments;
         this.processingTime = processingTime;
         this.status = status;
+        this.versionId = versionId;
+        this.versionNumber = versionNumber;
+        this.versionStatus = versionStatus;
+        this.steps = steps;
         this.applicationFields = applicationFields;
     }
 
@@ -84,6 +98,11 @@ public class GovernmentServiceResponse {
     public void setStatus(GovernmentServiceStatus status) {
         this.status = status;
     }
+
+    public Long getVersionId() { return versionId; }
+    public Integer getVersionNumber() { return versionNumber; }
+    public ServiceVersionStatus getVersionStatus() { return versionStatus; }
+    public List<FormStepResponse> getSteps() { return steps; }
 
     public List<ServiceFieldResponseDTO> getApplicationFields() {
         return applicationFields;

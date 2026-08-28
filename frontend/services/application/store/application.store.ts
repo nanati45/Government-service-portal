@@ -10,13 +10,7 @@ import { ApplicationRequest } from "../types/application.types";
 
 const getInitialForm = (): ApplicationRequest => ({
   serviceId: 0,
-  fullName: "",
-  dateOfBirth: "",
-  gender: "",
-  nationalId: "",
-  phone: "",
-  address: "",
-  documentUrls: "",
+  formData: {},
   message: "",
 });
 

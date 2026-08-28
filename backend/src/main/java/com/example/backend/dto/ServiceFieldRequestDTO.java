@@ -1,5 +1,7 @@
 package com.example.backend.dto;
 
+import java.util.List;
+
 import com.example.backend.entity.ServiceFieldType;
 
 public class ServiceFieldRequestDTO {
@@ -10,9 +12,16 @@ public class ServiceFieldRequestDTO {
 
     private boolean required;
 
-    private String options;
-
     private Integer displayOrder;
+
+    private String fieldKey;
+    private String label;
+
+    private String helpText;
+
+    private String validationConfig;
+
+    private List<FieldOptionRequest> options;
 
     public ServiceFieldRequestDTO() {
     }
@@ -21,7 +30,7 @@ public class ServiceFieldRequestDTO {
             String fieldName,
             ServiceFieldType fieldType,
             boolean required,
-            String options,
+            List<FieldOptionRequest> options,
             Integer displayOrder) {
         this.fieldName = fieldName;
         this.fieldType = fieldType;
@@ -54,13 +63,22 @@ public class ServiceFieldRequestDTO {
         this.required = required;
     }
 
-    public String getOptions() {
+    public List<FieldOptionRequest> getOptions() {
         return options;
     }
 
-    public void setOptions(String options) {
+    public void setOptions(List<FieldOptionRequest> options) {
         this.options = options;
     }
+
+    public String getFieldKey() { return fieldKey; }
+    public void setFieldKey(String fieldKey) { this.fieldKey = fieldKey; }
+    public String getLabel() { return label; }
+    public void setLabel(String label) { this.label = label; }
+    public String getHelpText() { return helpText; }
+    public void setHelpText(String helpText) { this.helpText = helpText; }
+    public String getValidationConfig() { return validationConfig; }
+    public void setValidationConfig(String validationConfig) { this.validationConfig = validationConfig; }
 
     public Integer getDisplayOrder() {
         return displayOrder;

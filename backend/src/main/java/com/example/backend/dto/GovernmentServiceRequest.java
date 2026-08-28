@@ -20,6 +20,7 @@ public class GovernmentServiceRequest {
     private String processingTime;
 
     private List<ServiceFieldRequestDTO> applicationFields;
+    private List<FormStepRequest> steps;
 
     public String getName() {
         return name;
@@ -59,5 +60,13 @@ public class GovernmentServiceRequest {
 
     public void setApplicationFields(List<ServiceFieldRequestDTO> applicationFields) {
         this.applicationFields = applicationFields;
+    }
+
+    public List<FormStepRequest> getSteps() {
+        return steps;
+    }
+
+    public void setSteps(List<FormStepRequest> steps) {
+        this.steps = steps;
     }
 }

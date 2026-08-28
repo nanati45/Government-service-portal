@@ -28,10 +28,18 @@ public class GovernmentServiceEntity {
     @Column(nullable = false)
     private GovernmentServiceStatus status;
 
-    @OneToMany(mappedBy = "governmentService", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("displayOrder ASC")
-    private List<ServiceFieldEntity> applicationFields = new ArrayList<>();
+    @OneToMany(
+    mappedBy = "service",
+    cascade = CascadeType.ALL,
+    orphanRemoval = true
+)
+    @OrderBy("versionNumber DESC")
+    private List<ServiceVersionEntity> versions = new ArrayList<>();
 
+    public void addVersion(ServiceVersionEntity version) {
+        versions.add(version);
+        version.setService(this);
+    }
     protected GovernmentServiceEntity() {
     }
 
@@ -73,8 +81,8 @@ public class GovernmentServiceEntity {
         return status;
     }
 
-    public List<ServiceFieldEntity> getApplicationFields() {
-        return applicationFields;
+    public List<ServiceVersionEntity> getVersions() {
+        return versions;
     }
 
     // ===== Setters =====
@@ -102,25 +110,18 @@ public class GovernmentServiceEntity {
         this.status = status;
     }
 
-    public void setApplicationFields(List<ServiceFieldEntity> applicationFields) {
-        this.applicationFields.clear();
+    public void setVersions(List<ServiceVersionEntity> versions) {
+        this.versions.clear();
 
-        if (applicationFields != null) {
-            for (ServiceFieldEntity field : applicationFields) {
-                addApplicationField(field);
+        if (versions != null) {
+            for (ServiceVersionEntity version : versions) {
+                addVersion(version);
             }
         }
     }
 
-    // ===== Helper Methods =====
-    public void addApplicationField(ServiceFieldEntity field) {
-        applicationFields.add(field);
-        field.setGovernmentService(this);
-    }
-
-    public void removeApplicationField(ServiceFieldEntity field) {
-        applicationFields.remove(field);
-        field.setGovernmentService(null);
+    public ServiceVersionEntity getLatestVersion() {
+        return versions.isEmpty() ? null : versions.get(0);
     }
 
     // ===== toString for debugging =====
@@ -132,7 +133,7 @@ public class GovernmentServiceEntity {
                 ", description='" + description + '\'' +
                 ", processingTime='" + processingTime + '\'' +
                 ", status=" + status +
-                ", fieldsCount=" + applicationFields.size() +
+                ", versionsCount=" + versions.size() +
                 '}';
     }
 }
