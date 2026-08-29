@@ -2,6 +2,7 @@ package com.example.backend.service;
 
 import com.example.backend.entity.User;
 import com.example.backend.repository.UserRepository;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,6 +40,7 @@ public class UserService {
         }
 
         String email = authentication.getName();
+
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
     }
@@ -66,12 +68,36 @@ public class UserService {
     @Transactional
     public User updateUserRole(Long userId, String role) {
         String normalizedRole = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
+
         if (!normalizedRole.equals("CITIZEN") && !normalizedRole.equals("ADMIN")) {
             throw new IllegalArgumentException("Role must be CITIZEN or ADMIN");
         }
 
         User user = getUserById(userId);
         user.setRole(normalizedRole);
+
+        return userRepository.save(user);
+    }
+
+    // ==========================================
+    // ADMIN - ACTIVATE USER
+    // ==========================================
+
+    @Transactional
+    public User activateUser(Long userId) {
+        User user = getUserById(userId);
+        user.setActive(true);
+        return userRepository.save(user);
+    }
+
+    // ==========================================
+    // ADMIN - DEACTIVATE USER
+    // ==========================================
+
+    @Transactional
+    public User deactivateUser(Long userId) {
+        User user = getUserById(userId);
+        user.setActive(false);
         return userRepository.save(user);
     }
 

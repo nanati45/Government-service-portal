@@ -11,6 +11,30 @@ import {
   ChevronRight,
   AlertCircle,
   RefreshCw,
+  CheckCircle,
+  Ban,
+  Eye,
+  Mail,
+  Phone,
+  MapPin,
+  Briefcase,
+  Calendar,
+  User,
+  Shield,
+  Clock,
+  Building,
+  Users,
+  UserCheck,
+  UserX,
+  Info,
+  Award,
+  CalendarDays,
+  Smartphone,
+  Home,
+  MailCheck,
+  PhoneCheck,
+  Lock,
+  Archive,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useUserStore } from "@/services/user/store/user.store";
@@ -22,8 +46,22 @@ import {
   useSearchAdminUser,
   useAdminUsersByRole,
   useAdminUserExists,
+  useActivateUser,
+  useDeactivateUser,
 } from "@/services/user/hooks/useAdminUsers";
 import type { UserRole } from "@/services/user/types/user.types";
+
+interface AdminUser {
+  id: number;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  status?: string;
+  isVerified?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
 interface DeleteModalProps {
   isOpen: boolean;
@@ -31,6 +69,17 @@ interface DeleteModalProps {
   onConfirm: () => void;
   userName: string;
   isDeleting: boolean;
+}
+
+interface ViewDetailsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  user: AdminUser | null;
+  onActivate?: (id: number, name: string) => void;
+  onDeactivate?: (id: number, name: string) => void;
+  isActivating?: boolean;
+  isDeactivating?: boolean;
+  currentUserId?: number;
 }
 
 const C = {
@@ -44,7 +93,35 @@ const C = {
   bg: "#F9FAFB",
   red: "#DC2626",
   redLight: "#FEF2F2",
+  blue: "#3B82F6",
+  blueLight: "#EFF6FF",
+  orange: "#F59E0B",
+  orangeLight: "#FEF3C7",
+  purple: "#8B5CF6",
+  purpleLight: "#EDE9FE",
+  slate: "#64748B",
 };
+
+/** Small helper so toast.promise success/error always render a proper
+ *  title + description instead of relying on the invalid
+ *  `{ title, description }` object shape (sonner only accepts a
+ *  string or ReactNode there). */
+function ToastContent({
+  title,
+  description,
+}: {
+  title: string;
+  description?: string;
+}) {
+  return (
+    <div>
+      <p style={{ fontWeight: 600 }}>{title}</p>
+      {description && (
+        <p style={{ fontSize: "0.8rem", opacity: 0.8 }}>{description}</p>
+      )}
+    </div>
+  );
+}
 
 function DeleteConfirmationModal({
   isOpen,
@@ -59,7 +136,10 @@ function DeleteConfirmationModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: C.redLight }}>
+          <div
+            className="flex h-12 w-12 items-center justify-center rounded-full"
+            style={{ backgroundColor: C.redLight }}
+          >
             <Trash2 className="h-6 w-6" style={{ color: C.red }} />
           </div>
 
@@ -73,7 +153,10 @@ function DeleteConfirmationModal({
           </div>
         </div>
 
-        <div className="mt-4 rounded-lg p-3" style={{ backgroundColor: C.redLight }}>
+        <div
+          className="mt-4 rounded-lg p-3"
+          style={{ backgroundColor: C.redLight }}
+        >
           <p className="text-sm" style={{ color: C.red }}>
             ⚠️ This action cannot be undone. All user data will be permanently
             removed.
@@ -131,6 +214,369 @@ function DeleteConfirmationModal({
   );
 }
 
+function ViewDetailsModal({
+  isOpen,
+  onClose,
+  user,
+  onActivate,
+  onDeactivate,
+  isActivating,
+  isDeactivating,
+  currentUserId,
+}: ViewDetailsModalProps) {
+  if (!isOpen || !user) return null;
+
+  const getStatusConfig = (status: string) => {
+    const configs: Record<string, { bg: string; color: string; label: string; icon: JSX.Element; textColor: string }> =
+      {
+        ACTIVE: {
+          bg: "bg-green-100",
+          color: "bg-green-500",
+          label: "Active",
+          textColor: "text-green-800",
+          icon: <UserCheck size={16} className="text-green-600" />,
+        },
+        INACTIVE: {
+          bg: "bg-gray-100",
+          color: "bg-gray-500",
+          label: "Inactive",
+          textColor: "text-gray-800",
+          icon: <UserX size={16} className="text-gray-600" />,
+        },
+        PENDING_VERIFICATION: {
+          bg: "bg-yellow-100",
+          color: "bg-yellow-500",
+          label: "Pending Verification",
+          textColor: "text-yellow-800",
+          icon: <Clock size={16} className="text-yellow-600" />,
+        },
+        SUSPENDED: {
+          bg: "bg-red-100",
+          color: "bg-red-500",
+          label: "Suspended",
+          textColor: "text-red-800",
+          icon: <Ban size={16} className="text-red-600" />,
+        },
+        LOCKED: {
+          bg: "bg-orange-100",
+          color: "bg-orange-500",
+          label: "Locked",
+          textColor: "text-orange-800",
+          icon: <Lock size={16} className="text-orange-600" />,
+        },
+        BLOCKED: {
+          bg: "bg-red-100",
+          color: "bg-red-500",
+          label: "Blocked",
+          textColor: "text-red-800",
+          icon: <Ban size={16} className="text-red-600" />,
+        },
+        ARCHIVED: {
+          bg: "bg-gray-100",
+          color: "bg-gray-500",
+          label: "Archived",
+          textColor: "text-gray-800",
+          icon: <Archive size={16} className="text-gray-600" />,
+        },
+      };
+    return configs[status] || configs.INACTIVE;
+  };
+
+  const statusConfig = getStatusConfig(user.status || "INACTIVE");
+  const isActive = user.status === "ACTIVE";
+  const isOwnAccount = user.id === currentUserId;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden">
+        {/* Header */}
+        <div
+          className="flex items-center justify-between border-b p-6"
+          style={{ borderColor: C.line }}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className="flex h-12 w-12 items-center justify-center rounded-full"
+              style={{ backgroundColor: C.blueLight }}
+            >
+              <User className="h-6 w-6" style={{ color: C.blue }} />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold" style={{ color: C.ink }}>
+                User Details
+              </h3>
+              <p className="text-sm" style={{ color: C.muted }}>
+                View detailed information about this user
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-lg p-2 transition hover:bg-gray-100"
+          >
+            <X size={20} style={{ color: C.muted }} />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 max-h-[70vh] overflow-y-auto">
+          {/* User Info Card */}
+          <div className="rounded-xl p-4 mb-6" style={{ backgroundColor: C.bg }}>
+            <div className="flex items-start gap-4">
+              <div
+                className="flex h-16 w-16 items-center justify-center rounded-full text-2xl font-bold text-white flex-shrink-0"
+                style={{ backgroundColor: C.emerald }}
+              >
+                {user.fullName.charAt(0).toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="text-lg font-bold" style={{ color: C.ink }}>
+                  {user.fullName}
+                </h4>
+                <div className="flex items-center gap-2 mt-1 flex-wrap">
+                  <span className="text-sm" style={{ color: C.muted }}>
+                    {user.email}
+                  </span>
+                  <span className="text-xs" style={{ color: C.muted }}>
+                    •
+                  </span>
+                  <span className="text-sm" style={{ color: C.muted }}>
+                    {user.phone || "No phone"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 mt-2 flex-wrap">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusConfig.bg} ${statusConfig.textColor}`}
+                  >
+                    {statusConfig.icon}
+                    {statusConfig.label}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      user.role === "ADMIN"
+                        ? "bg-purple-100 text-purple-800"
+                        : "bg-blue-100 text-blue-800"
+                    }`}
+                  >
+                    <Shield size={12} />
+                    {user.role || "CITIZEN"}
+                  </span>
+                  {user.isVerified && (
+                    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-green-100 text-green-800">
+                      <CheckCircle size={12} />
+                      Verified
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          {!isOwnAccount && (
+            <div className="flex gap-3 mb-6">
+              {!isActive ? (
+                <button
+                  onClick={() => onActivate?.(user.id, user.fullName)}
+                  disabled={isActivating}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50"
+                  style={{ backgroundColor: C.emerald }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = C.emeraldDark;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = C.emerald;
+                  }}
+                >
+                  {isActivating ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <UserCheck size={16} />
+                  )}
+                  Activate User
+                </button>
+              ) : (
+                <button
+                  onClick={() => onDeactivate?.(user.id, user.fullName)}
+                  disabled={isDeactivating}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50"
+                  style={{ backgroundColor: C.orange }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = "#D97706";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = C.orange;
+                  }}
+                >
+                  {isDeactivating ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <UserX size={16} />
+                  )}
+                  Deactivate User
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Details Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div
+                  className="p-2 rounded-lg"
+                  style={{ backgroundColor: C.blueLight }}
+                >
+                  <Mail size={16} style={{ color: C.blue }} />
+                </div>
+                <div>
+                  <p
+                    className="text-xs font-medium uppercase tracking-wider"
+                    style={{ color: C.muted }}
+                  >
+                    Email
+                  </p>
+                  <p className="text-sm font-medium" style={{ color: C.ink }}>
+                    {user.email}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div
+                  className="p-2 rounded-lg"
+                  style={{ backgroundColor: C.emeraldLight }}
+                >
+                  <Phone size={16} style={{ color: C.emerald }} />
+                </div>
+                <div>
+                  <p
+                    className="text-xs font-medium uppercase tracking-wider"
+                    style={{ color: C.muted }}
+                  >
+                    Phone
+                  </p>
+                  <p className="text-sm font-medium" style={{ color: C.ink }}>
+                    {user.phone || "Not provided"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div
+                  className="p-2 rounded-lg"
+                  style={{ backgroundColor: C.purpleLight }}
+                >
+                  <Shield size={16} style={{ color: C.purple }} />
+                </div>
+                <div>
+                  <p
+                    className="text-xs font-medium uppercase tracking-wider"
+                    style={{ color: C.muted }}
+                  >
+                    Role
+                  </p>
+                  <p className="text-sm font-medium" style={{ color: C.ink }}>
+                    {user.role || "CITIZEN"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div
+                  className="p-2 rounded-lg"
+                  style={{ backgroundColor: C.orangeLight }}
+                >
+                  <Clock size={16} style={{ color: C.orange }} />
+                </div>
+                <div>
+                  <p
+                    className="text-xs font-medium uppercase tracking-wider"
+                    style={{ color: C.muted }}
+                  >
+                    Status
+                  </p>
+                  <p className="text-sm font-medium" style={{ color: C.ink }}>
+                    {statusConfig.label}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div
+                  className="p-2 rounded-lg"
+                  style={{ backgroundColor: C.blueLight }}
+                >
+                  <CalendarDays size={16} style={{ color: C.blue }} />
+                </div>
+                <div>
+                  <p
+                    className="text-xs font-medium uppercase tracking-wider"
+                    style={{ color: C.muted }}
+                  >
+                    Joined
+                  </p>
+                  <p className="text-sm font-medium" style={{ color: C.ink }}>
+                    {user.createdAt
+                      ? new Date(user.createdAt).toLocaleDateString()
+                      : "N/A"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div
+                  className="p-2 rounded-lg"
+                  style={{ backgroundColor: C.emeraldLight }}
+                >
+                  <UserCheck size={16} style={{ color: C.emerald }} />
+                </div>
+                <div>
+                  <p
+                    className="text-xs font-medium uppercase tracking-wider"
+                    style={{ color: C.muted }}
+                  >
+                    Verification
+                  </p>
+                  <p className="text-sm font-medium" style={{ color: C.ink }}>
+                    {user.isVerified ? "Verified" : "Not Verified"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* User ID */}
+          <div className="mt-6 pt-4 border-t" style={{ borderColor: C.line }}>
+            <p className="text-xs" style={{ color: C.muted }}>
+              User ID: <span className="font-mono">{user.id}</span>
+            </p>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="border-t p-4 flex justify-end" style={{ borderColor: C.line }}>
+          <button
+            onClick={onClose}
+            className="rounded-lg px-4 py-2 text-sm font-semibold transition"
+            style={{ color: C.muted }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = C.bg;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "transparent";
+            }}
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface ErrorDisplayProps {
   error: Error | null;
   onRetry?: () => void;
@@ -140,7 +586,10 @@ interface ErrorDisplayProps {
 function ErrorDisplay({ error, onRetry, message }: ErrorDisplayProps) {
   return (
     <div className="flex min-h-48 flex-col items-center justify-center p-6">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: C.redLight }}>
+      <div
+        className="flex h-16 w-16 items-center justify-center rounded-full"
+        style={{ backgroundColor: C.redLight }}
+      >
         <AlertCircle className="h-8 w-8" style={{ color: C.red }} />
       </div>
 
@@ -185,6 +634,8 @@ export default function AdminUsersPage() {
     name: string;
   } | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [viewModalOpen, setViewModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
 
   const user = useUserStore((state) => state.user);
 
@@ -199,6 +650,8 @@ export default function AdminUsersPage() {
   const usersQuery = useAdminUsers();
   const deleteUserMutation = useDeleteAdminUser();
   const roleMutation = useUpdateUserRole();
+  const activateUserMutation = useActivateUser();
+  const deactivateUserMutation = useDeactivateUser();
   const searchQuery = useSearchAdminUser(searchEmail);
   const usersByRoleQuery = useAdminUsersByRole(
     selectedRole === "ALL" ? undefined : selectedRole
@@ -207,9 +660,11 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     if (user && user.role !== "ADMIN") {
-      toast.error("Access denied. Admin privileges required.", {
-        duration: 4000,
+      toast.error("Access Denied", {
+        description: "Admin privileges required to access this page.",
+        duration: 5000,
         position: "top-center",
+        icon: "🚫",
       });
       router.replace("/login");
     }
@@ -222,7 +677,8 @@ export default function AdminUsersPage() {
           ? error.message
           : "An unexpected error occurred.";
 
-      toast.error(`${context}: ${errorMessage}`, {
+      toast.error("Error", {
+        description: `${context}: ${errorMessage}`,
         duration: 5000,
         position: "top-center",
       });
@@ -262,12 +718,14 @@ export default function AdminUsersPage() {
             ? searchQuery.error.message
             : "User not found or an error occurred.";
 
-        toast.error(errorMessage, {
+        toast.error("Search Failed", {
+          description: errorMessage,
           duration: 4000,
           position: "top-center",
         });
       } else if (searchQuery.isSuccess && !searchQuery.data) {
-        toast.warning(`No user found with email: ${searchEmail}`, {
+        toast.warning("User Not Found", {
+          description: `No user found with email: ${searchEmail}`,
           duration: 4000,
           position: "top-center",
         });
@@ -288,7 +746,8 @@ export default function AdminUsersPage() {
           ? roleMutation.error.message
           : "Failed to update user role. Please try again.";
 
-      toast.error(errorMessage, {
+      toast.error("Role Update Failed", {
+        description: errorMessage,
         duration: 4000,
         position: "top-center",
       });
@@ -302,12 +761,43 @@ export default function AdminUsersPage() {
           ? deleteUserMutation.error.message
           : "Failed to delete user. Please try again.";
 
-      toast.error(errorMessage, {
+      toast.error("Deletion Failed", {
+        description: errorMessage,
         duration: 4000,
         position: "top-center",
       });
     }
   }, [deleteUserMutation.isError, deleteUserMutation.error]);
+
+  useEffect(() => {
+    if (activateUserMutation.isError) {
+      const errorMessage =
+        activateUserMutation.error instanceof Error
+          ? activateUserMutation.error.message
+          : "Failed to activate user. Please try again.";
+
+      toast.error("Activation Failed", {
+        description: errorMessage,
+        duration: 4000,
+        position: "top-center",
+      });
+    }
+  }, [activateUserMutation.isError, activateUserMutation.error]);
+
+  useEffect(() => {
+    if (deactivateUserMutation.isError) {
+      const errorMessage =
+        deactivateUserMutation.error instanceof Error
+          ? deactivateUserMutation.error.message
+          : "Failed to deactivate user. Please try again.";
+
+      toast.error("Deactivation Failed", {
+        description: errorMessage,
+        duration: 4000,
+        position: "top-center",
+      });
+    }
+  }, [deactivateUserMutation.isError, deactivateUserMutation.error]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -368,40 +858,145 @@ export default function AdminUsersPage() {
     }
 
     toast.info("Retrying...", {
+      description: "Attempting to reload user data.",
       duration: 2000,
       position: "top-center",
     });
   };
 
+  const handleViewUser = (user: AdminUser) => {
+    setSelectedUser(user);
+    setViewModalOpen(true);
+  };
+
   const handleRoleChange = (id: number, role: UserRole) => {
     if (id === user.id) {
-      toast.error("You cannot change your own role.", {
+      toast.error("Action Not Allowed", {
+        description: "You cannot change your own role.",
         duration: 3000,
         position: "top-center",
       });
       return;
     }
 
-    roleMutation.mutate(
-      { id, role },
+    const userName = displayedUsers.find((u) => u.id === id)?.fullName || "User";
+
+    toast.promise(
+      new Promise((resolve, reject) => {
+        roleMutation.mutate(
+          { id, role },
+          {
+            onSuccess: (data) => {
+              resolve(data);
+            },
+            onError: (error) => {
+              reject(error);
+            },
+          }
+        );
+      }),
       {
-        onSuccess: () => {
-          toast.success("User role updated successfully!", {
-            duration: 3000,
-            position: "top-center",
-            icon: "✅",
-          });
-        },
-        onError: (error) => {
-          console.error("Role update error:", error);
-        },
+        loading: `Updating ${userName}'s role...`,
+        success: () => (
+          <ToastContent
+            title="Role Updated"
+            description={`${userName} has been assigned the ${role} role.`}
+          />
+        ),
+        error: (error) =>
+          error instanceof Error
+            ? error.message
+            : "Failed to update user role.",
+      }
+    );
+  };
+
+  const handleActivateUser = (id: number, name: string) => {
+    if (id === user.id) {
+      toast.error("Action Not Allowed", {
+        description: "You cannot activate your own account.",
+        duration: 3000,
+        position: "top-center",
+      });
+      return;
+    }
+
+    toast.promise(
+      new Promise((resolve, reject) => {
+        activateUserMutation.mutate(id, {
+          onSuccess: (data) => {
+            resolve(data);
+            usersQuery.refetch();
+            if (selectedRole !== "ALL") {
+              usersByRoleQuery.refetch();
+            }
+            setViewModalOpen(false);
+          },
+          onError: (error) => {
+            reject(error);
+          },
+        });
+      }),
+      {
+        loading: `Activating ${name}...`,
+        success: () => (
+          <ToastContent
+            title="User Activated"
+            description={`${name} has been activated successfully!`}
+          />
+        ),
+        error: (error) =>
+          error instanceof Error ? error.message : "Failed to activate user.",
+      }
+    );
+  };
+
+  const handleDeactivateUser = (id: number, name: string) => {
+    if (id === user.id) {
+      toast.error("Action Not Allowed", {
+        description: "You cannot deactivate your own account.",
+        duration: 3000,
+        position: "top-center",
+      });
+      return;
+    }
+
+    toast.promise(
+      new Promise((resolve, reject) => {
+        deactivateUserMutation.mutate(id, {
+          onSuccess: (data) => {
+            resolve(data);
+            usersQuery.refetch();
+            if (selectedRole !== "ALL") {
+              usersByRoleQuery.refetch();
+            }
+            setViewModalOpen(false);
+          },
+          onError: (error) => {
+            reject(error);
+          },
+        });
+      }),
+      {
+        loading: `Deactivating ${name}...`,
+        success: () => (
+          <ToastContent
+            title="User Deactivated"
+            description={`${name} has been deactivated successfully.`}
+          />
+        ),
+        error: (error) =>
+          error instanceof Error
+            ? error.message
+            : "Failed to deactivate user.",
       }
     );
   };
 
   const handleDeleteClick = (id: number, name: string) => {
     if (id === user.id) {
-      toast.error("You cannot delete your own account here.", {
+      toast.error("Action Not Allowed", {
+        description: "You cannot delete your own account.",
         duration: 3000,
         position: "top-center",
       });
@@ -415,29 +1010,39 @@ export default function AdminUsersPage() {
   const handleConfirmDelete = () => {
     if (!userToDelete) return;
 
-    deleteUserMutation.mutate(userToDelete.id, {
-      onSuccess: () => {
-        toast.success("User deleted successfully!", {
-          duration: 3000,
-          position: "top-center",
-          icon: "🗑️",
+    const { id, name } = userToDelete;
+
+    toast.promise(
+      new Promise((resolve, reject) => {
+        deleteUserMutation.mutate(id, {
+          onSuccess: (data) => {
+            resolve(data);
+            setDeleteModalOpen(false);
+            setUserToDelete(null);
+            usersQuery.refetch();
+            if (selectedRole !== "ALL") {
+              usersByRoleQuery.refetch();
+            }
+          },
+          onError: (error) => {
+            reject(error);
+            setDeleteModalOpen(false);
+            setUserToDelete(null);
+          },
         });
-
-        setDeleteModalOpen(false);
-        setUserToDelete(null);
-
-        usersQuery.refetch();
-
-        if (selectedRole !== "ALL") {
-          usersByRoleQuery.refetch();
-        }
-      },
-      onError: (error) => {
-        console.error("Delete error:", error);
-        setDeleteModalOpen(false);
-        setUserToDelete(null);
-      },
-    });
+      }),
+      {
+        loading: `Deleting ${name}...`,
+        success: () => (
+          <ToastContent
+            title="User Deleted"
+            description={`${name} has been deleted successfully!`}
+          />
+        ),
+        error: (error) =>
+          error instanceof Error ? error.message : "Failed to delete user.",
+      }
+    );
   };
 
   const handleCloseDeleteModal = () => {
@@ -455,7 +1060,8 @@ export default function AdminUsersPage() {
     const email = input?.value.trim() ?? "";
 
     if (!email) {
-      toast.warning("Please enter an email address.", {
+      toast.warning("Email Required", {
+        description: "Please enter an email address to search.",
         duration: 3000,
         position: "top-center",
       });
@@ -468,7 +1074,8 @@ export default function AdminUsersPage() {
       setSelectedRole("ALL");
     }
 
-    toast.info("Searching for user...", {
+    toast.info("Searching...", {
+      description: `Searching for user with email: ${email}`,
       duration: 2000,
       position: "top-center",
     });
@@ -478,7 +1085,8 @@ export default function AdminUsersPage() {
     resetFilters();
     setCurrentPage(1);
 
-    toast.success("Filters cleared.", {
+    toast.success("Filters Cleared", {
+      description: "All filters have been reset successfully.",
       duration: 2000,
       position: "top-center",
     });
@@ -591,7 +1199,7 @@ export default function AdminUsersPage() {
                 name="email"
                 placeholder="Search by email..."
                 defaultValue={searchEmail}
-                className="w-64 rounded-lg border px-4 py-2 pl-10 text-sm outline-none transition-shadow"
+                className="w-64 rounded-lg border px-4 py-2.5 pl-10 text-sm outline-none transition-all duration-200"
                 style={{
                   borderColor: "#E5E7EB",
                   backgroundColor: "white",
@@ -600,10 +1208,15 @@ export default function AdminUsersPage() {
                 onFocus={(e) => {
                   e.currentTarget.style.borderColor = C.emerald;
                   e.currentTarget.style.boxShadow = `0 0 0 3px ${C.emeraldLight}`;
+                  e.currentTarget.style.backgroundColor = "#FAFFFE";
                 }}
                 onBlur={(e) => {
                   e.currentTarget.style.borderColor = "#E5E7EB";
                   e.currentTarget.style.boxShadow = "none";
+                  e.currentTarget.style.backgroundColor = "white";
+                }}
+                onChange={(e) => {
+                  // Optional: handle search on change
                 }}
               />
 
@@ -688,7 +1301,11 @@ export default function AdminUsersPage() {
             error={searchQuery.error as Error}
             onRetry={() => {
               searchQuery.refetch();
-              toast.info("Retrying search...", { duration: 2000 });
+              toast.info("Retrying...", {
+                description: "Attempting to retry the search.",
+                duration: 2000,
+                position: "top-center",
+              });
             }}
             message={`Failed to search for user with email: ${searchEmail}`}
           />
@@ -712,7 +1329,7 @@ export default function AdminUsersPage() {
             </p>
           </div>
         ) : (
-          <table className="w-full min-w-[650px] text-left text-sm">
+          <table className="w-full min-w-[1000px] text-left text-sm">
             <thead
               className="border-b text-xs uppercase tracking-wider"
               style={{
@@ -725,17 +1342,15 @@ export default function AdminUsersPage() {
                 <th className="px-5 py-4">Name</th>
                 <th className="px-5 py-4">Email</th>
                 <th className="px-5 py-4">Phone</th>
+                <th className="px-5 py-4">Status</th>
                 <th className="px-5 py-4">Role</th>
-                <th className="px-5 py-4">Action</th>
+                <th className="px-5 py-4 text-center">Actions</th>
               </tr>
             </thead>
 
             <tbody className="divide-y" style={{ borderColor: C.line }}>
               {displayedUsers.map((account) => (
-                <tr
-                  key={account.id}
-                  className="transition hover:bg-[#F9FAFB]"
-                >
+                <tr key={account.id} className="transition hover:bg-[#F9FAFB]">
                   <td className="px-5 py-4 font-semibold" style={{ color: C.ink }}>
                     {account.fullName}
                   </td>
@@ -746,6 +1361,30 @@ export default function AdminUsersPage() {
 
                   <td className="px-5 py-4" style={{ color: C.muted }}>
                     {account.phone || "Not provided"}
+                  </td>
+
+                  <td className="px-5 py-4">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        account.status === "ACTIVE"
+                          ? "bg-green-100 text-green-800"
+                          : account.status === "INACTIVE"
+                          ? "bg-gray-100 text-gray-800"
+                          : account.status === "PENDING_VERIFICATION"
+                          ? "bg-yellow-100 text-yellow-800"
+                          : account.status === "SUSPENDED"
+                          ? "bg-red-100 text-red-800"
+                          : account.status === "LOCKED"
+                          ? "bg-orange-100 text-orange-800"
+                          : account.status === "BLOCKED"
+                          ? "bg-red-100 text-red-800"
+                          : account.status === "ARCHIVED"
+                          ? "bg-gray-100 text-gray-800"
+                          : "bg-gray-100 text-gray-800"
+                      }`}
+                    >
+                      {account.status || "UNKNOWN"}
+                    </span>
                   </td>
 
                   <td className="px-5 py-4">
@@ -782,33 +1421,70 @@ export default function AdminUsersPage() {
                   </td>
 
                   <td className="px-5 py-4">
-                    <button
-                      type="button"
-                      disabled={
-                        deleteUserMutation.isPending ||
-                        account.id === user.id
-                      }
-                      onClick={() =>
-                        handleDeleteClick(
-                          account.id,
-                          account.fullName
-                        )
-                      }
-                      className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition disabled:opacity-50"
-                      style={{
-                        borderColor: "#FECACA",
-                        color: C.red,
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = C.redLight;
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = "transparent";
-                      }}
-                    >
-                      <Trash2 size={14} />
-                      Delete
-                    </button>
+                    <div className="flex items-center justify-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleViewUser(account)}
+                        className="rounded-lg p-2 transition hover:bg-blue-50"
+                        title="View user details"
+                        style={{ color: C.blue }}
+                      >
+                        <Eye size={18} />
+                      </button>
+
+                      {account.status !== "ACTIVE" && (
+                        <button
+                          type="button"
+                          disabled={
+                            activateUserMutation.isPending ||
+                            account.id === user.id
+                          }
+                          onClick={() =>
+                            handleActivateUser(account.id, account.fullName)
+                          }
+                          className="rounded-lg p-2 transition hover:bg-green-50 disabled:opacity-50"
+                          title="Activate user"
+                          style={{ color: C.emerald }}
+                        >
+                          <CheckCircle size={18} />
+                        </button>
+                      )}
+                      {account.status !== "INACTIVE" &&
+                        account.status !== "SUSPENDED" &&
+                        account.status !== "PENDING_VERIFICATION" &&
+                        account.status !== "ARCHIVED" && (
+                          <button
+                            type="button"
+                            disabled={
+                              deactivateUserMutation.isPending ||
+                              account.id === user.id
+                            }
+                            onClick={() =>
+                              handleDeactivateUser(account.id, account.fullName)
+                            }
+                            className="rounded-lg p-2 transition hover:bg-orange-50 disabled:opacity-50"
+                            title="Deactivate user"
+                            style={{ color: C.orange }}
+                          >
+                            <Ban size={18} />
+                          </button>
+                        )}
+                      <button
+                        type="button"
+                        disabled={
+                          deleteUserMutation.isPending ||
+                          account.id === user.id
+                        }
+                        onClick={() =>
+                          handleDeleteClick(account.id, account.fullName)
+                        }
+                        className="rounded-lg p-2 transition hover:bg-red-50 disabled:opacity-50"
+                        title="Delete user"
+                        style={{ color: C.red }}
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -824,8 +1500,7 @@ export default function AdminUsersPage() {
             Showing {(currentPage - 1) * itemsPerPage + 1} -{" "}
             {Math.min(currentPage * itemsPerPage, totalUsers)} of{" "}
             {totalUsers} users
-            {selectedRole !== "ALL" &&
-              ` with role: ${selectedRole}`}
+            {selectedRole !== "ALL" && ` with role: ${selectedRole}`}
           </div>
 
           <div className="flex items-center gap-1">
@@ -863,9 +1538,7 @@ export default function AdminUsersPage() {
                   key={page}
                   onClick={() => goToPage(page as number)}
                   className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                    currentPage === page
-                      ? "text-white"
-                      : ""
+                    currentPage === page ? "text-white" : ""
                   }`}
                   style={
                     currentPage === page
@@ -918,6 +1591,18 @@ export default function AdminUsersPage() {
         onConfirm={handleConfirmDelete}
         userName={userToDelete?.name || "this user"}
         isDeleting={deleteUserMutation.isPending}
+      />
+
+      {/* View Details Modal */}
+      <ViewDetailsModal
+        isOpen={viewModalOpen}
+        onClose={() => setViewModalOpen(false)}
+        user={selectedUser}
+        onActivate={handleActivateUser}
+        onDeactivate={handleDeactivateUser}
+        isActivating={activateUserMutation.isPending}
+        isDeactivating={deactivateUserMutation.isPending}
+        currentUserId={user?.id}
       />
     </>
   );

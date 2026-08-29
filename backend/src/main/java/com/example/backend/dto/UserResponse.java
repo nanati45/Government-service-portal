@@ -10,10 +10,10 @@ public class UserResponse {
     private String email;
     private String phone;
     private String role;
+    private String status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    // Constructors
     public UserResponse() {
     }
 
@@ -23,11 +23,11 @@ public class UserResponse {
         this.email = user.getEmail();
         this.phone = user.getPhone();
         this.role = user.getRole();
+        this.status = user.getStatus() != null ? user.getStatus().name() : "INACTIVE";
         this.createdAt = user.getCreatedAt();
         this.updatedAt = user.getUpdatedAt();
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -66,6 +66,14 @@ public class UserResponse {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public LocalDateTime getCreatedAt() {
