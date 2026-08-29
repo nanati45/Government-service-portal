@@ -14,6 +14,8 @@ import {
   userExists,
   deleteUser,
   updateUserRole,
+  activateUser,
+  deactivateUser,
 } from "../api/admin-user.api";
 
 import type { UserRole } from "../types/user.types";
@@ -94,6 +96,42 @@ export const useUpdateUserRole = () => {
       queryClient.setQueryData(
         ["admin-user", updatedUser.id],
         updatedUser
+      );
+    },
+  });
+};
+
+export const useActivateUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => activateUser(id),
+    onSuccess: (activatedUser) => {
+      queryClient.invalidateQueries({
+        queryKey: ["admin-users"],
+      });
+
+      queryClient.setQueryData(
+        ["admin-user", activatedUser.id],
+        activatedUser
+      );
+    },
+  });
+};
+
+export const useDeactivateUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => deactivateUser(id),
+    onSuccess: (deactivatedUser) => {
+      queryClient.invalidateQueries({
+        queryKey: ["admin-users"],
+      });
+
+      queryClient.setQueryData(
+        ["admin-user", deactivatedUser.id],
+        deactivatedUser
       );
     },
   });
