@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
 import { useUserStore } from "@/services/user/store/user.store";
 import {
@@ -42,6 +43,9 @@ import {
   GripVertical,
   List,
 } from "lucide-react";
+import FieldOptionsEditor from "@/components/admin/FieldOptionsEditor";
+import ValidationRuleEditor from "@/components/admin/ValidationRuleEditor";
+import { emptyValidationConfig } from "@/services/government-service/utils/validation-config";
 
 type ModalType =
   | "create"
@@ -135,6 +139,8 @@ const recentActivity = [
 ];
 
 export default function AdminDashboardPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const user = useUserStore((state) => state.user);
 
   const {
@@ -182,7 +188,7 @@ export default function AdminDashboardPage() {
     fieldKey: "",
     label: "",
     helpText: "",
-    validationConfig: "{}",
+    validationConfig: emptyValidationConfig(),
     options: [],
     displayOrder: 0,
   });
@@ -210,20 +216,73 @@ export default function AdminDashboardPage() {
 
     setFieldForm((prev) => ({
       ...prev,
-      [name]:
-        name === "options"
-          ? value
-              .split(",")
-              .map((item, index) => ({
-                label: item.trim(),
-                value: item.trim().toLowerCase().replace(/\s+/g, "_"),
-                displayOrder: index + 1,
-              }))
-              .filter((item) => item.label)
-          : type === "checkbox"
-            ? checked
-            : value,
+      [name]: type === "checkbox" ? checked : value,
     }));
+  };
+
+  const handleOptionsChange = (options: ServiceFieldRequest["options"]) => {
+    setFieldForm((prev) => ({ ...prev, options }));
+  };
+
+  const handleValidationConfigChange = (validationConfig: string) => {
+    setFieldForm((prev) => ({ ...prev, validationConfig }));
+  };
+
+  const validateServiceForm = (): string | null => {
+    if (!form.name.trim()) return "Service name is required.";
+    if (!form.description.trim()) return "Service description is required.";
+    if (form.steps.length === 0) return "Add at least one form step.";
+
+    const fieldKeys = form.steps.flatMap((step) => step.fields.map((field) => field.fieldKey));
+    const duplicates = fieldKeys.filter(
+      (key, index) => key && fieldKeys.indexOf(key) !== index,
+    );
+    if (duplicates.length > 0) {
+      return `Duplicate field keys found: ${[...new Set(duplicates)].join(", ")}`;
+    }
+
+    for (const step of form.steps) {
+      for (const field of step.fields) {
+        if (!field.fieldName.trim()) {
+          return "Every field must have a name before saving.";
+        }
+
+        if (
+          (field.fieldType === "SELECT" || field.fieldType === "RADIO") &&
+          field.options.filter((option) => option.label.trim()).length === 0
+        ) {
+          return `"${field.fieldName}" needs at least one option.`;
+        }
+      }
+    }
+
+    return null;
+  };
+
+  const validateFieldForm = (): string | null => {
+    if (!fieldForm.fieldName.trim()) return "Field name is required.";
+
+    if (
+      (fieldForm.fieldType === "SELECT" || fieldForm.fieldType === "RADIO") &&
+      fieldForm.options.filter((option) => option.label.trim()).length === 0
+    ) {
+      return "Add at least one option for select or radio fields.";
+    }
+
+    const existingKeys = form.steps.flatMap((step) => step.fields.map((field) => field.fieldKey));
+    const nextKey =
+      fieldForm.fieldKey ||
+      fieldForm.fieldName.trim().toLowerCase().replace(/\s+/g, "_");
+
+    if (
+      existingKeys.includes(nextKey) &&
+      (editingFieldIndex === null ||
+        form.steps[activeStepIndex]?.fields[editingFieldIndex]?.fieldKey !== nextKey)
+    ) {
+      return `Field key "${nextKey}" is already used in this service.`;
+    }
+
+    return null;
   };
 
   const addStep = () => {
@@ -250,7 +309,7 @@ export default function AdminDashboardPage() {
       fieldKey: "",
       label: "",
       helpText: "",
-      validationConfig: "{}",
+      validationConfig: emptyValidationConfig(),
       options: [],
       displayOrder: 0,
     });
@@ -280,7 +339,11 @@ export default function AdminDashboardPage() {
   };
 
   const addField = () => {
-    if (!fieldForm.fieldName.trim()) return;
+    const validationError = validateFieldForm();
+    if (validationError) {
+      setToast({ type: "error", message: validationError });
+      return;
+    }
 
     const newField: ServiceFieldRequest = {
       ...fieldForm,
@@ -307,7 +370,7 @@ export default function AdminDashboardPage() {
       fieldKey: "",
       label: "",
       helpText: "",
-      validationConfig: "{}",
+      validationConfig: emptyValidationConfig(),
       options: [],
       displayOrder: 0,
     });
@@ -315,7 +378,13 @@ export default function AdminDashboardPage() {
   };
 
   const updateField = () => {
-    if (editingFieldIndex === null || !fieldForm.fieldName.trim()) return;
+    if (editingFieldIndex === null) return;
+
+    const validationError = validateFieldForm();
+    if (validationError) {
+      setToast({ type: "error", message: validationError });
+      return;
+    }
 
     setForm((prev) => {
       const updatedFields = [...(prev.steps[activeStepIndex]?.fields || [])];
@@ -342,7 +411,7 @@ export default function AdminDashboardPage() {
       fieldKey: "",
       label: "",
       helpText: "",
-      validationConfig: "{}",
+      validationConfig: emptyValidationConfig(),
       options: [],
       displayOrder: 0,
     });
@@ -392,7 +461,7 @@ export default function AdminDashboardPage() {
         fieldKey: "",
         label: "",
         helpText: "",
-        validationConfig: "{}",
+        validationConfig: emptyValidationConfig(),
         options: [],
         displayOrder: 0,
       });
@@ -439,7 +508,7 @@ export default function AdminDashboardPage() {
       fieldKey: "",
       label: "",
       helpText: "",
-      validationConfig: "{}",
+      validationConfig: emptyValidationConfig(),
       options: [],
       displayOrder: 0,
     });
@@ -487,7 +556,7 @@ export default function AdminDashboardPage() {
       fieldKey: "",
       label: "",
       helpText: "",
-      validationConfig: "{}",
+      validationConfig: emptyValidationConfig(),
       options: [],
       displayOrder: 0,
     });
@@ -528,6 +597,12 @@ export default function AdminDashboardPage() {
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
 
+    const validationError = validateServiceForm();
+    if (validationError) {
+      setToast({ type: "error", message: validationError });
+      return;
+    }
+
     const payload: GovernmentServiceRequest = {
       ...form,
       applicationFields: form.steps.flatMap((step) => step.fields),
@@ -556,6 +631,12 @@ export default function AdminDashboardPage() {
   const handleUpdate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedService) return;
+
+    const validationError = validateServiceForm();
+    if (validationError) {
+      setToast({ type: "error", message: validationError });
+      return;
+    }
 
     const payload: GovernmentServiceRequest = {
       ...form,
@@ -655,16 +736,22 @@ export default function AdminDashboardPage() {
   };
 
   const filteredServices = useMemo(() => {
-    return services.filter((service) => {
-      const matchesFilter = filter === "ALL" || service.status === filter;
-      const searchValue = search.toLowerCase().trim();
-      const matchesSearch =
-        !searchValue ||
-        service.name.toLowerCase().includes(searchValue) ||
-        service.description.toLowerCase().includes(searchValue);
+    return services
+      .filter((service) => {
+        const matchesFilter = filter === "ALL" || service.status === filter;
+        const searchValue = search.toLowerCase().trim();
+        const matchesSearch =
+          !searchValue ||
+          service.name.toLowerCase().includes(searchValue) ||
+          service.description.toLowerCase().includes(searchValue);
 
-      return matchesFilter && matchesSearch;
-    });
+        return matchesFilter && matchesSearch;
+      })
+      .sort((a, b) => {
+        const versionDiff = (b.versionNumber || 0) - (a.versionNumber || 0);
+        if (versionDiff !== 0) return versionDiff;
+        return b.id - a.id;
+      });
   }, [services, filter, search]);
 
   const totalServices = services.length;
@@ -674,6 +761,13 @@ export default function AdminDashboardPage() {
   const inactiveServices = services.filter(
     (service) => service.status === "INACTIVE",
   ).length;
+
+  useEffect(() => {
+    if (searchParams.get("action") === "create") {
+      openCreateModal();
+      router.replace("/dashboard/admin", { scroll: false });
+    }
+  }, [searchParams, router]);
 
   useEffect(() => {
     if (!toast) return;
@@ -1174,6 +1268,8 @@ export default function AdminDashboardPage() {
           onUpdateStep={updateStep}
           onRemoveStep={removeStep}
           onResetField={resetFieldForm}
+          onOptionsChange={handleOptionsChange}
+          onValidationConfigChange={handleValidationConfigChange}
           onClose={closeModal}
           onSubmit={modal === "create" ? handleCreate : handleUpdate}
           submitText={modal === "create" ? "Create Service" : "Save Changes"}
@@ -1383,6 +1479,8 @@ function ServiceFormModal({
   onUpdateStep,
   onRemoveStep,
   onResetField,
+  onOptionsChange,
+  onValidationConfigChange,
   onClose,
   onSubmit,
   submitText,
@@ -1412,6 +1510,8 @@ function ServiceFormModal({
   onUpdateStep: (index: number, patch: Partial<FormStepRequest>) => void;
   onRemoveStep: (index: number) => void;
   onResetField: () => void;
+  onOptionsChange: (options: ServiceFieldRequest["options"]) => void;
+  onValidationConfigChange: (validationConfig: string) => void;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
   submitText: string;
@@ -1830,21 +1930,14 @@ function ServiceFormModal({
                     Required
                   </label>
                 </div>
-                <FormField
-                  label="Options (for SELECT/RADIO)"
-                  name="options"
-                  value={fieldForm.options
-                    .map((option) => option.label)
-                    .join(", ")}
-                  onChange={
-                    onFieldChange as (
-                      e: React.ChangeEvent<HTMLInputElement>,
-                    ) => void
-                  }
-                  placeholder="e.g., Male,Female,Other"
-                  disabled={isPending}
-                  required={false}
-                />
+                {(fieldForm.fieldType === "SELECT" ||
+                  fieldForm.fieldType === "RADIO") && (
+                  <FieldOptionsEditor
+                    options={fieldForm.options}
+                    onChange={onOptionsChange}
+                    disabled={isPending}
+                  />
+                )}
                 <FormField
                   label="Help text"
                   name="helpText"
@@ -1858,18 +1951,11 @@ function ServiceFormModal({
                   disabled={isPending}
                   required={false}
                 />
-                <FormField
-                  label="Validation JSON"
-                  name="validationConfig"
+                <ValidationRuleEditor
                   value={fieldForm.validationConfig}
-                  onChange={
-                    onFieldChange as (
-                      e: React.ChangeEvent<HTMLInputElement>,
-                    ) => void
-                  }
-                  placeholder='{"minLength": 2}'
+                  onChange={onValidationConfigChange}
+                  fieldType={fieldForm.fieldType}
                   disabled={isPending}
-                  required={false}
                 />
               </div>
               <div className="mt-3 flex justify-end gap-2">

@@ -16,6 +16,11 @@ import {
 import { useSubmitApplication } from "@/services/application/hooks/useApplications";
 import { useGetActiveGovernmentServices } from "@/services/government-service/hooks/useGovernmentServices";
 import type { ApplicationRequest } from "@/services/application/types/application.types";
+import ApplicationReviewSummary from "@/components/citizen/ApplicationReviewSummary";
+import {
+  isCloudinaryConfigured,
+  uploadFileToCloudinary,
+} from "@/services/upload/cloudinary.api";
 
 const C = {
   bg: "#F9FAFB",
@@ -157,7 +162,7 @@ export default function ApplicationFormPage() {
 
   const submitApplication = useSubmitApplication();
 
-  const { data: services = [] } = useGetActiveGovernmentServices();
+  const { data: services = [], isLoading, isError } = useGetActiveGovernmentServices();
 
   const service = services.find((item) => item.id === serviceId);
 
@@ -211,6 +216,8 @@ export default function ApplicationFormPage() {
   const [draftLoaded, setDraftLoaded] = useState(false);
 
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const [uploadingField, setUploadingField] = useState<string | null>(null);
 
   /*
    * Detect online/offline state
@@ -380,20 +387,48 @@ export default function ApplicationFormPage() {
    * current backend ApplicationRequest expects dynamic
    * formData rather than MultipartFile objects.
    */
-  const handleFileUpload = (
+  const handleFileUpload = async (
     fieldName: string,
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const selectedFiles = Array.from(event.target.files || []);
+    if (selectedFiles.length === 0) return;
 
-    const fileNames = selectedFiles.map((file) => file.name);
+    setUploadingField(fieldName);
+    setSubmitError(null);
 
-    setFiles((current) => ({
-      ...current,
-      [fieldName]: fileNames,
-    }));
+    try {
+      const storedValues: string[] = [];
 
-    update(fieldName, fileNames.join(", "));
+      for (const file of selectedFiles) {
+        if (isCloudinaryConfigured()) {
+          const url = await uploadFileToCloudinary(file);
+          storedValues.push(url);
+        } else {
+          storedValues.push(file.name);
+        }
+      }
+
+      const existing = files[fieldName] || [];
+      const combined = [...existing, ...storedValues];
+
+      setFiles((current) => ({
+        ...current,
+        [fieldName]: combined,
+      }));
+
+      update(fieldName, combined.join(", "));
+    } catch (error) {
+      console.error("File upload failed:", error);
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Unable to upload one or more files. Please try again.",
+      );
+    } finally {
+      setUploadingField(null);
+      event.target.value = "";
+    }
   };
 
   /*
@@ -592,9 +627,9 @@ export default function ApplicationFormPage() {
           } else if (errorMessage.toLowerCase().includes("not accepting")) {
             message =
               "This government service is currently not accepting applications.";
-          } else if (errorMessage.toLowerCase().includes("already submitted")) {
+          } else if (errorMessage.toLowerCase().includes("already submitted") || errorMessage.toLowerCase().includes("active application")) {
             message =
-              "You have already submitted an application for this service.";
+              "You already have an application in progress for this service. Check My Applications for updates.";
           } else if (errorMessage.toLowerCase().includes("403")) {
             message =
               "Your session has expired or you do not have permission to submit this application. Please log in again.";
@@ -671,9 +706,9 @@ export default function ApplicationFormPage() {
   }
 
   /*
-   * Loading state
+   * Loading / unavailable service states
    */
-  if (!service) {
+  if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div
@@ -685,13 +720,41 @@ export default function ApplicationFormPage() {
             className="animate-spin"
             style={{ color: C.emerald }}
           />
-
           <span>Loading service details...</span>
         </div>
       </div>
     );
   }
 
+  if (!service || Number.isNaN(serviceId) || serviceId <= 0) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
+          <WifiOff size={24} />
+        </div>
+        <h1 className="mt-5 text-xl font-bold" style={{ color: C.ink }}>
+          Service unavailable
+        </h1>
+        <p className="mt-2 text-sm" style={{ color: C.muted }}>
+          {isError
+            ? "We could not load this service right now. Please try again."
+            : "This government service could not be found or is no longer accepting applications."}
+        </p>
+        <Link
+          href="/dashboard/citizen/services"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition"
+          style={{ backgroundColor: C.emerald }}
+        >
+          <ArrowLeft size={14} />
+          Back to services
+        </Link>
+      </div>
+    );
+  }
+
+  /*
+   * Main application form
+   */
   const currentTextFields = currentFields.filter(
     (field) => field.fieldType !== "FILE",
   );
@@ -1145,7 +1208,9 @@ export default function ApplicationFormPage() {
                         className="mt-0.5 text-[11px]"
                         style={{ color: C.muted }}
                       >
-                        {field.helpText || "Upload your file here"}
+                        {uploadingField === field.fieldName
+                          ? "Uploading..."
+                          : field.helpText || "Upload your file here"}
                       </span>
 
                       <input
@@ -1206,73 +1271,13 @@ export default function ApplicationFormPage() {
           {/* STEP 3 */}
 
           {step === stepLabels.length - 1 && (
-            <div className="mt-6 space-y-2.5 text-[13px]">
-              {fields.map((field) => {
-                const value = getFieldValue(field.fieldName);
-
-                const fileList = getFileValue(field.fieldName);
-
-                let displayValue =
-                  value === undefined || value === null || value === ""
-                    ? "Not provided"
-                    : String(value);
-
-                if (field.fieldType === "FILE") {
-                  displayValue =
-                    fileList.length > 0
-                      ? fileList.join(", ")
-                      : "No files uploaded";
-                }
-
-                if (field.fieldType === "CHECKBOX") {
-                  displayValue = value === true ? "Yes" : "No";
-                }
-
-                return (
-                  <Review
-                    key={field.id}
-                    label={field.fieldName}
-                    value={displayValue}
-                    required={field.required}
-                  />
-                );
-              })}
-
-              {!isOnline && (
-                <div
-                  className="mt-4 flex items-start gap-3 rounded-lg p-4"
-                  style={{
-                    backgroundColor: "#FEF2F2",
-                    color: C.red,
-                  }}
-                >
-                  <WifiOff size={17} className="mt-0.5 shrink-0" />
-
-                  <div>
-                    <p className="font-semibold">
-                      Internet connection required
-                    </p>
-
-                    <p className="mt-0.5 text-[12px]">
-                      Your application is saved locally as a draft. Reconnect to
-                      submit.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {isOnline && (
-                <div
-                  className="mt-4 rounded-lg p-4 text-[13px]"
-                  style={{
-                    backgroundColor: C.emeraldLight,
-                    color: C.emerald,
-                  }}
-                >
-                  Your application is ready to be submitted.
-                </div>
-              )}
-            </div>
+            <ApplicationReviewSummary
+              steps={formSteps}
+              form={form}
+              files={files}
+              onEditStep={(stepIndex) => setStep(stepIndex)}
+              isOnline={isOnline}
+            />
           )}
 
           {/* Graceful error */}
@@ -1374,34 +1379,5 @@ export default function ApplicationFormPage() {
         </div>
       </div>
     </>
-  );
-}
-
-function Review({
-  label,
-  value,
-  required = false,
-}: {
-  label: string;
-  value: string;
-  required?: boolean;
-}) {
-  return (
-    <div
-      className="grid gap-0.5 rounded-lg px-4 py-2.5 sm:grid-cols-[180px_1fr]"
-      style={{
-        backgroundColor: C.bg,
-      }}
-    >
-      <span className="text-[12px] font-semibold" style={{ color: C.ink }}>
-        {label}
-
-        {required && <span style={{ color: C.red }}>*</span>}
-      </span>
-
-      <span className="text-[12px]" style={{ color: C.muted }}>
-        {value}
-      </span>
-    </div>
   );
 }

@@ -17,7 +17,6 @@ import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -25,8 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Entity
-@Table(name = "applications", uniqueConstraints = @UniqueConstraint(name = "uk_application_user_service", columnNames = {
-        "user_id", "service_id" }))
+@Table(name = "applications")
 public class Application {
 
     @Id

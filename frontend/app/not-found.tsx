@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Fraunces, Inter } from "next/font/google";
 import { Construction, ArrowLeft } from "lucide-react";
+import { useUserStore } from "@/services/user/store/user.store";
+import { getDashboardHref } from "@/lib/navigation";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -31,6 +33,9 @@ const C = {
 };
 
 export default function NotFound() {
+  const user = useUserStore((state) => state.user);
+  const homeHref = getDashboardHref(user);
+
   return (
     <main
       className={`${display.variable} ${body.variable} font-[var(--font-body)]`}
@@ -45,7 +50,6 @@ export default function NotFound() {
         overflow: "hidden",
       }}
     >
-      {/* soft decorative glow */}
       <div
         style={{
           position: "absolute",
@@ -75,7 +79,6 @@ export default function NotFound() {
         }}
       />
 
-      {/* Centered modal card */}
       <div
         style={{
           position: "relative",
@@ -115,7 +118,7 @@ export default function NotFound() {
             color: C.gold,
           }}
         >
-          Page unavailable
+          Page not found
         </span>
 
         <h1
@@ -128,10 +131,10 @@ export default function NotFound() {
             color: C.text,
           }}
         >
-          Sorry, this page is
+          We couldn&apos;t find
           <br />
           <span style={{ color: C.deepGreen, fontStyle: "italic" }}>
-            still under development.
+            that page.
           </span>
         </h1>
 
@@ -143,8 +146,8 @@ export default function NotFound() {
             color: C.textSecondary,
           }}
         >
-          We&apos;re working on making this service available. Please check
-          back soon, or return to the homepage in the meantime.
+          The link may be outdated or the page may have moved. Return to your
+          dashboard to continue, or go back to the public homepage.
         </p>
 
         <div
@@ -157,7 +160,7 @@ export default function NotFound() {
           }}
         >
           <Link
-            href="/"
+            href={homeHref}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -172,11 +175,11 @@ export default function NotFound() {
             }}
           >
             <ArrowLeft size={15} />
-            Back to homepage
+            {user ? "Back to dashboard" : "Back to homepage"}
           </Link>
 
           <Link
-            href="/help"
+            href="/#contact"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -191,6 +194,21 @@ export default function NotFound() {
             Contact support
           </Link>
         </div>
+
+        <p
+          style={{
+            marginTop: "18px",
+            fontSize: "12px",
+            lineHeight: 1.6,
+            color: C.textSecondary,
+          }}
+        >
+          Need help? Email{" "}
+          <a href="mailto:support@govportal.gov" style={{ color: C.deepGreen }}>
+            support@govportal.gov
+          </a>{" "}
+          or call +251 11 000 0000.
+        </p>
       </div>
     </main>
   );

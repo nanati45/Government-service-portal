@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.EnumSet;
 
 @Service
 public class ApplicationService {
@@ -47,11 +48,12 @@ public class ApplicationService {
                     "Application form data cannot be empty");
         }
 
-        if (applicationRepository.existsByUserIdAndServiceId(
+        if (applicationRepository.existsByUserIdAndServiceIdAndStatusIn(
                 user.getId(),
-                service.getId())) {
+                service.getId(),
+                EnumSet.of(ApplicationStatus.PENDING, ApplicationStatus.UNDER_REVIEW))) {
             throw new IllegalStateException(
-                    "You have already submitted an application for this service");
+                    "You already have an active application for this service");
         }
 
         Application application = new Application(

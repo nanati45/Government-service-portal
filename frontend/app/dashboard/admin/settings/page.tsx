@@ -69,15 +69,15 @@ function SettingRow({
   control: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-4">
-      <div className="flex items-start gap-3">
+    <div className="flex items-center justify-between gap-4 py-4">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <span
-          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
           style={{ backgroundColor: C.greenLight, color: C.green }}
         >
           <Icon size={16} strokeWidth={1.9} />
         </span>
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-semibold" style={{ color: C.ink }}>
             {title}
           </p>
@@ -86,7 +86,7 @@ function SettingRow({
           </p>
         </div>
       </div>
-      <div className="shrink-0 pt-1">{control}</div>
+      <div className="flex shrink-0 items-center self-center">{control}</div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Building2,
@@ -24,16 +25,34 @@ import {
   UserPlus,
   Zap,
 } from "lucide-react";
+import { useGetActiveGovernmentServices } from "@/services/government-service/hooks/useGovernmentServices";
+import { useUserStore } from "@/services/user/store/user.store";
+import {
+  getApplicationsHref,
+  getDashboardHref,
+  scrollToHomeSection,
+} from "@/lib/navigation";
 
 export default function Home() {
+  const router = useRouter();
+  const user = useUserStore((state) => state.user);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  const { data: activeServices = [] } = useGetActiveGovernmentServices();
+
   const accountRef = useRef<HTMLDivElement>(null);
-  const servicesRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
+
+  const handleApplicationsClick = () => {
+    router.push(getApplicationsHref(user));
+  };
+
+  const getServiceDetailHref = (serviceId: number) => {
+    const target = `/dashboard/citizen/service/${serviceId}`;
+    return user ? target : `/login?redirect=${encodeURIComponent(target)}`;
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -42,12 +61,6 @@ export default function Home() {
         !accountRef.current.contains(event.target as Node)
       ) {
         setAccountOpen(false);
-      }
-      if (
-        servicesRef.current &&
-        !servicesRef.current.contains(event.target as Node)
-      ) {
-        setServicesOpen(false);
       }
       if (
         moreRef.current &&
@@ -64,7 +77,7 @@ export default function Home() {
     };
   }, []);
 
-  const services = [
+  const marketingServices = [
     {
       title: "Resident ID Card",
       desc: "Apply for or renew your official Resident ID online.",
@@ -96,6 +109,21 @@ export default function Home() {
       img: "https://picsum.photos/id/1084/500/400",
     },
   ];
+
+  const featuredServices =
+    activeServices.length > 0
+      ? activeServices.map((service) => ({
+          id: String(service.id),
+          title: service.name,
+          desc: service.description,
+          href: `/dashboard/citizen/service/${service.id}`,
+        }))
+      : marketingServices.slice(0, 3).map((service) => ({
+          id: service.title,
+          title: service.title,
+          desc: service.desc,
+          href: "/dashboard/citizen/services",
+        }));
 
   const testimonials = [
     {
@@ -169,7 +197,7 @@ export default function Home() {
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3">
+          <Link href={getDashboardHref(user)} className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-600 text-white shadow-sm">
               <ShieldCheck size={22} />
             </div>
@@ -181,72 +209,29 @@ export default function Home() {
 
           {/* Navigation */}
           <nav className="hidden items-center gap-8 text-sm font-medium text-gray-600 md:flex">
-            {/* Services Dropdown */}
-            <div className="relative" ref={servicesRef}>
-              <button
-                type="button"
-                onClick={() => setServicesOpen((prev) => !prev)}
-                className="flex items-center gap-1 transition hover:text-green-600"
-              >
-                Services
-                <ChevronDown
-                  size={14}
-                  className={`transition-transform ${
-                    servicesOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
+            <button
+              type="button"
+              onClick={() => scrollToHomeSection("popular-services")}
+              className="transition hover:text-green-600"
+            >
+              Services
+            </button>
 
-              {servicesOpen && (
-                <div className="absolute left-1/2 mt-3 w-64 -translate-x-1/2 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg">
-                  <Link
-                    href="/services/resident-id"
-                    onClick={() => setServicesOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
-                  >
-                    <FileText size={17} />
-                    Resident ID Card
-                  </Link>
-
-                  <Link
-                    href="/services/birth-certificate"
-                    onClick={() => setServicesOpen(false)}
-                    className="flex items-center gap-3 border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
-                  >
-                    <FileText size={17} />
-                    Birth Certificate
-                  </Link>
-
-                  <Link
-                    href="/services/business-license"
-                    onClick={() => setServicesOpen(false)}
-                    className="flex items-center gap-3 border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
-                  >
-                    <Building2 size={17} />
-                    Business License
-                  </Link>
-
-                  <div className="flex items-center justify-between border-t border-gray-100 bg-gray-50 px-4 py-3">
-                    <span className="text-sm text-gray-400">
-                      More services
-                    </span>
-                    <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-600">
-                      Coming soon
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Applications */}
-            <Link href="/applications" className="transition hover:text-green-600">
+            <button
+              type="button"
+              onClick={handleApplicationsClick}
+              className="transition hover:text-green-600"
+            >
               Applications
-            </Link>
+            </button>
 
-            {/* Track */}
-            <Link href="/track" className="transition hover:text-green-600">
+            <button
+              type="button"
+              onClick={handleApplicationsClick}
+              className="transition hover:text-green-600"
+            >
               Track Application
-            </Link>
+            </button>
 
             {/* More Dropdown */}
             <div className="relative" ref={moreRef}>
@@ -266,32 +251,41 @@ export default function Home() {
 
               {moreOpen && (
                 <div className="absolute left-1/2 mt-3 w-52 -translate-x-1/2 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg">
-                  <Link
-                    href="/about"
-                    onClick={() => setMoreOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      scrollToHomeSection("about");
+                      setMoreOpen(false);
+                    }}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
                   >
                     <Info size={17} />
                     About Us
-                  </Link>
+                  </button>
 
-                  <Link
-                    href="/help"
-                    onClick={() => setMoreOpen(false)}
-                    className="flex items-center gap-3 border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      scrollToHomeSection("faq");
+                      setMoreOpen(false);
+                    }}
+                    className="flex w-full items-center gap-3 border-t border-gray-100 px-4 py-3 text-left text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
                   >
                     <CircleHelp size={17} />
                     Help & Support
-                  </Link>
+                  </button>
 
-                  <Link
-                    href="/contact"
-                    onClick={() => setMoreOpen(false)}
-                    className="flex items-center gap-3 border-t border-gray-100 px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      scrollToHomeSection("contact");
+                      setMoreOpen(false);
+                    }}
+                    className="flex w-full items-center gap-3 border-t border-gray-100 px-4 py-3 text-left text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-600"
                   >
                     <MessageSquare size={17} />
                     Contact Us
-                  </Link>
+                  </button>
                 </div>
               )}
             </div>
@@ -365,7 +359,11 @@ export default function Home() {
           </Link>
 
           <Link
-            href="/services"
+            href="#popular-services"
+            onClick={(event) => {
+              event.preventDefault();
+              scrollToHomeSection("popular-services");
+            }}
             className="rounded-lg border border-gray-200 px-6 py-3 font-medium text-gray-700 transition hover:bg-gray-50"
           >
             View Services
@@ -434,7 +432,7 @@ export default function Home() {
       </section>
 
       {/* Services Scroll */}
-      <section className="border-t border-gray-100">
+      <section id="popular-services" className="scroll-mt-24 border-t border-gray-100">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
@@ -447,39 +445,57 @@ export default function Home() {
           </div>
 
           <div className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {services.map((service) => (
-              <div
-                key={service.title}
-                className="w-72 flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
-              >
-                <img
-                  src={service.img}
-                  alt={service.title}
-                  className="h-40 w-full object-cover"
-                />
+            {(activeServices.length > 0 ? activeServices : marketingServices).map(
+              (service, index) => {
+                const title = "name" in service ? service.name : service.title;
+                const desc =
+                  "description" in service ? service.description : service.desc;
+                const href =
+                  "id" in service
+                    ? getServiceDetailHref(service.id)
+                    : user
+                      ? "/dashboard/citizen/services"
+                      : "/login?redirect=%2Fdashboard%2Fcitizen%2Fservices";
+                const img =
+                  "img" in service
+                    ? service.img
+                    : `https://picsum.photos/id/${1027 + index}/500/400`;
 
-                <div className="p-5">
-                  <h3 className="font-semibold text-gray-900">
-                    {service.title}
-                  </h3>
-
-                  <p className="mt-2 text-sm text-gray-500">{service.desc}</p>
-
-                  <Link
-                    href="/services"
-                    className="mt-4 inline-block text-sm font-medium text-green-600 transition hover:text-green-700"
+                return (
+                  <div
+                    key={"id" in service ? service.id : service.title}
+                    className="w-72 flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
                   >
-                    Learn more →
-                  </Link>
-                </div>
-              </div>
-            ))}
+                    <img
+                      src={img}
+                      alt={title}
+                      className="h-40 w-full object-cover"
+                    />
+
+                    <div className="p-5">
+                      <h3 className="font-semibold text-gray-900">{title}</h3>
+
+                      <p className="mt-2 line-clamp-3 text-sm text-gray-500">
+                        {desc}
+                      </p>
+
+                      <Link
+                        href={href}
+                        className="mt-4 inline-block text-sm font-medium text-green-600 transition hover:text-green-700"
+                      >
+                        Learn more →
+                      </Link>
+                    </div>
+                  </div>
+                );
+              },
+            )}
           </div>
         </div>
       </section>
 
       {/* Why Choose Us */}
-      <section className="border-t border-gray-100 bg-gray-50">
+      <section id="about" className="scroll-mt-24 border-t border-gray-100 bg-gray-50">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
@@ -558,7 +574,7 @@ export default function Home() {
       </section>
 
       {/* How It Works */}
-      <section className="border-t border-gray-100 bg-gray-50">
+      <section id="how-it-works" className="scroll-mt-24 border-t border-gray-100 bg-gray-50">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
@@ -648,7 +664,7 @@ export default function Home() {
       </section>
 
       {/* FAQ */}
-      <section className="border-t border-gray-100 bg-gray-50">
+      <section id="faq" className="scroll-mt-24 border-t border-gray-100 bg-gray-50">
         <div className="mx-auto max-w-3xl px-6 py-20">
           <div className="text-center">
             <p className="text-sm font-semibold uppercase tracking-wide text-green-600">
@@ -692,12 +708,11 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-gray-100 bg-white">
+      <footer id="contact" className="scroll-mt-24 border-t border-gray-100 bg-white">
         <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
-            {/* Brand column */}
             <div className="col-span-2">
-              <Link href="/" className="text-lg font-bold">
+              <Link href={getDashboardHref(user)} className="text-lg font-bold">
                 <span className="text-green-600">Gov</span>
                 <span className="text-gray-800">Portal</span>
               </Link>
@@ -729,17 +744,17 @@ export default function Home() {
               <p className="text-sm font-semibold text-gray-900">Quick Links</p>
               <ul className="mt-4 space-y-2 text-sm text-gray-500">
                 <li>
-                  <Link href="/services" className="transition hover:text-green-600">
+                  <Link href="/dashboard/citizen/services" className="transition hover:text-green-600">
                     Services
                   </Link>
                 </li>
                 <li>
-                  <Link href="/applications" className="transition hover:text-green-600">
+                  <Link href="/dashboard/citizen/applications" className="transition hover:text-green-600">
                     Applications
                   </Link>
                 </li>
                 <li>
-                  <Link href="/track" className="transition hover:text-green-600">
+                  <Link href="/dashboard/citizen/applications" className="transition hover:text-green-600">
                     Track Application
                   </Link>
                 </li>
@@ -755,21 +770,13 @@ export default function Home() {
             <div>
               <p className="text-sm font-semibold text-gray-900">Services</p>
               <ul className="mt-4 space-y-2 text-sm text-gray-500">
-                <li>
-                  <Link href="/services/resident-id" className="transition hover:text-green-600">
-                    Resident ID
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/services/birth-certificate" className="transition hover:text-green-600">
-                    Birth Certificate
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/services/business-license" className="transition hover:text-green-600">
-                    Business License
-                  </Link>
-                </li>
+                {featuredServices.map((service) => (
+                  <li key={service.id}>
+                    <Link href={service.href} className="transition hover:text-green-600">
+                      {service.title}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 

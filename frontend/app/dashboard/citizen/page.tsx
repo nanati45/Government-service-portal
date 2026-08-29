@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 import { useUserStore } from "@/services/user/store/user.store";
-import { useGetAllGovernmentServices } from "@/services/government-service/hooks/useGovernmentServices";
+import { useGetActiveGovernmentServices } from "@/services/government-service/hooks/useGovernmentServices";
 import { useMyApplications } from "@/services/application/hooks/useApplications";
 
 import type {
@@ -65,7 +65,7 @@ export default function CitizenDashboard() {
     isLoading: servicesLoading,
     isError: servicesError,
     error: servicesErrorData,
-  } = useGetAllGovernmentServices();
+  } = useGetActiveGovernmentServices();
 
   const {
     data: applications = [],
@@ -93,7 +93,7 @@ export default function CitizenDashboard() {
     );
   }
 
-  const activeServices = services?.filter((s) => s.status === "ACTIVE") || [];
+  const activeServices = services || [];
 
   const totalApps = applications.length;
   const pendingApps = applications.filter(
@@ -229,7 +229,7 @@ export default function CitizenDashboard() {
           </div>
 
           <Link
-            href="/services"
+            href="/dashboard/citizen/services"
             className="inline-flex w-fit items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-semibold shadow-lg transition-transform hover:-translate-y-0.5"
             style={{ color: C.emerald }}
           >
@@ -311,7 +311,7 @@ export default function CitizenDashboard() {
             </p>
           </div>
           <Link
-            href="/services"
+            href="/dashboard/citizen/services"
             className="flex items-center gap-1 text-[12px] font-semibold"
             style={{ color: C.emerald }}
           >
@@ -465,7 +465,7 @@ export default function CitizenDashboard() {
               Start your first application by selecting a service.
             </p>
             <Link
-              href="/services"
+              href="/dashboard/citizen/services"
               className="mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12px] font-semibold text-white"
               style={{ backgroundColor: C.emerald }}
             >
@@ -593,7 +593,7 @@ function ServiceCard({
 
       <div className="mt-4 flex gap-2.5">
         <Link
-          href={`/services/${service.id}`}
+          href={`/dashboard/citizen/service/${service.id}`}
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-[12px] font-medium transition-colors"
           style={{ border: `1px solid ${C.line}`, color: C.muted }}
         >
