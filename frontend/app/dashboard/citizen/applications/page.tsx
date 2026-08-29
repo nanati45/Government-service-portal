@@ -35,6 +35,7 @@ import {
   Award,
 } from "lucide-react";
 import { useApplications } from "@/services/application/hooks/useApplications";
+import ApplicationFormDataView from "@/components/application/ApplicationFormDataView";
 import {
   getStatusLabel,
   getFullNameFromFormData,
@@ -538,168 +539,10 @@ export default function CitizenApplicationsPage() {
                 ))}
               </div>
 
-              {/* Two Column Layout */}
-              <div className="grid gap-5 lg:grid-cols-2">
-                {/* Left Column - Personal Info */}
-                <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                    <User size={12} className="inline mr-1.5" />
-                    Personal Information
-                  </h3>
-                  <div className="space-y-1.5">
-                    {["First Name", "Middle Name", "Last Name", "Date of Birth", "Gender", "Nationality", "Marital Status", "Occupation"].map((field) => {
-                      const value = selectedApp.formData[field];
-                      if (!value) return null;
-                      const Icon = fieldIcons[field] || User;
-                      return (
-                        <div
-                          key={field}
-                          className="flex items-center justify-between rounded-lg px-3 py-2"
-                          style={{ backgroundColor: COLORS.bg }}
-                        >
-                          <span className="flex items-center gap-2 text-xs" style={{ color: COLORS.muted }}>
-                            <Icon size={12} />
-                            {field}
-                          </span>
-                          <span className="text-xs font-medium" style={{ color: COLORS.ink }}>
-                            {value}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Contact */}
-                  <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                    <Phone size={12} className="inline mr-1.5" />
-                    Contact Details
-                  </h3>
-                  <div className="space-y-1.5">
-                    {["Phone Number", "Email Address"].map((field) => {
-                      const value = selectedApp.formData[field];
-                      if (!value) return null;
-                      const Icon = fieldIcons[field] || Mail;
-                      return (
-                        <div
-                          key={field}
-                          className="flex items-center justify-between rounded-lg px-3 py-2"
-                          style={{ backgroundColor: COLORS.bg }}
-                        >
-                          <span className="flex items-center gap-2 text-xs" style={{ color: COLORS.muted }}>
-                            <Icon size={12} />
-                            {field}
-                          </span>
-                          <span className="text-xs font-medium" style={{ color: COLORS.ink }}>
-                            {value}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Right Column - Address & Family */}
-                <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                    <MapPin size={12} className="inline mr-1.5" />
-                    Address Details
-                  </h3>
-                  <div className="space-y-1.5">
-                    {["Region", "Sub-City", "Woreda", "Kebele", "House Number", "City"].map((field) => {
-                      const value = selectedApp.formData[field];
-                      if (!value) return null;
-                      const Icon = fieldIcons[field] || MapPin;
-                      return (
-                        <div
-                          key={field}
-                          className="flex items-center justify-between rounded-lg px-3 py-2"
-                          style={{ backgroundColor: COLORS.bg }}
-                        >
-                          <span className="flex items-center gap-2 text-xs" style={{ color: COLORS.muted }}>
-                            <Icon size={12} />
-                            {field}
-                          </span>
-                          <span className="text-xs font-medium" style={{ color: COLORS.ink }}>
-                            {value}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Family */}
-                  <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                    <Users size={12} className="inline mr-1.5" />
-                    Family Information
-                  </h3>
-                  <div className="space-y-1.5">
-                    {["Father's Full Name", "Mother's Full Name"].map((field) => {
-                      const value = selectedApp.formData[field];
-                      if (!value) return null;
-                      const Icon = fieldIcons[field] || Users;
-                      return (
-                        <div
-                          key={field}
-                          className="flex items-center justify-between rounded-lg px-3 py-2"
-                          style={{ backgroundColor: COLORS.bg }}
-                        >
-                          <span className="flex items-center gap-2 text-xs" style={{ color: COLORS.muted }}>
-                            <Icon size={12} />
-                            {field.replace("'s Full Name", "")}
-                          </span>
-                          <span className="text-xs font-medium" style={{ color: COLORS.ink }}>
-                            {value}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+              <div className="mb-5">
+                <ApplicationFormDataView formData={selectedApp.formData || {}} />
               </div>
 
-              {/* Documents Section */}
-              <div className="mt-5">
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                  <FileText size={12} className="inline mr-1.5" />
-                  Uploaded Documents
-                </h3>
-                <div className="grid gap-1.5 sm:grid-cols-3">
-                  {["Passport Photo", "Birth Certificate", "Additional Document"].map((field) => {
-                    const value = selectedApp.formData[field];
-                    if (!value || value === "") return null;
-                    const isFile = value.startsWith("http") || value.includes(".");
-                    return (
-                      <div
-                        key={field}
-                        className="flex items-center justify-between rounded-lg px-3 py-2"
-                        style={{ backgroundColor: COLORS.bg }}
-                      >
-                        <span className="text-xs" style={{ color: COLORS.muted }}>
-                          {field}
-                        </span>
-                        {isFile ? (
-                          <a
-                            href={value}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium transition hover:opacity-80"
-                            style={{ backgroundColor: COLORS.emeraldLight, color: COLORS.emeraldDark }}
-                          >
-                            <Download size={11} />
-                            View
-                          </a>
-                        ) : (
-                          <span className="text-xs" style={{ color: COLORS.muted }}>
-                            {value}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Message */}
               {selectedApp.message && (
                 <div className="mt-4">
                   <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>

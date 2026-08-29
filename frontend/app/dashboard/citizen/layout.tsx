@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Fraunces, Inter } from "next/font/google";
 import {
   LayoutDashboard,
@@ -19,6 +19,8 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useUserStore } from "@/services/user/store/user.store";
+import { getDashboardHref } from "@/lib/navigation";
+import LogoutConfirmDialog from "@/components/shared/LogoutConfirmDialog";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -55,13 +57,22 @@ export default function CitizenLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const user = useUserStore((state) => state.user);
   const clearUser = useUserStore((state) => state.clearUser);
 
+  useEffect(() => {
+    if (!user) {
+      const redirect = encodeURIComponent(pathname || "/dashboard/citizen");
+      router.replace(`/login?redirect=${redirect}`);
+    }
+  }, [user, pathname, router]);
+
   const handleLogout = () => {
     clearUser();
     router.push("/login");
+    setShowLogoutConfirm(false);
   };
 
   const navItems = [
@@ -120,7 +131,7 @@ export default function CitizenLayout({
         }}
       >
         <div className="mx-auto flex h-[60px] max-w-7xl items-center justify-between px-4 lg:px-8">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href={getDashboardHref(user)} className="flex items-center gap-2">
             <span
               className="flex h-7 w-7 items-center justify-center rounded-lg"
               style={{ backgroundColor: C.emerald }}
@@ -180,7 +191,7 @@ export default function CitizenLayout({
             </span>
 
             <button
-              onClick={handleLogout}
+              onClick={() => setShowLogoutConfirm(true)}
               aria-label="Log out"
               className="hidden rounded-full p-2 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:block"
               style={{ border: `1px solid ${C.line}`, color: C.muted }}
@@ -227,7 +238,7 @@ export default function CitizenLayout({
               })}
               <button
                 onClick={() => {
-                  handleLogout();
+                  setShowLogoutConfirm(true);
                   setIsMobileMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-red-600 hover:bg-red-50"
@@ -326,6 +337,12 @@ export default function CitizenLayout({
           {children}
         </section>
       </div>
+
+      <LogoutConfirmDialog
+        open={showLogoutConfirm}
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </main>
   );
 }
