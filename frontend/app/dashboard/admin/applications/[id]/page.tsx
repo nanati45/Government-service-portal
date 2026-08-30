@@ -34,8 +34,11 @@ import {
   Application,
   ApplicationStatus,
   getDisplayFields,
-  getStatusColor,
   getStatusLabel,
+  hasDocuments,
+  getDocumentCount,
+  openDocument,
+  type Document,
 } from "@/services/application/types/application.types";
 
 const COLORS = {
@@ -107,14 +110,6 @@ export default function AdminApplicationDetailPage() {
   const application = query.data as Application | undefined;
   const displayData = application ? getDisplayFields(application.formData) : null;
 
-  const documents = application
-    ? [
-        { name: "Passport Photo", file: application.formData["Passport Photo"] },
-        { name: "Birth Certificate", file: application.formData["Birth Certificate"] },
-        { name: "Additional Document", file: application.formData["Additional Document"] },
-      ].filter((doc) => doc.file && doc.file !== "")
-    : [];
-
   const StatusIcon = application ? statusConfig[application.status].icon : Clock;
 
   if (query.isLoading) {
@@ -144,13 +139,12 @@ export default function AdminApplicationDetailPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: COLORS.gold }}>
             Application Review
           </p>
-          <div className="mt-1.5 flex items-center gap-3">
+          <div className="mt-1.5 flex items-center gap-3 flex-wrap">
             <h1 className="text-2xl font-bold" style={{ color: COLORS.ink }}>
               {application.referenceNumber}
             </h1>
@@ -189,7 +183,6 @@ export default function AdminApplicationDetailPage() {
         </div>
       </div>
 
-      {/* Status Actions */}
       <div
         className="rounded-xl bg-white p-4 shadow-sm"
         style={{ border: `1px solid ${COLORS.line}` }}
@@ -224,13 +217,11 @@ export default function AdminApplicationDetailPage() {
         </div>
       </div>
 
-      {/* Main Content Grid */}
       <div className="grid gap-5 lg:grid-cols-3">
-        {/* Left Column - Personal Info */}
         <div className="lg:col-span-2">
           <Section title="Personal Information" icon={User}>
             <InfoGrid cols={2}>
-              <InfoItem label="Full Name" value={displayData.fullName} icon={User} />
+              <InfoItem label="Full Name" value={displayData.fullName || application.fullName || "N/A"} icon={User} />
               <InfoItem label="Email" value={application.applicantEmail || "—"} icon={Mail} />
               <InfoItem label="Phone" value={displayData.phone || "—"} icon={Phone} />
               <InfoItem label="Date of Birth" value={displayData.dateOfBirth || "—"} icon={Calendar} />
@@ -261,32 +252,29 @@ export default function AdminApplicationDetailPage() {
           </Section>
         </div>
 
-        {/* Right Column - Documents & Meta */}
         <div className="space-y-5">
-          {documents.length > 0 && (
+          {hasDocuments(application) && (
             <Section title="Documents" icon={FileText}>
               <div className="space-y-2">
-                {documents.map((doc, i) => (
+                {application.documents.map((doc: Document) => (
                   <div
-                    key={i}
+                    key={doc.id}
                     className="flex items-center justify-between rounded-lg px-3 py-2"
                     style={{ backgroundColor: COLORS.bg }}
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <FileText size={14} style={{ color: COLORS.muted }} />
                       <span className="truncate text-sm font-medium" style={{ color: COLORS.ink }}>
-                        {doc.name}
+                        {doc.fileName}
                       </span>
                     </div>
-                    <a
-                      href={doc.file}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      onClick={() => openDocument(doc)}
                       className="rounded p-1 transition hover:bg-white"
                       style={{ color: COLORS.emerald }}
                     >
                       <Download size={14} />
-                    </a>
+                    </button>
                   </div>
                 ))}
               </div>
@@ -312,8 +300,6 @@ export default function AdminApplicationDetailPage() {
     </div>
   );
 }
-
-// ===== Reusable Components =====
 
 function Section({
   title,

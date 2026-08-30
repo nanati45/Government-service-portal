@@ -1,3 +1,4 @@
+// services/api/api.ts
 const API_BASE_URL = "http://localhost:8080/api/v1";
 
 export const api = async <T>(
@@ -12,8 +13,19 @@ export const api = async <T>(
     token = localStorage.getItem("token");
   }
 
+  // 🔥 CRITICAL: Check if body is FormData
+  const isFormData = options?.body instanceof FormData;
+
+  console.log(`🌐 [API] Request to ${endpoint}:`, {
+    method: options?.method || 'GET',
+    isFormData,
+    hasBody: !!options?.body,
+    bodyType: options?.body?.constructor?.name,
+  });
+
   const headers: HeadersInit = {
-    "Content-Type": "application/json",
+    // 🔥 CRITICAL: ONLY set Content-Type if NOT FormData
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token
       ? {
           Authorization: `Bearer ${token}`,
@@ -22,11 +34,12 @@ export const api = async <T>(
     ...options?.headers,
   };
 
-  const controller = new AbortController();
+  console.log(`🌐 [API] Headers:`, headers);
 
+  const controller = new AbortController();
   const timeout = setTimeout(() => {
     controller.abort();
-  }, 10000);
+  }, 30000); // Increased timeout for file uploads
 
   try {
     const response = await fetch(url, {
@@ -37,13 +50,13 @@ export const api = async <T>(
 
     clearTimeout(timeout);
 
+    console.log(`🌐 [API] Response status:`, response.status);
+
     if (response.status === 204) {
       return undefined as T;
     }
 
-    const contentType =
-      response.headers.get("content-type") || "";
-
+    const contentType = response.headers.get("content-type") || "";
     let responseData: unknown = null;
 
     if (contentType.includes("application/json")) {

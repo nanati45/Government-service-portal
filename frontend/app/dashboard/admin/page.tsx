@@ -182,9 +182,30 @@ export default function AdminDashboardPage() {
 
   const [editingFieldIndex, setEditingFieldIndex] = useState<number | null>(null);
 
+  // ===== DEBUG LOGS =====
+  console.log("📊 [ADMIN] Current form state:", {
+    name: form.name,
+    description: form.description,
+    requiredDocuments: form.requiredDocuments,
+    processingTime: form.processingTime,
+    applicationFields: form.applicationFields,
+    totalFields: form.applicationFields.length,
+    fileFields: form.applicationFields.filter(f => f.fieldType === "FILE").length,
+  });
+
+  console.log("📝 [ADMIN] Field form state:", {
+    fieldName: fieldForm.fieldName,
+    fieldType: fieldForm.fieldType,
+    required: fieldForm.required,
+    options: fieldForm.options,
+    displayOrder: fieldForm.displayOrder,
+    editingFieldIndex: editingFieldIndex,
+  });
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    console.log("🔄 [ADMIN] Form field changed:", e.target.name, "=", e.target.value);
     setForm((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
@@ -198,26 +219,18 @@ export default function AdminDashboardPage() {
   ) => {
     const { name, value, type } = e.target;
     const checked = (e.target as HTMLInputElement).checked;
-
+    const newValue = type === "checkbox" ? checked : value;
+    
+    console.log("🔄 [ADMIN] Field form changed:", name, "=", newValue);
+    
     setFieldForm((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: newValue,
     }));
   };
 
-  const addField = () => {
-    if (!fieldForm.fieldName.trim()) return;
-
-    const newField: ServiceFieldRequest = {
-      ...fieldForm,
-      displayOrder: form.applicationFields.length + 1,
-    };
-
-    setForm((prev) => ({
-      ...prev,
-      applicationFields: [...prev.applicationFields, newField],
-    }));
-
+  const clearFieldForm = () => {
+    console.log("🧹 [ADMIN] Clearing field form");
     setFieldForm({
       fieldName: "",
       fieldType: "TEXT",
@@ -228,33 +241,78 @@ export default function AdminDashboardPage() {
     setEditingFieldIndex(null);
   };
 
-  const updateField = () => {
-    if (editingFieldIndex === null || !fieldForm.fieldName.trim()) return;
+  const addField = () => {
+    console.log("➕ [ADMIN] Attempting to add field...");
+    console.log("📝 [ADMIN] Field form data:", fieldForm);
+
+    if (!fieldForm.fieldName.trim()) {
+      console.warn("⚠️ [ADMIN] Field name is empty, cannot add field");
+      return;
+    }
+
+    const newField: ServiceFieldRequest = {
+      fieldName: fieldForm.fieldName.trim(),
+      fieldType: fieldForm.fieldType,
+      required: fieldForm.required,
+      options: fieldForm.options || null,
+      displayOrder: form.applicationFields.length + 1,
+    };
+
+    console.log("✅ [ADMIN] New field created:", newField);
 
     setForm((prev) => {
-      const updatedFields = [...prev.applicationFields];
-      updatedFields[editingFieldIndex] = {
-        ...fieldForm,
-        displayOrder: editingFieldIndex + 1,
-      };
+      const updatedFields = [...prev.applicationFields, newField];
+      console.log("📊 [ADMIN] Updated application fields:", updatedFields);
       return {
         ...prev,
         applicationFields: updatedFields,
       };
     });
 
-    setFieldForm({
-      fieldName: "",
-      fieldType: "TEXT",
-      required: true,
-      options: null,
-      displayOrder: 0,
+    clearFieldForm();
+  };
+
+  const updateField = () => {
+    console.log("✏️ [ADMIN] Attempting to update field at index:", editingFieldIndex);
+    
+    if (editingFieldIndex === null) {
+      console.warn("⚠️ [ADMIN] No field selected for editing");
+      return;
+    }
+
+    if (!fieldForm.fieldName.trim()) {
+      console.warn("⚠️ [ADMIN] Field name is empty, cannot update field");
+      return;
+    }
+
+    const updatedField: ServiceFieldRequest = {
+      fieldName: fieldForm.fieldName.trim(),
+      fieldType: fieldForm.fieldType,
+      required: fieldForm.required,
+      options: fieldForm.options || null,
+      displayOrder: editingFieldIndex + 1,
+    };
+
+    console.log("✅ [ADMIN] Updated field data:", updatedField);
+
+    setForm((prev) => {
+      const updatedFields = [...prev.applicationFields];
+      updatedFields[editingFieldIndex] = updatedField;
+      console.log("📊 [ADMIN] Updated application fields:", updatedFields);
+      return {
+        ...prev,
+        applicationFields: updatedFields,
+      };
     });
-    setEditingFieldIndex(null);
+
+    clearFieldForm();
   };
 
   const editField = (index: number) => {
+    console.log("✏️ [ADMIN] Editing field at index:", index);
     const field = form.applicationFields[index];
+    console.log("📝 [ADMIN] Field data:", field);
+    
     setFieldForm({
       fieldName: field.fieldName,
       fieldType: field.fieldType,
@@ -266,34 +324,47 @@ export default function AdminDashboardPage() {
   };
 
   const removeField = (index: number) => {
-    setForm((prev) => ({
-      ...prev,
-      applicationFields: prev.applicationFields.filter((_, i) => i !== index),
-    }));
+    console.log("🗑️ [ADMIN] Removing field at index:", index);
+    const removedField = form.applicationFields[index];
+    console.log("📝 [ADMIN] Removed field:", removedField);
+    
+    setForm((prev) => {
+      const updatedFields = prev.applicationFields.filter((_, i) => i !== index);
+      updatedFields.forEach((f, i) => (f.displayOrder = i + 1));
+      console.log("📊 [ADMIN] Remaining fields:", updatedFields);
+      return {
+        ...prev,
+        applicationFields: updatedFields,
+      };
+    });
+    
     if (editingFieldIndex === index) {
-      setEditingFieldIndex(null);
-      setFieldForm({
-        fieldName: "",
-        fieldType: "TEXT",
-        required: true,
-        options: null,
-        displayOrder: 0,
-      });
+      clearFieldForm();
     }
   };
 
   const moveField = (index: number, direction: "up" | "down") => {
+    console.log("⬆️⬇️ [ADMIN] Moving field at index:", index, "direction:", direction);
+    
     setForm((prev) => {
       const fields = [...prev.applicationFields];
       const newIndex = direction === "up" ? index - 1 : index + 1;
-      if (newIndex < 0 || newIndex >= fields.length) return prev;
+      
+      if (newIndex < 0 || newIndex >= fields.length) {
+        console.warn("⚠️ [ADMIN] Cannot move field, out of bounds");
+        return prev;
+      }
+      
       [fields[index], fields[newIndex]] = [fields[newIndex], fields[index]];
       fields.forEach((f, i) => (f.displayOrder = i + 1));
+      
+      console.log("📊 [ADMIN] Fields after move:", fields);
       return { ...prev, applicationFields: fields };
     });
   };
 
   const openCreateModal = () => {
+    console.log("🆕 [ADMIN] Opening create modal");
     setForm({
       name: "",
       description: "",
@@ -302,18 +373,14 @@ export default function AdminDashboardPage() {
       applicationFields: [],
     });
     setSelectedService(null);
-    setFieldForm({
-      fieldName: "",
-      fieldType: "TEXT",
-      required: true,
-      options: null,
-      displayOrder: 0,
-    });
-    setEditingFieldIndex(null);
+    clearFieldForm();
     setModal("create");
   };
 
   const openEditModal = (service: GovernmentServiceResponse) => {
+    console.log("✏️ [ADMIN] Opening edit modal for service:", service.id, service.name);
+    console.log("📊 [ADMIN] Service fields:", service.applicationFields);
+    
     setSelectedService(service);
     setForm({
       name: service.name,
@@ -322,33 +389,30 @@ export default function AdminDashboardPage() {
       processingTime: service.processingTime,
       applicationFields: service.applicationFields || [],
     });
-    setFieldForm({
-      fieldName: "",
-      fieldType: "TEXT",
-      required: true,
-      options: null,
-      displayOrder: 0,
-    });
-    setEditingFieldIndex(null);
+    clearFieldForm();
     setModal("edit");
   };
 
   const openViewModal = (service: GovernmentServiceResponse) => {
+    console.log("👁️ [ADMIN] Viewing service:", service.id, service.name);
     setSelectedService(service);
     setModal("view");
   };
 
   const openDeleteModal = (service: GovernmentServiceResponse) => {
+    console.log("🗑️ [ADMIN] Opening delete modal for service:", service.id, service.name);
     setSelectedService(service);
     setModal("delete");
   };
 
   const openPermanentDeleteModal = (service: GovernmentServiceResponse) => {
+    console.log("💀 [ADMIN] Opening permanent delete modal for service:", service.id, service.name);
     setSelectedService(service);
     setModal("permanentDelete");
   };
 
   const closeModal = () => {
+    console.log("🔚 [ADMIN] Closing modal");
     if (
       createMutation.isPending ||
       updateMutation.isPending ||
@@ -356,6 +420,7 @@ export default function AdminDashboardPage() {
       activateMutation.isPending ||
       permanentDeleteMutation.isPending
     ) {
+      console.warn("⚠️ [ADMIN] Cannot close modal, mutation in progress");
       return;
     }
     setModal(null);
@@ -365,16 +430,38 @@ export default function AdminDashboardPage() {
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("🚀 [ADMIN] Creating service...");
 
     const payload = {
-      ...form,
-      applicationFields: form.applicationFields,
+      name: form.name.trim(),
+      description: form.description.trim(),
+      requiredDocuments: form.requiredDocuments.trim(),
+      processingTime: form.processingTime.trim(),
+      applicationFields: form.applicationFields.map(field => ({
+        fieldName: field.fieldName.trim(),
+        fieldType: field.fieldType,
+        required: field.required,
+        options: field.options,
+        displayOrder: field.displayOrder,
+      })),
     };
 
-    console.log("Creating service:", JSON.stringify(payload, null, 2));
+    console.log("📦 [ADMIN] Create payload:", JSON.stringify(payload, null, 2));
+    console.log("📊 [ADMIN] Total fields:", payload.applicationFields.length);
+    console.log("📄 [ADMIN] File fields:", payload.applicationFields.filter(f => f.fieldType === "FILE").length);
+
+    if (payload.applicationFields.length === 0) {
+      console.warn("⚠️ [ADMIN] No fields added, cannot create service");
+      setToast({
+        type: "error",
+        message: "Please add at least one application field.",
+      });
+      return;
+    }
 
     createMutation.mutate(payload, {
       onSuccess: () => {
+        console.log("✅ [ADMIN] Service created successfully");
         setToast({
           type: "success",
           message: "Government service created successfully with fields.",
@@ -383,6 +470,7 @@ export default function AdminDashboardPage() {
         refetchAll();
       },
       onError: (err: Error) => {
+        console.error("❌ [ADMIN] Failed to create service:", err);
         setToast({
           type: "error",
           message: err?.message || "Failed to create service.",
@@ -395,12 +483,34 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     if (!selectedService) return;
 
+    console.log("🚀 [ADMIN] Updating service:", selectedService.id);
+
     const payload = {
-      ...form,
-      applicationFields: form.applicationFields,
+      name: form.name.trim(),
+      description: form.description.trim(),
+      requiredDocuments: form.requiredDocuments.trim(),
+      processingTime: form.processingTime.trim(),
+      applicationFields: form.applicationFields.map(field => ({
+        fieldName: field.fieldName.trim(),
+        fieldType: field.fieldType,
+        required: field.required,
+        options: field.options,
+        displayOrder: field.displayOrder,
+      })),
     };
 
-    console.log("Updating service:", JSON.stringify(payload, null, 2));
+    console.log("📦 [ADMIN] Update payload:", JSON.stringify(payload, null, 2));
+    console.log("📊 [ADMIN] Total fields:", payload.applicationFields.length);
+    console.log("📄 [ADMIN] File fields:", payload.applicationFields.filter(f => f.fieldType === "FILE").length);
+
+    if (payload.applicationFields.length === 0) {
+      console.warn("⚠️ [ADMIN] No fields added, cannot update service");
+      setToast({
+        type: "error",
+        message: "Please add at least one application field.",
+      });
+      return;
+    }
 
     updateMutation.mutate(
       {
@@ -409,6 +519,7 @@ export default function AdminDashboardPage() {
       },
       {
         onSuccess: () => {
+          console.log("✅ [ADMIN] Service updated successfully");
           setToast({
             type: "success",
             message: "Government service updated successfully with fields.",
@@ -417,6 +528,7 @@ export default function AdminDashboardPage() {
           refetchAll();
         },
         onError: (err: Error) => {
+          console.error("❌ [ADMIN] Failed to update service:", err);
           setToast({
             type: "error",
             message: err?.message || "Failed to update service.",
@@ -427,8 +539,11 @@ export default function AdminDashboardPage() {
   };
 
   const handleActivate = (service: GovernmentServiceResponse) => {
+    console.log("🔄 [ADMIN] Activating service:", service.id);
+    
     activateMutation.mutate(service.id, {
       onSuccess: () => {
+        console.log("✅ [ADMIN] Service activated:", service.name);
         setToast({
           type: "success",
           message: `"${service.name}" is now active.`,
@@ -438,6 +553,7 @@ export default function AdminDashboardPage() {
         refetchInactive();
       },
       onError: (err: Error) => {
+        console.error("❌ [ADMIN] Failed to activate service:", err);
         setToast({
           type: "error",
           message: err?.message || "Failed to activate service.",
@@ -449,8 +565,11 @@ export default function AdminDashboardPage() {
   const handleDeactivate = () => {
     if (!selectedService) return;
 
+    console.log("🔄 [ADMIN] Deactivating service:", selectedService.id);
+
     deleteMutation.mutate(selectedService.id, {
       onSuccess: () => {
+        console.log("✅ [ADMIN] Service deactivated:", selectedService.name);
         setToast({
           type: "success",
           message: `"${selectedService.name}" has been deactivated.`,
@@ -461,6 +580,7 @@ export default function AdminDashboardPage() {
         refetchInactive();
       },
       onError: (err: Error) => {
+        console.error("❌ [ADMIN] Failed to deactivate service:", err);
         setToast({
           type: "error",
           message: err?.message || "Failed to deactivate service.",
@@ -472,8 +592,11 @@ export default function AdminDashboardPage() {
   const handlePermanentDelete = () => {
     if (!selectedService) return;
 
+    console.log("💀 [ADMIN] Permanently deleting service:", selectedService.id);
+
     permanentDeleteMutation.mutate(selectedService.id, {
       onSuccess: () => {
+        console.log("✅ [ADMIN] Service permanently deleted:", selectedService.name);
         setToast({
           type: "success",
           message: `"${selectedService.name}" was permanently deleted.`,
@@ -484,6 +607,7 @@ export default function AdminDashboardPage() {
         refetchInactive();
       },
       onError: (err: Error) => {
+        console.error("❌ [ADMIN] Failed to permanently delete service:", err);
         setToast({
           type: "error",
           message: err?.message || "Failed to permanently delete service.",
@@ -550,7 +674,7 @@ export default function AdminDashboardPage() {
             <span className="font-medium" style={{ color: C.ink }}>
               {user?.fullName || "Administrator"}
             </span>
-            . Here&apos;s what&apos;s happening today.
+            . Here's what's happening today.
           </p>
         </div>
         <p className="text-[13px] font-medium" style={{ color: C.faint }}>
@@ -997,6 +1121,7 @@ export default function AdminDashboardPage() {
           onEditField={editField}
           onRemoveField={removeField}
           onMoveField={moveField}
+          onClearField={clearFieldForm}
           onClose={closeModal}
           onSubmit={modal === "create" ? handleCreate : handleUpdate}
           submitText={modal === "create" ? "Create Service" : "Save Changes"}
@@ -1195,6 +1320,7 @@ function ServiceFormModal({
   onEditField,
   onRemoveField,
   onMoveField,
+  onClearField,
   onClose,
   onSubmit,
   submitText,
@@ -1216,11 +1342,23 @@ function ServiceFormModal({
   onEditField: (index: number) => void;
   onRemoveField: (index: number) => void;
   onMoveField: (index: number, direction: "up" | "down") => void;
+  onClearField: () => void;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
   submitText: string;
 }) {
   const isEditing = editingFieldIndex !== null;
+  const fileFieldCount = form.applicationFields.filter(
+    (field) => field.fieldType === "FILE"
+  ).length;
+
+  console.log("📊 [MODAL] Rendering modal with fields:", {
+    totalFields: form.applicationFields.length,
+    fileFields: fileFieldCount,
+    fields: form.applicationFields,
+    isEditing: isEditing,
+    editingIndex: editingFieldIndex,
+  });
 
   return (
     <div
@@ -1281,11 +1419,11 @@ function ServiceFormModal({
               required
             />
             <FormTextarea
-              label="Required Documents"
+              label="Required Documents (Text Description)"
               name="requiredDocuments"
               value={form.requiredDocuments}
               onChange={onChange}
-              placeholder="Birth certificate, passport photo, proof of address"
+              placeholder="e.g., Birth certificate, passport photo, proof of address"
               disabled={isPending}
               required
             />
@@ -1316,10 +1454,33 @@ function ServiceFormModal({
                 >
                   {form.applicationFields.length}
                 </span>
+                {fileFieldCount > 0 && (
+                  <span
+                    className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                    style={{ backgroundColor: "#DBEAFE", color: "#2563EB" }}
+                  >
+                    📄 {fileFieldCount} file field(s)
+                  </span>
+                )}
               </div>
               <span className="text-xs" style={{ color: C.muted }}>
                 Define what citizens will fill out
               </span>
+            </div>
+
+            <div
+              className="mt-3 rounded-lg p-3 text-xs"
+              style={{
+                backgroundColor: C.emeraldLight,
+                color: C.emeraldDark,
+              }}
+            >
+              <p className="font-medium">💡 Tip for document uploads:</p>
+              <p className="mt-0.5">
+                To allow citizens to upload files, add a field with type{" "}
+                <strong>"FILE"</strong> below. The "Required Documents" field
+                above is just text description.
+              </p>
             </div>
 
             <div className="mt-3 space-y-2">
@@ -1356,13 +1517,22 @@ function ServiceFormModal({
                           {field.fieldName}
                         </span>
                         <span
-                          className="rounded-full px-2 py-0.5 text-[9px] font-medium uppercase"
-                          style={{
-                            backgroundColor: C.emeraldLight,
-                            color: C.emerald,
-                          }}
+                          className={`rounded-full px-2 py-0.5 text-[9px] font-medium uppercase ${
+                            field.fieldType === "FILE"
+                              ? "bg-blue-100 text-blue-700"
+                              : ""
+                          }`}
+                          style={
+                            field.fieldType === "FILE"
+                              ? { backgroundColor: "#DBEAFE", color: "#2563EB" }
+                              : {
+                                  backgroundColor: C.emeraldLight,
+                                  color: C.emerald,
+                                }
+                          }
                         >
                           {field.fieldType}
+                          {field.fieldType === "FILE" && " 📄"}
                         </span>
                         {field.required && (
                           <span className="text-[10px]" style={{ color: C.red }}>
@@ -1430,19 +1600,36 @@ function ServiceFormModal({
                 {isEditing ? "Edit Field" : "Add New Field"}
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField
-                  label="Field Name"
-                  name="fieldName"
-                  value={fieldForm.fieldName}
-                  onChange={
-                    onFieldChange as (
-                      e: React.ChangeEvent<HTMLInputElement>
-                    ) => void
-                  }
-                  placeholder="e.g., Full Name"
-                  disabled={isPending}
-                  required={false}
-                />
+                <div>
+                  <label
+                    htmlFor="fieldName"
+                    className="mb-1.5 block text-[13px] font-medium"
+                    style={{ color: "#4B5A52" }}
+                  >
+                    Field Name <span style={{ color: C.red }}>*</span>
+                  </label>
+                  <input
+                    id="fieldName"
+                    name="fieldName"
+                    value={fieldForm.fieldName}
+                    onChange={(e) => {
+                      console.log("📝 [MODAL] Field name changed:", e.target.value);
+                      onFieldChange(e);
+                    }}
+                    placeholder="e.g., Full Name"
+                    disabled={isPending}
+                    className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none transition-shadow disabled:bg-[#FAF9F6]"
+                    style={{ border: `1px solid ${C.line}`, color: C.ink }}
+                    onFocus={(e) => {
+                      e.currentTarget.style.borderColor = C.emerald;
+                      e.currentTarget.style.boxShadow = `0 0 0 4px ${C.emeraldLight}`;
+                    }}
+                    onBlur={(e) => {
+                      e.currentTarget.style.borderColor = C.line;
+                      e.currentTarget.style.boxShadow = "none";
+                    }}
+                  />
+                </div>
                 <div>
                   <label
                     htmlFor="fieldType"
@@ -1455,7 +1642,10 @@ function ServiceFormModal({
                     id="fieldType"
                     name="fieldType"
                     value={fieldForm.fieldType}
-                    onChange={onFieldChange}
+                    onChange={(e) => {
+                      console.log("📝 [MODAL] Field type changed:", e.target.value);
+                      onFieldChange(e);
+                    }}
                     disabled={isPending}
                     className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none transition-shadow disabled:bg-[#FAF9F6]"
                     style={{ border: `1px solid ${C.line}`, color: C.ink }}
@@ -1470,10 +1660,15 @@ function ServiceFormModal({
                   >
                     {FIELD_TYPES.map((type) => (
                       <option key={type} value={type}>
-                        {type}
+                        {type} {type === "FILE" && "📄 (Upload)"}
                       </option>
                     ))}
                   </select>
+                  {fieldForm.fieldType === "FILE" && (
+                    <p className="mt-1 text-xs" style={{ color: C.muted }}>
+                      Citizens will be able to upload files for this field
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center gap-3">
                   <label
@@ -1484,7 +1679,10 @@ function ServiceFormModal({
                       type="checkbox"
                       name="required"
                       checked={fieldForm.required}
-                      onChange={onFieldChange}
+                      onChange={(e) => {
+                        console.log("📝 [MODAL] Required changed:", e.target.checked);
+                        onFieldChange(e);
+                      }}
                       disabled={isPending}
                       className="h-4 w-4 rounded"
                       style={{ accentColor: C.emerald }}
@@ -1492,41 +1690,63 @@ function ServiceFormModal({
                     Required
                   </label>
                 </div>
-                <FormField
-                  label="Options (for SELECT/RADIO)"
-                  name="options"
-                  value={fieldForm.options || ""}
-                  onChange={
-                    onFieldChange as (
-                      e: React.ChangeEvent<HTMLInputElement>
-                    ) => void
-                  }
-                  placeholder="e.g., Male,Female,Other"
-                  disabled={isPending}
-                  required={false}
-                />
+                <div>
+                  <label
+                    htmlFor="options"
+                    className="mb-1.5 block text-[13px] font-medium"
+                    style={{ color: "#4B5A52" }}
+                  >
+                    Options (for SELECT/RADIO)
+                  </label>
+                  <input
+                    id="options"
+                    name="options"
+                    value={fieldForm.options || ""}
+                    onChange={(e) => {
+                      console.log("📝 [MODAL] Options changed:", e.target.value);
+                      onFieldChange(e);
+                    }}
+                    placeholder="e.g., Male,Female,Other"
+                    disabled={isPending}
+                    className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none transition-shadow disabled:bg-[#FAF9F6]"
+                    style={{ border: `1px solid ${C.line}`, color: C.ink }}
+                    onFocus={(e) => {
+                      e.currentTarget.style.borderColor = C.emerald;
+                      e.currentTarget.style.boxShadow = `0 0 0 4px ${C.emeraldLight}`;
+                    }}
+                    onBlur={(e) => {
+                      e.currentTarget.style.borderColor = C.line;
+                      e.currentTarget.style.boxShadow = "none";
+                    }}
+                  />
+                </div>
               </div>
               <div className="mt-3 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => {
-                    fieldForm({
-                      fieldName: "",
-                      fieldType: "TEXT",
-                      required: true,
-                      options: null,
-                      displayOrder: 0,
-                    });
-                    editingFieldIndex(null);
+                    console.log("🧹 [MODAL] Clear button clicked");
+                    onClearField();
                   }}
-                  className="rounded-xl px-4 py-2 text-sm font-medium transition-colors hover:bg-[#FAF9F6]"
-                  style={{ border: `1px solid ${C.line}`, color: "#4B5A52" }}
+                  disabled={isPending}
+                  className="rounded-xl px-4 py-2 text-sm font-medium transition-colors hover:bg-[#FAF9F6] disabled:opacity-50"
+                  style={{
+                    border: `1px solid ${C.line}`,
+                    color: "#4B5A52",
+                  }}
                 >
                   Clear
                 </button>
                 <button
                   type="button"
-                  onClick={isEditing ? onUpdateField : onAddField}
+                  onClick={() => {
+                    console.log(`📝 [MODAL] ${isEditing ? "Update" : "Add"} field button clicked`);
+                    if (isEditing) {
+                      onUpdateField();
+                    } else {
+                      onAddField();
+                    }
+                  }}
                   disabled={!fieldForm.fieldName.trim() || isPending}
                   className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors disabled:opacity-50"
                   style={{ backgroundColor: C.emerald }}
@@ -1708,6 +1928,9 @@ function ViewServiceModal({
   service: GovernmentServiceResponse;
   onClose: () => void;
 }) {
+  console.log("👁️ [VIEW MODAL] Displaying service:", service.id, service.name);
+  console.log("📊 [VIEW MODAL] Fields:", service.applicationFields);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
@@ -1803,6 +2026,7 @@ function ViewServiceModal({
                             }}
                           >
                             {field.fieldType}
+                            {field.fieldType === "FILE" && " 📄"}
                           </span>
                           {field.required && (
                             <span className="text-[10px]" style={{ color: C.red }}>

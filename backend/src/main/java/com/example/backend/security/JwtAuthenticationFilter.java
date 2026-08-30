@@ -52,8 +52,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String email = jwtService.extractEmail(token);
 
                 String role = userRepository.findByEmail(email)
-                    .map(user -> user.getRole())
-                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                        .map(user -> user.getRole())
+                        .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
                 SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
 
