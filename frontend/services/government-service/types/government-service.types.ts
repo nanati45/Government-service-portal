@@ -1,84 +1,49 @@
-export type ServiceFieldType =
-  | "TEXT"
-  | "TEXTAREA"
-  | "NUMBER"
-  | "DATE"
-  | "PHONE"
-  | "EMAIL"
-  | "SELECT"
-  | "RADIO"
-  | "CHECKBOX"
-  | "FILE";
-
-export interface ServiceFieldRequest {
-  fieldName: string;
-  fieldType: ServiceFieldType;
-  required: boolean;
-  fieldKey: string;
+export interface GovernmentServiceOption {
+  id: number;
   label: string;
-  helpText: string;
-  validationConfig: string;
-  options: FieldOptionRequest[];
-  displayOrder: number;
+  value?: string | number;
 }
 
-export interface FieldOptionRequest {
-  label: string;
-  value: string;
-  displayOrder: number;
-}
-
-export interface ServiceFieldResponse {
+export interface GovernmentServiceField {
   id: number;
   fieldName: string;
-  fieldType: ServiceFieldType;
+  fieldType: string;
   required: boolean;
-  fieldKey: string;
-  label: string;
-  helpText: string | null;
-  validationConfig: string | null;
-  options: FieldOptionResponse[];
-  displayOrder: number;
+  fieldKey?: string;
+  label?: string;
+  helpText?: string | null;
+  validationConfig?: Record<string, unknown> | null;
+  options?: GovernmentServiceOption[];
+  displayOrder?: number;
 }
 
-export interface FieldOptionResponse extends FieldOptionRequest {
+export interface GovernmentServiceStep {
   id: number;
-}
-
-export interface FormStepRequest {
-  title: string;
-  description: string;
-  displayOrder: number;
-  fields: ServiceFieldRequest[];
-}
-
-export interface FormStepResponse {
-  id: number;
-  title: string;
-  description: string | null;
-  displayOrder: number;
-  fields: ServiceFieldResponse[];
+  title?: string;
+  description?: string | null;
+  displayOrder?: number;
+  fields: GovernmentServiceField[];
 }
 
 export interface GovernmentServiceRequest {
   name: string;
   description: string;
-  requiredDocuments: string;
+  requiredDocuments: string[];
   processingTime: string;
-  applicationFields: ServiceFieldRequest[];
-  steps: FormStepRequest[];
+  steps: Array<Omit<GovernmentServiceStep, 'id' | 'fields'> & { fields: Array<Omit<GovernmentServiceField, 'id' | 'options'> & { options?: Array<Omit<GovernmentServiceOption, 'id'>> }> }>;
+  applicationFields: Array<Omit<GovernmentServiceField, 'id' | 'options'> & { options?: Array<Omit<GovernmentServiceOption, 'id'>> }>;
 }
 
 export interface GovernmentServiceResponse {
   id: number;
   name: string;
   description: string;
-  requiredDocuments: string;
+  requiredDocuments: string[];
   processingTime: string;
-  status: "ACTIVE" | "INACTIVE" | "DRAFT" | "ARCHIVED";
+  status: "ACTIVE" | "INACTIVE" | string;
   versionId: number | null;
-  versionNumber: number | null;
-  versionStatus: "DRAFT" | "PUBLISHED" | "ARCHIVED" | null;
-  steps: FormStepResponse[];
-  applicationFields: ServiceFieldResponse[];
+  versionNumber: number;
+  versionStatus: string;
+  steps: GovernmentServiceStep[];
+  applicationFields: GovernmentServiceField[];
 }

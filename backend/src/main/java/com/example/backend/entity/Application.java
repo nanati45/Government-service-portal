@@ -1,27 +1,8 @@
 package com.example.backend.entity;
 
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MapKeyColumn;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
-
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Entity
 @Table(name = "applications")
@@ -63,6 +44,9 @@ public class Application {
 
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "application", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<ApplicationDocument> documents = new ArrayList<>();
 
     protected Application() {
     }
@@ -114,6 +98,32 @@ public class Application {
         updatedAt = LocalDateTime.now();
     }
 
+    // ✅ DOCUMENT MANAGEMENT METHODS
+    public void addDocument(ApplicationDocument document) {
+        if (documents == null) {
+            documents = new ArrayList<>();
+        }
+        documents.add(document);
+        document.setApplication(this);
+    }
+
+    public void removeDocument(ApplicationDocument document) {
+        if (documents != null) {
+            documents.remove(document);
+            document.setApplication(null);
+        }
+    }
+
+    // ✅ GETTERS & SETTERS FOR DOCUMENTS
+    public List<ApplicationDocument> getDocuments() {
+        return documents;
+    }
+
+    public void setDocuments(List<ApplicationDocument> documents) {
+        this.documents = documents;
+    }
+
+    // ✅ STANDARD GETTERS & SETTERS
     public Long getId() {
         return id;
     }

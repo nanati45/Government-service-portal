@@ -1,32 +1,39 @@
 const API_BASE_URL = "http://localhost:8080/api/v1";
 
+interface ApiRequestInit extends RequestInit {
+  timeout?: number;
+}
+
 export const api = async <T>(
   endpoint: string,
-  options?: RequestInit,
+  options?: ApiRequestInit,
 ): Promise<T> => {
   const url = `${API_BASE_URL}${endpoint}`;
 
   let token: string | null = null;
-
   if (typeof window !== "undefined") {
     token = localStorage.getItem("token");
   }
 
-  const headers: HeadersInit = {
-    "Content-Type": "application/json",
-    ...(token
-      ? {
-          Authorization: `Bearer ${token}`,
-        }
-      : {}),
-    ...options?.headers,
+  const isFormData = options?.body instanceof FormData;
+
+  const headers: Record<string, string> = {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options?.headers as Record<string, string> || {}),
   };
 
+  if (!isFormData) {
+    headers["Content-Type"] = "application/json";
+  } else {
+    delete headers["Content-Type"];
+  }
+
   const controller = new AbortController();
+  const requestTimeout = options?.timeout ?? 60000;
 
   const timeout = setTimeout(() => {
     controller.abort();
-  }, 10000);
+  }, requestTimeout);
 
   try {
     const response = await fetch(url, {
@@ -41,41 +48,32 @@ export const api = async <T>(
       return undefined as T;
     }
 
-    const contentType =
-      response.headers.get("content-type") || "";
-
+    const contentType = response.headers.get("content-type") || "";
     let responseData: unknown = null;
 
     if (contentType.includes("application/json")) {
-      responseData = await response.json().catch(() => null);
+      try {
+        responseData = await response.json();
+      } catch {
+        responseData = await response.text();
+      }
     } else {
-      responseData = await response.text().catch(() => null);
+      responseData = await response.text();
     }
 
     if (!response.ok) {
       let message = `Request failed with status ${response.status}`;
 
-      if (
-        typeof responseData === "object" &&
-        responseData !== null
-      ) {
+      if (typeof responseData === "object" && responseData !== null) {
         const errorData = responseData as {
           message?: string;
           error?: string;
           detail?: string;
         };
-
-        message =
-          errorData.message ||
-          errorData.error ||
-          errorData.detail ||
-          message;
+        message = errorData.message || errorData.error || errorData.detail || message;
       }
 
-      if (
-        typeof responseData === "string" &&
-        responseData.trim()
-      ) {
+      if (typeof responseData === "string" && responseData.trim()) {
         message = responseData;
       }
 
@@ -86,25 +84,18 @@ export const api = async <T>(
   } catch (error) {
     clearTimeout(timeout);
 
-    if (
-      error instanceof DOMException &&
-      error.name === "AbortError"
-    ) {
-      throw new Error(
-        "Network request timed out. The backend may be unavailable.",
-      );
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new Error("Request timed out. The server may be unavailable.");
     }
 
     if (error instanceof TypeError) {
-      throw new Error(
-        "Unable to connect to the backend. You may be offline.",
-      );
+      throw new Error("Unable to connect to the server. Please check your internet connection.");
     }
 
     if (error instanceof Error) {
       throw error;
     }
 
-    throw new Error("Unexpected error occurred.");
+    throw new Error("An unexpected error occurred.");
   }
 };

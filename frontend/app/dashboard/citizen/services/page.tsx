@@ -396,7 +396,7 @@ export default function CitizenServicesPage() {
                   </span>
                 ) : (
                   <Link
-                    href={`/dashboard/citizen/service/${service.id}/apply`}
+                     href={`/dashboard/citizen/service/${service.id}/apply`} 
                     className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold transition-colors hover:underline"
                     style={{ color: C.emerald }}
                   >

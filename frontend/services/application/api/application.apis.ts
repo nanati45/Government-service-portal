@@ -1,30 +1,31 @@
 import { api } from "../../api/api";
-
-import {
-  Application,
-  ApplicationRequest,
-} from "../types/application.types";
+import { Application } from "../types/application.types";
 
 export const submitApplication = async (
-  data: ApplicationRequest
+  data: FormData
 ): Promise<Application> => {
-  return api("/applications", {
+  return api<Application>("/applications", {
     method: "POST",
-    body: JSON.stringify(data),
+    body: data,
   });
 };
 
-export const getMyApplications =
-  async (): Promise<Application[]> => {
-    return api("/applications/my", {
-      method: "GET",
-    });
-  };
+export const getMyApplications = async (): Promise<Application[]> => {
+  return api<Application[]>("/applications/my", {
+    method: "GET",
+  });
+};
 
 export const getMyApplicationById = async (
   id: number
 ): Promise<Application> => {
-  return api(`/applications/my/${id}`, {
+  return api<Application>(`/applications/my/${id}`, {
     method: "GET",
+  });
+};
+
+export const cancelMyApplication = async (id: number): Promise<Application> => {
+  return api<Application>(`/applications/my/${id}/cancel`, {
+    method: "PATCH",
   });
 };
