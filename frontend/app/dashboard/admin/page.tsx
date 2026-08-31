@@ -764,6 +764,7 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     if (searchParams.get("action") === "create") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       openCreateModal();
       router.replace("/dashboard/admin", { scroll: false });
     }
