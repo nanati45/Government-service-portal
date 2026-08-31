@@ -804,6 +804,11 @@ A ready-to-import collection is embedded below — copy the JSON block into a fi
 2. Confirm the collection variable `baseUrl` matches your environment (`http://localhost:8080/api/v1` by default)
 3. Run folder **1. Auth → Login Citizen / Login Admin** first — the collection auto-captures `citizenToken` and `adminToken` into variables via a test script
 
+<p align="center">
+  <img src="Screenshot 2026-08-31 094059.png" width="850" alt="Postman testing the Government-service-portal collection — creating a service via POST /api/v1/services" />
+</p>
+<p align="center"><sub><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="12" style="vertical-align:-1px;"/> <b>201 Created</b> — <code>POST /api/v1/services</code> tested live in Postman against the <b>Government-service-portal</b> collection</sub></p>
+
 ### <span style="color:#B08D57;">Suggested run order</span>
 
 <table width="100%">
