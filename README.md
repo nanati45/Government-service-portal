@@ -1,26 +1,330 @@
-# Government Service Portal
+<div align="center">
 
-A full-stack government service portal for citizens and administrators. Citizens can browse services, submit Resident ID Card applications, upload supporting document references, and track application status. Administrators can manage services, users, applicants, and application status.
+<img src="https://img.shields.io/badge/OTECH%20ENGINEERING-Practical%20Assignment-0F6B4C?style=for-the-badge&labelColor=1a1a1a&color=0F6B4C" alt="OTECH Engineering" />
 
-## Technology Stack
+<br/><br/>
 
-| Layer             | Technology                                     |
-| ----------------- | ---------------------------------------------- |
-| Frontend          | Next.js 16, React 19, TypeScript, Tailwind CSS |
-| Client state      | Zustand with persisted authentication state    |
-| Server state      | TanStack React Query                           |
-| Backend           | Spring Boot 3.1, Java 17                       |
-| Security          | Spring Security and JWT Bearer tokens          |
-| Persistence       | Spring Data JPA and PostgreSQL                 |
-| Database          | Neon PostgreSQL                                |
-| API documentation | Springdoc OpenAPI and Swagger UI               |
-| Packaging         | Docker and Docker Compose                      |
+# <img src="https://unpkg.com/lucide-static@latest/icons/landmark.svg" width="26" style="vertical-align:-5px;" /> <span style="color:#0F6B4C;">Government eService</span>
+## <span style="color:#B08D57;">Resident ID Portal</span>
 
-## Running The Project
+<h3><span style="color:#0F6B4C;">Offline‑Capable</span> · <span style="color:#B08D57;">Installable</span> · <span style="color:#0F6B4C;">Full‑Stack</span> Progressive Web App</h3>
 
-### Docker
+<em style="color:#555;">Register → Apply → Save Offline → Submit → Track — even with spotty internet.</em>
 
-Create a root `.env` file from `.env.example` and fill in the Neon connection values:
+<br/><br/>
+
+![Next.js](https://img.shields.io/badge/Next.js-16-0F6B4C?style=for-the-badge&logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React-19-0F6B4C?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-Strict-0F6B4C?style=for-the-badge&logo=typescript&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-Installable-0F6B4C?style=for-the-badge&logo=pwa&logoColor=white)
+
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.1-B08D57?style=for-the-badge&logo=springboot&logoColor=white)
+![Java](https://img.shields.io/badge/Java-17-B08D57?style=for-the-badge&logo=openjdk&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-B08D57?style=for-the-badge&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-B08D57?style=for-the-badge&logo=docker&logoColor=white)
+
+<br/>
+
+<img src="https://img.shields.io/badge/status-10--day%20assignment-1a1a1a?style=flat-square" />
+<img src="https://img.shields.io/badge/service-New%20Resident%20ID%20Card-1a1a1a?style=flat-square" />
+<img src="https://img.shields.io/badge/license-internal-1a1a1a?style=flat-square" />
+
+</div>
+
+<br/>
+
+<table width="100%"><tr><td style="background:#F5F3EE;border-left:6px solid #0F6B4C;padding:16px 20px;">
+
+<img src="https://unpkg.com/lucide-static@latest/icons/target.svg" width="16" style="vertical-align:-3px;" /> **Mission** — A single digital portal where citizens browse government services, apply for a **New Resident ID Card**, keep working while offline, and track their application to completion — packaged as a real, installable **PWA**.
+
+</td></tr></table>
+
+<br/>
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/list.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Table of Contents</span>
+
+<table>
+<tr>
+<td valign="top" width="33%">
+
+**Overview**
+- [Project Overview](#project-overview)
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [System Architecture](#system-architecture)
+
+</td>
+<td valign="top" width="33%">
+
+**Build & Run**
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [Application Workflow](#application-workflow)
+- [Offline Behavior & PWA](#offline-behavior--pwa)
+- [Document Storage](#document-storage)
+
+</td>
+<td valign="top" width="33%">
+
+**Reference**
+- [Database Schema](#database-schema)
+- [Data Model](#data-model)
+- [Auth & Authorization](#authentication--authorization)
+- [API Reference](#api-reference)
+- [Error Handling](#error-handling)
+- [Postman Test Collection](#postman-test-collection)
+
+</td>
+</tr>
+</table>
+
+- [Frontend Pages](#frontend-pages) · [Validation & Testing](#validation--testing) · [Troubleshooting](#troubleshooting) · [Project Structure](#project-structure) · [Security Notes](#security-notes) · [Roadmap](#roadmap) · [Expected Result](#expected-result-checklist) · [Contributing](#contributing) · [License](#license)
+
+<br/>
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/target.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Project Overview</span>
+
+A full-stack **government service portal** for citizens and administrators, built as a **Progressive Web App** that shines on mobile and keeps working when connectivity drops.
+
+<table width="100%">
+<tr>
+<td width="50%" valign="top" style="background:#F5F3EE;padding:14px;border-radius:6px;">
+
+### <img src="https://unpkg.com/lucide-static@latest/icons/user.svg" width="18" style="vertical-align:-3px;" /> <span style="color:#0F6B4C;">Citizens can</span>
+- Browse the government service catalog
+- Submit a **Resident ID Card** application
+- Attach references to supporting documents
+- Save progress **offline** and resume later
+- Submit once reconnected & track status
+
+</td>
+<td width="50%" valign="top" style="background:#F5F3EE;padding:14px;border-radius:6px;">
+
+### <img src="https://unpkg.com/lucide-static@latest/icons/shield-check.svg" width="18" style="vertical-align:-3px;" /> <span style="color:#B08D57;">Administrators can</span>
+- Manage the services catalog
+- Manage users and applicants
+- Review submitted applications
+- Move applications through status stages
+
+</td>
+</tr>
+</table>
+
+> <img src="https://unpkg.com/lucide-static@latest/icons/pin.svg" width="14" style="vertical-align:-2px;" /> <span style="color:#B08D57;">**Scope note** — one service is fully implemented end-to-end for this assignment: the **New Resident ID Card**. The catalog is architected so more services drop in later without rework.</span>
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/sparkles.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Key Features</span>
+
+| | Feature | Highlights |
+|:--:|---|---|
+| <img src="https://unpkg.com/lucide-static@latest/icons/lock.svg" width="16"/> | **User Authentication** | Register with name, email/phone, password · hashed passwords · JWT sessions · protected endpoints |
+| <img src="https://unpkg.com/lucide-static@latest/icons/folder-open.svg" width="16"/> | **Service Catalog** | Name, description, required documents, processing time · extensible for future services |
+| <img src="https://unpkg.com/lucide-static@latest/icons/file-edit.svg" width="16"/> | **Resident ID Application** | 3-step form: **Personal Info → Documents → Review & Submit**, with corrections before submit |
+| <img src="https://unpkg.com/lucide-static@latest/icons/save.svg" width="16"/> | **Offline Draft Saving** | IndexedDB autosave · survives refresh/close · restores instantly on reopen |
+| <img src="https://unpkg.com/lucide-static@latest/icons/smartphone.svg" width="16"/> | **Progressive Web App** | Manifest + Service Worker · installs with no app store · cached app shell |
+| <img src="https://unpkg.com/lucide-static@latest/icons/wifi-off.svg" width="16"/> | **Offline Application Access** | Cached service info, drafts & editing work offline; submission is clearly gated until back online |
+| <img src="https://unpkg.com/lucide-static@latest/icons/send.svg" width="16"/> | **Application Submission** | Unique reference number · persists to PostgreSQL · confirmation screen |
+| <img src="https://unpkg.com/lucide-static@latest/icons/bar-chart-3.svg" width="16"/> | **Application Tracking** | `Submitted → Under Review → Approved → Completed` |
+| <img src="https://unpkg.com/lucide-static@latest/icons/layout-grid.svg" width="16"/> | **Responsive, Mobile-First** | Simple nav, clear forms, comfortable on small screens |
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/layers.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Technology Stack</span>
+
+<table width="100%">
+<tr><th style="background:#0F6B4C;color:#fff;padding:8px;">Layer</th><th style="background:#0F6B4C;color:#fff;padding:8px;">Technology</th></tr>
+<tr><td><b>Frontend</b></td><td>Next.js 16 · React 19 · TypeScript · Tailwind CSS</td></tr>
+<tr><td><b>Client state</b></td><td>Zustand <em>(persisted auth state)</em></td></tr>
+<tr><td><b>Server state</b></td><td>TanStack React Query</td></tr>
+<tr><td><b>Offline layer</b></td><td>IndexedDB · Service Worker · Web App Manifest</td></tr>
+<tr><td><b>Backend</b></td><td>Spring Boot 3.1 · Java 17</td></tr>
+<tr><td><b>Security</b></td><td>Spring Security · JWT Bearer tokens</td></tr>
+<tr><td><b>Persistence</b></td><td>Spring Data JPA · PostgreSQL</td></tr>
+<tr><td><b>Database</b></td><td>Neon PostgreSQL</td></tr>
+<tr><td><b>API docs</b></td><td>Springdoc OpenAPI · Swagger UI</td></tr>
+<tr><td><b>Packaging</b></td><td>Docker · Docker Compose</td></tr>
+</table>
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/network.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">System Architecture</span>
+
+<table width="100%">
+<tr>
+<td align="center" width="33%" style="background:#F5F3EE;padding:16px;border-top:4px solid #0F6B4C;">
+<img src="https://unpkg.com/lucide-static@latest/icons/monitor-smartphone.svg" width="26"/>
+<h3 style="color:#0F6B4C;">Next.js PWA</h3>
+Registration & login · service catalog · application form · offline drafts · tracking · installable shell
+</td>
+<td align="center" width="33%" style="background:#F5F3EE;padding:16px;border-top:4px solid #B08D57;">
+<img src="https://unpkg.com/lucide-static@latest/icons/server-cog.svg" width="26"/>
+<h3 style="color:#B08D57;">Spring Boot API</h3>
+User registration · authentication · service data · application submission & status · REST endpoints
+</td>
+<td align="center" width="33%" style="background:#F5F3EE;padding:16px;border-top:4px solid #0F6B4C;">
+<img src="https://unpkg.com/lucide-static@latest/icons/database.svg" width="26"/>
+<h3 style="color:#0F6B4C;">PostgreSQL</h3>
+Stores <code>users</code> · <code>government_services</code> · <code>applications</code>
+</td>
+</tr>
+</table>
+
+### <span style="color:#B08D57;">Frontend Flow</span>
+
+<svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0F6B4C"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="460" fill="#FAF9F6"/>
+  <text x="500" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0F6B4C">Next.js PWA — Frontend Flow</text>
+
+  <!-- Row 1 -->
+  <rect x="30" y="70" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
+  <text x="120" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0F6B4C">Register / Login</text>
+  <text x="120" y="118" text-anchor="middle" font-size="11" fill="#555">JWT stored (Zustand)</text>
+
+  <path d="M210,105 L260,105" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="260" y="70" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
+  <text x="350" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0F6B4C">Service Catalog</text>
+  <text x="350" y="118" text-anchor="middle" font-size="11" fill="#555">/services (public)</text>
+
+  <path d="M440,105 L490,105" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="490" y="70" width="220" height="70" rx="10" fill="#FFFFFF" stroke="#B08D57" stroke-width="2"/>
+  <text x="600" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#B08D57">Resident ID Application</text>
+  <text x="600" y="118" text-anchor="middle" font-size="11" fill="#555">/service/{id}/apply</text>
+
+  <path d="M710,105 L760,105" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="760" y="70" width="210" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
+  <text x="865" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0F6B4C">Application Tracking</text>
+  <text x="865" y="118" text-anchor="middle" font-size="11" fill="#555">Submitted→...→Completed</text>
+
+  <!-- Down arrow from application box to step group -->
+  <path d="M600,140 L600,175" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step boxes -->
+  <rect x="380" y="185" width="140" height="55" rx="8" fill="#F5F3EE" stroke="#B08D57" stroke-width="1.5"/>
+  <text x="450" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="#B08D57">Step 1</text>
+  <text x="450" y="224" text-anchor="middle" font-size="11" fill="#555">Personal Info</text>
+
+  <path d="M520,212 L560,212" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="560" y="185" width="140" height="55" rx="8" fill="#F5F3EE" stroke="#B08D57" stroke-width="1.5"/>
+  <text x="630" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="#B08D57">Step 2</text>
+  <text x="630" y="224" text-anchor="middle" font-size="11" fill="#555">Documents</text>
+
+  <path d="M700,212 L740,212" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="740" y="185" width="150" height="55" rx="8" fill="#F5F3EE" stroke="#B08D57" stroke-width="1.5"/>
+  <text x="815" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="#B08D57">Step 3</text>
+  <text x="815" y="224" text-anchor="middle" font-size="11" fill="#555">Review &amp; Submit</text>
+
+  <!-- Down to offline layer -->
+  <path d="M450,240 L450,275" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M630,240 L630,275" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Offline layer -->
+  <rect x="230" y="285" width="540" height="80" rx="10" fill="#0F6B4C" opacity="0.06" stroke="#0F6B4C" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="500" y="312" text-anchor="middle" font-size="14" font-weight="700" fill="#0F6B4C">Offline Layer</text>
+  <text x="500" y="332" text-anchor="middle" font-size="11" fill="#555">IndexedDB draft autosave · Service Worker cache · Web App Manifest</text>
+  <text x="500" y="350" text-anchor="middle" font-size="11" fill="#555">Works while offline — submission is gated until reconnected</text>
+
+  <!-- Down to submit -->
+  <path d="M500,365 L500,395" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="330" y="395" width="340" height="55" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
+  <text x="500" y="418" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Submit to Spring Boot API (online)</text>
+  <text x="500" y="436" text-anchor="middle" font-size="11" fill="#555">POST /api/v1/applications → reference number returned</text>
+</svg>
+
+### <span style="color:#B08D57;">Backend Flow</span>
+
+<svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif">
+  <defs>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#B08D57"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="460" fill="#FAF9F6"/>
+  <text x="500" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#B08D57">Spring Boot API — Backend Flow</text>
+
+  <!-- Client -->
+  <rect x="30" y="80" width="150" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
+  <text x="105" y="110" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Client Request</text>
+  <text x="105" y="128" text-anchor="middle" font-size="11" fill="#555">Bearer JWT header</text>
+
+  <path d="M180,115 L225,115" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <!-- JWT Filter -->
+  <rect x="225" y="80" width="170" height="70" rx="10" fill="#FFFFFF" stroke="#B08D57" stroke-width="2"/>
+  <text x="310" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="#B08D57">JWT Auth Filter</text>
+  <text x="310" y="126" text-anchor="middle" font-size="11" fill="#555">Spring Security</text>
+  <text x="310" y="142" text-anchor="middle" font-size="10" fill="#777">role read live from DB</text>
+
+  <path d="M395,115 L440,115" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <!-- Controller -->
+  <rect x="440" y="80" width="150" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
+  <text x="515" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Controller</text>
+  <text x="515" y="126" text-anchor="middle" font-size="11" fill="#555">REST endpoint</text>
+  <text x="515" y="142" text-anchor="middle" font-size="10" fill="#777">DTO validation</text>
+
+  <path d="M590,115 L635,115" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <!-- Service -->
+  <rect x="635" y="80" width="150" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
+  <text x="710" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Service Layer</text>
+  <text x="710" y="126" text-anchor="middle" font-size="11" fill="#555">business rules</text>
+  <text x="710" y="142" text-anchor="middle" font-size="10" fill="#777">ref-number generation</text>
+
+  <path d="M785,115 L830,115" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <!-- Repository -->
+  <rect x="830" y="80" width="140" height="70" rx="10" fill="#FFFFFF" stroke="#B08D57" stroke-width="2"/>
+  <text x="900" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="#B08D57">Repository</text>
+  <text x="900" y="126" text-anchor="middle" font-size="11" fill="#555">Spring Data JPA</text>
+
+  <!-- down to DB -->
+  <path d="M900,150 L900,190" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="800" y="190" width="200" height="60" rx="10" fill="#B08D57" opacity="0.08" stroke="#B08D57" stroke-width="2"/>
+  <text x="900" y="215" text-anchor="middle" font-size="13" font-weight="700" fill="#B08D57">PostgreSQL (Neon)</text>
+  <text x="900" y="233" text-anchor="middle" font-size="10" fill="#555">users · services · applications</text>
+
+  <!-- Role branch -->
+  <path d="M310,150 L310,260" stroke="#0F6B4C" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow2)"/>
+
+  <rect x="80" y="270" width="230" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="1.5"/>
+  <text x="195" y="296" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Citizen Routes</text>
+  <text x="195" y="313" text-anchor="middle" font-size="10" fill="#555">/applications, /applications/my</text>
+  <text x="195" y="328" text-anchor="middle" font-size="10" fill="#555">/users/me/**, /citizen/**</text>
+
+  <rect x="330" y="270" width="230" height="70" rx="10" fill="#FFFFFF" stroke="#B08D57" stroke-width="1.5"/>
+  <text x="445" y="296" text-anchor="middle" font-size="13" font-weight="600" fill="#B08D57">Admin Routes</text>
+  <text x="445" y="313" text-anchor="middle" font-size="10" fill="#555">/applications, /applications/{id}/status</text>
+  <text x="445" y="328" text-anchor="middle" font-size="10" fill="#555">/users/**, /admin/**</text>
+
+  <!-- Response path -->
+  <path d="M710,150 L710,395" stroke="#0F6B4C" stroke-width="2" stroke-dasharray="3,3"/>
+  <path d="M710,395 L200,395" stroke="#0F6B4C" stroke-width="2"/>
+  <path d="M200,395 L200,150" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow2)"/>
+  <text x="460" y="412" text-anchor="middle" font-size="11" fill="#0F6B4C">JSON response returned to client (status, reference number, tokens)</text>
+</svg>
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/rocket.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Getting Started</span>
+
+### <img src="https://unpkg.com/lucide-static@latest/icons/container.svg" width="18" style="vertical-align:-3px;" /> <span style="color:#B08D57;">Option A — Docker (recommended)</span>
+
+**1.** Create a root `.env` from `.env.example`:
 
 ```env
 NEON_DB_URL=jdbc:postgresql://YOUR-NEON-HOST/YOUR-DATABASE?sslmode=require&channel_binding=require
@@ -29,20 +333,19 @@ NEON_DB_PASSWORD=YOUR-NEON-PASSWORD
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001
 ```
 
-Start the complete stack from the repository root:
+**2.** Launch the full stack:
 
 ```powershell
 docker compose up --build -d
 ```
 
-Local addresses:
-
-- Frontend: http://localhost:3001
-- Backend API: http://localhost:8080/api/v1
-- Swagger UI: http://localhost:8080/swagger-ui/index.html
-- OpenAPI JSON: http://localhost:8080/v3/api-docs
-
-Useful commands:
+<table width="100%">
+<tr><th style="background:#0F6B4C;color:#fff;">Service</th><th style="background:#0F6B4C;color:#fff;">Address</th></tr>
+<tr><td>Frontend</td><td><code>http://localhost:3001</code></td></tr>
+<tr><td>Backend API</td><td><code>http://localhost:8080/api/v1</code></td></tr>
+<tr><td>Swagger UI</td><td><code>http://localhost:8080/swagger-ui/index.html</code></td></tr>
+<tr><td>OpenAPI JSON</td><td><code>http://localhost:8080/v3/api-docs</code></td></tr>
+</table>
 
 ```powershell
 docker compose ps
@@ -51,71 +354,122 @@ docker compose logs -f frontend
 docker compose down
 ```
 
-The Compose stack contains a multi-stage Spring Boot backend image and a multi-stage Next.js standalone image. Frontend and backend are connected through the `portal` Docker network. Neon remains the database provider; no local PostgreSQL container is required.
+<sub>Frontend and backend talk over the <code>portal</code> Docker network. Neon is the DB provider — no local Postgres container needed.</sub>
 
-### Local Development
+### <img src="https://unpkg.com/lucide-static@latest/icons/terminal.svg" width="18" style="vertical-align:-3px;" /> <span style="color:#B08D57;">Option B — Local Development</span>
 
-Backend:
+<table width="100%">
+<tr>
+<td width="50%" valign="top">
 
+**Backend**
 ```powershell
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Frontend:
+</td>
+<td width="50%" valign="top">
 
+**Frontend**
 ```powershell
 cd frontend
 npm ci
 npm run dev
 ```
 
-The frontend dependencies include `@tanstack/react-query`, `lucide-react`, and `zustand`.
+</td>
+</tr>
+</table>
 
-## Application Workflow
+<sub>Key frontend deps: <code>@tanstack/react-query</code> · <code>zustand</code> · <code>lucide-react</code></sub>
 
-The Resident ID Card application is available at:
+---
 
-```text
-/service/{serviceId}/apply
-```
+## <img src="https://unpkg.com/lucide-static@latest/icons/settings-2.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Environment Variables</span>
 
-The form has three steps:
+<table width="100%">
+<tr><th style="background:#0F6B4C;color:#fff;">Variable</th><th style="background:#0F6B4C;color:#fff;">Used By</th><th style="background:#0F6B4C;color:#fff;">Description</th></tr>
+<tr><td><code>NEON_DB_URL</code></td><td>Backend</td><td>JDBC connection string for the Neon PostgreSQL instance, including <code>sslmode=require</code></td></tr>
+<tr><td><code>NEON_DB_USERNAME</code></td><td>Backend</td><td>Database username for Neon</td></tr>
+<tr><td><code>NEON_DB_PASSWORD</code></td><td>Backend</td><td>Database password for Neon</td></tr>
+<tr><td><code>CORS_ALLOWED_ORIGINS</code></td><td>Backend</td><td>Comma-separated list of origins allowed to call the API (frontend dev/prod URLs)</td></tr>
+<tr><td><code>JWT_SECRET</code></td><td>Backend</td><td>Signing secret for issued JWTs — set a long random value per environment</td></tr>
+<tr><td><code>JWT_EXPIRATION_MS</code></td><td>Backend</td><td>Token lifetime in milliseconds before re-authentication is required</td></tr>
+<tr><td><code>NEXT_PUBLIC_API_BASE_URL</code></td><td>Frontend</td><td>Base URL the Next.js app calls, e.g. <code>http://localhost:8080/api/v1</code></td></tr>
+</table>
 
-1. Personal information: full name, date of birth, gender, national ID, phone, and address.
-2. Documents: select one or more supporting files. The current version stores the selected filenames in `documentUrls`.
-3. Review and submit: inspect the complete form before submitting.
+<sub>Keep real values only in your local <code>.env</code> (git-ignored) — <code>.env.example</code> should hold placeholders only.</sub>
 
-The form includes client-side validation. The backend repeats the important validation rules so requests cannot bypass the browser.
+---
 
-On successful submission, the application receives a unique reference number and starts with `PENDING` status.
+## <img src="https://unpkg.com/lucide-static@latest/icons/file-edit.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Application Workflow</span>
 
-## Document Storage
+<div align="center" style="color:#0F6B4C;"><code>/service/{serviceId}/apply</code></div>
 
-The current development implementation stores document names or references in the `documentUrls` field. It does not store binary files in PostgreSQL.
+<br/>
 
-For production, the recommended design is:
+<table width="100%">
+<tr><th style="background:#B08D57;color:#fff;">Step</th><th style="background:#B08D57;color:#fff;">Name</th><th style="background:#B08D57;color:#fff;">Details</th></tr>
+<tr><td align="center">1</td><td><b>Personal Information</b></td><td>Full name, date of birth, gender, national ID, phone, address</td></tr>
+<tr><td align="center">2</td><td><b>Documents</b></td><td>Select supporting files — filenames stored in <code>documentUrls</code></td></tr>
+<tr><td align="center">3</td><td><b>Review & Submit</b></td><td>Review full form, make corrections, submit</td></tr>
+</table>
 
-1. Upload the file to private object storage such as S3, Supabase Storage, or Cloudinary.
-2. Generate a protected object key or signed URL.
-3. Store the object key or URL in `documentUrls`.
-4. Authorize downloads for the applicant and administrators only.
+- <img src="https://unpkg.com/lucide-static@latest/icons/check.svg" width="14" style="vertical-align:-2px;"/> Client-side validation runs in the browser
+- <img src="https://unpkg.com/lucide-static@latest/icons/check.svg" width="14" style="vertical-align:-2px;"/> The backend **re-validates** the same rules — requests can't bypass the UI
+- <img src="https://unpkg.com/lucide-static@latest/icons/ticket.svg" width="14" style="vertical-align:-2px;"/> On success the citizen gets a **unique reference number**; status starts as `PENDING`
 
-This keeps database records small and allows document access to be controlled independently.
+---
 
-## Database Schema
+## <img src="https://unpkg.com/lucide-static@latest/icons/wifi-off.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Offline Behavior & PWA</span>
 
-Hibernate uses `spring.jpa.hibernate.ddl-auto=update` to create or update the entity tables:
+<table width="100%">
+<tr><th style="background:#0F6B4C;color:#fff;">Capability</th><th style="background:#0F6B4C;color:#fff;">Offline?</th></tr>
+<tr><td>Open the application</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
+<tr><td>View cached service info</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
+<tr><td>Open a saved application draft</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
+<tr><td>Continue editing the form</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
+<tr><td>Save changes locally (IndexedDB)</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
+<tr><td>Submit the application</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/x-circle.svg" width="16"/> <sub>connection required — clearly messaged</sub></td></tr>
+</table>
 
-- `users`
-- `government_services`
-- `applications`
+**<img src="https://unpkg.com/lucide-static@latest/icons/smartphone.svg" width="16" style="vertical-align:-3px;"/> PWA essentials**
+- Web App Manifest
+- Service Worker caching the app shell + key routes
+- Installable on mobile — no app store needed
+- Offline draft autosave via IndexedDB, restored automatically on reopen
 
-The `applications` table links each application to one user and one government service. A database unique constraint on `(user_id, service_id)` prevents a citizen from applying for the same service more than once.
+---
 
-`DataInitializer` adds two sample government services when they are missing. It does not create users or applications.
+## <img src="https://unpkg.com/lucide-static@latest/icons/folder.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Document Storage</span>
 
-Useful Neon queries:
+The current build stores document **names/references** — not binary files — in `documentUrls` (no BLOBs in PostgreSQL).
+
+<table width="100%"><tr><td style="background:#F5F3EE;border-left:6px solid #B08D57;padding:14px;">
+
+<img src="https://unpkg.com/lucide-static@latest/icons/factory.svg" width="16" style="vertical-align:-3px;"/> **Recommended production design**
+
+1. Upload the file to private object storage (S3 · Supabase Storage · Cloudinary)
+2. Generate a protected object key or signed URL
+3. Store the key/URL in `documentUrls`
+4. Authorize downloads for the applicant + administrators only
+
+Keeps DB records small and lets document access be controlled independently.
+
+</td></tr></table>
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/database.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Database Schema</span>
+
+Hibernate manages schema via `spring.jpa.hibernate.ddl-auto=update`:
+
+`users` · `government_services` · `applications`
+
+<img src="https://unpkg.com/lucide-static@latest/icons/lock.svg" width="14" style="vertical-align:-2px;"/> A **unique constraint on `(user_id, service_id)`** on `applications` stops a citizen applying twice for the same service.
+
+`DataInitializer` seeds two sample services when missing — it does **not** create users or applications.
 
 ```sql
 SELECT * FROM users;
@@ -123,108 +477,356 @@ SELECT * FROM government_services;
 SELECT * FROM applications;
 ```
 
-## Authentication and Authorization
+---
 
-Authentication is stateless. Register or log in to receive a JWT, then send it on protected requests:
+## <img src="https://unpkg.com/lucide-static@latest/icons/table.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Data Model</span>
+
+### <span style="color:#B08D57;">users</span>
+
+<table width="100%">
+<tr><th style="background:#B08D57;color:#fff;">Field</th><th style="background:#B08D57;color:#fff;">Type</th><th style="background:#B08D57;color:#fff;">Notes</th></tr>
+<tr><td><code>id</code></td><td>Long</td><td>Primary key</td></tr>
+<tr><td><code>fullName</code></td><td>String</td><td>Required</td></tr>
+<tr><td><code>email</code></td><td>String</td><td>Unique, used for login</td></tr>
+<tr><td><code>phone</code></td><td>String</td><td>Optional contact number</td></tr>
+<tr><td><code>password</code></td><td>String</td><td>Hashed, never returned by the API</td></tr>
+<tr><td><code>role</code></td><td>Enum</td><td><code>CITIZEN</code> or <code>ADMIN</code></td></tr>
+</table>
+
+### <span style="color:#B08D57;">government_services</span>
+
+<table width="100%">
+<tr><th style="background:#B08D57;color:#fff;">Field</th><th style="background:#B08D57;color:#fff;">Type</th><th style="background:#B08D57;color:#fff;">Notes</th></tr>
+<tr><td><code>id</code></td><td>Long</td><td>Primary key</td></tr>
+<tr><td><code>name</code></td><td>String</td><td>e.g. "New Resident ID Card"</td></tr>
+<tr><td><code>description</code></td><td>String</td><td>Shown in the catalog</td></tr>
+<tr><td><code>requiredDocuments</code></td><td>String</td><td>List of documents citizens must reference</td></tr>
+<tr><td><code>processingTime</code></td><td>String</td><td>Estimated turnaround shown to citizens</td></tr>
+<tr><td><code>active</code></td><td>Boolean</td><td>Controls catalog visibility</td></tr>
+</table>
+
+### <span style="color:#B08D57;">applications</span>
+
+<table width="100%">
+<tr><th style="background:#B08D57;color:#fff;">Field</th><th style="background:#B08D57;color:#fff;">Type</th><th style="background:#B08D57;color:#fff;">Notes</th></tr>
+<tr><td><code>id</code></td><td>Long</td><td>Primary key</td></tr>
+<tr><td><code>referenceNumber</code></td><td>String</td><td>Unique, generated on submission</td></tr>
+<tr><td><code>userId</code></td><td>Long</td><td>FK → <code>users.id</code></td></tr>
+<tr><td><code>serviceId</code></td><td>Long</td><td>FK → <code>government_services.id</code></td></tr>
+<tr><td><code>fullName</code>, <code>dateOfBirth</code>, <code>gender</code>, <code>nationalId</code>, <code>phone</code>, <code>address</code></td><td>—</td><td>Step 1 form fields</td></tr>
+<tr><td><code>documentUrls</code></td><td>String</td><td>Step 2 — filenames/references (object keys in production)</td></tr>
+<tr><td><code>message</code></td><td>String</td><td>Optional note from the applicant</td></tr>
+<tr><td><code>status</code></td><td>Enum</td><td><code>PENDING → UNDER_REVIEW → APPROVED → COMPLETED</code></td></tr>
+<tr><td><code>submittedAt</code></td><td>Timestamp</td><td>Set on creation</td></tr>
+</table>
+
+<sub><code>(user_id, service_id)</code> carries a unique constraint — one application per citizen per service.</sub>
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/key.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Authentication & Authorization</span>
+
+Stateless **JWT** auth:
 
 ```http
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
-Registration always creates a `CITIZEN` account. An administrator must be provisioned through a controlled administrative process or database update.
+- Registration always creates a `CITIZEN` account
+- Admins are provisioned via a controlled admin process / DB update
+- The JWT filter reads the **current role from the database** — a role change takes effect immediately, even for an already-issued token
 
-The JWT filter validates the token and reads the current role from the database. This means a role change takes effect without requiring an old token to be trusted with stale role information.
+<table width="100%">
+<tr><th style="background:#0F6B4C;color:#fff;">Access</th><th style="background:#0F6B4C;color:#fff;">Routes</th></tr>
+<tr><td><img src="https://unpkg.com/lucide-static@latest/icons/globe.svg" width="14" style="vertical-align:-2px;"/> <b>Public</b></td><td><code>POST /auth/register</code> · <code>POST /auth/login</code> · <code>GET /services</code> · <code>GET /services/**</code> · Swagger/OpenAPI docs</td></tr>
+<tr><td><img src="https://unpkg.com/lucide-static@latest/icons/user.svg" width="14" style="vertical-align:-2px;"/> <b>Citizen</b></td><td><code>POST /applications</code> · <code>GET /applications/my</code> · <code>GET /applications/my/{id}</code> · <code>/users/me/**</code> · <code>/citizen/**</code></td></tr>
+<tr><td><img src="https://unpkg.com/lucide-static@latest/icons/shield-check.svg" width="14" style="vertical-align:-2px;"/> <b>Administrator</b></td><td><code>GET /applications</code> · <code>GET /applications/{id}</code> · <code>PATCH /applications/{id}/status</code> · service CRUD · <code>/users/**</code> · <code>/admin/**</code></td></tr>
+</table>
 
-Public routes:
+---
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/login`
-- `GET /api/v1/services`
-- `GET /api/v1/services/**`
-- Swagger and OpenAPI documentation routes.
+## <img src="https://unpkg.com/lucide-static@latest/icons/plug.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">API Reference</span>
 
-Citizen routes:
+<sub>Base URL: <code>/api/v1</code></sub>
 
-- `POST /api/v1/applications`
-- `GET /api/v1/applications/my`
-- `GET /api/v1/applications/my/{id}`
-- `/api/v1/users/me/**`
-- `/api/v1/citizen/**`
-
-Administrator routes:
-
-- `GET /api/v1/applications`
-- `GET /api/v1/applications/{id}`
-- `PATCH /api/v1/applications/{id}/status`
-- Service create, update, activate, and delete routes.
-- `/api/v1/users/**`
-- `/api/v1/admin/**`
-
-## API Reference
-
-### Authentication
-
-```text
-POST /api/v1/auth/register
-POST /api/v1/auth/login
+### <img src="https://unpkg.com/lucide-static@latest/icons/key.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Authentication</span>
+```
+POST /auth/register
+POST /auth/login
 ```
 
-### Government Services
-
-```text
-GET    /api/v1/services
-GET    /api/v1/services/active
-GET    /api/v1/services/inactive
-GET    /api/v1/services/{id}
-POST   /api/v1/services
-PUT    /api/v1/services/{id}
-DELETE /api/v1/services/{id}
-DELETE /api/v1/services/{id}/permanent
-PATCH  /api/v1/services/{id}/activate
+### <img src="https://unpkg.com/lucide-static@latest/icons/folder-open.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Government Services</span>
+```
+GET    /services
+GET    /services/active
+GET    /services/inactive
+GET    /services/{id}
+POST   /services                    [ADMIN]
+PUT    /services/{id}                [ADMIN]
+DELETE /services/{id}                [ADMIN]
+DELETE /services/{id}/permanent      [ADMIN]
+PATCH  /services/{id}/activate       [ADMIN]
 ```
 
-Service mutations require `ADMIN`. Service GET routes are public.
-
-### Applications
-
-```text
-POST  /api/v1/applications
-GET   /api/v1/applications/my
-GET   /api/v1/applications/my/{id}
-GET   /api/v1/applications
-GET   /api/v1/applications/{id}
-PATCH /api/v1/applications/{id}/status?status=APPROVED
+### <img src="https://unpkg.com/lucide-static@latest/icons/send.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Applications</span>
+```
+POST  /applications                              [CITIZEN]
+GET   /applications/my                            [CITIZEN]
+GET   /applications/my/{id}                        [CITIZEN]
+GET   /applications                                [ADMIN]
+GET   /applications/{id}                           [ADMIN]
+PATCH /applications/{id}/status?status=APPROVED    [ADMIN]
 ```
 
-The first three application routes are citizen-owned routes. The last three are administrator routes.
-
-### Users
-
-```text
-GET    /api/v1/users/me
-DELETE /api/v1/users/me
-PUT    /api/v1/users/me/change-password
-GET    /api/v1/users
-GET    /api/v1/users/{id}
-PATCH  /api/v1/users/{id}/role?role=ADMIN
-DELETE /api/v1/users/{id}
-GET    /api/v1/users/search?email=user@example.com
-GET    /api/v1/users/role/{role}
-GET    /api/v1/users/exists?email=user@example.com
+### <img src="https://unpkg.com/lucide-static@latest/icons/users.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Users</span>
+```
+GET    /users/me
+DELETE /users/me
+PUT    /users/me/change-password
+GET    /users                            [ADMIN]
+GET    /users/{id}                       [ADMIN]
+PATCH  /users/{id}/role?role=ADMIN       [ADMIN]
+DELETE /users/{id}                       [ADMIN]
+GET    /users/search?email=user@example.com   [ADMIN]
+GET    /users/role/{role}                [ADMIN]
+GET    /users/exists?email=user@example.com   [ADMIN]
 ```
 
-Current-user routes require a logged-in user. Administrative user-management routes require `ADMIN`.
+---
 
-## Postman Examples
+## <img src="https://unpkg.com/lucide-static@latest/icons/alert-triangle.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Error Handling</span>
 
-Register:
+The API returns a consistent JSON error shape for handled exceptions:
+
+```json
+{
+  "timestamp": "2026-08-31T10:15:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "nationalId is required",
+  "path": "/api/v1/applications"
+}
+```
+
+<table width="100%">
+<tr><th style="background:#0F6B4C;color:#fff;">Status</th><th style="background:#0F6B4C;color:#fff;">Meaning</th></tr>
+<tr><td><code>400</code></td><td>Validation failure — check the message field for the offending field</td></tr>
+<tr><td><code>401</code></td><td>Missing or invalid JWT</td></tr>
+<tr><td><code>403</code></td><td>Valid JWT but insufficient role (e.g. citizen calling an admin route)</td></tr>
+<tr><td><code>404</code></td><td>Resource not found (unknown service/application/user id)</td></tr>
+<tr><td><code>409</code></td><td>Conflict — e.g. duplicate application for the same <code>(user_id, service_id)</code></td></tr>
+<tr><td><code>500</code></td><td>Unexpected server error — check backend logs</td></tr>
+</table>
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/flask-conical.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Postman Test Collection</span>
+
+A ready-to-import collection is embedded below — copy the JSON block into a file named `resident-id-portal.postman_collection.json` and import it into Postman.
+
+<details>
+<summary><b style="color:#B08D57;">Show Postman collection JSON</b></summary>
+
+```json
+{
+  "info": {
+    "name": "Resident ID Portal API",
+    "description": "Test flow for the Government eService Resident ID Portal — register, log in, browse services, submit an application, and track/administer it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "citizenToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "serviceId", "value": "1" },
+    { "key": "applicationId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register Citizen",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test Citizen\",\n  \"email\": \"citizen@example.com\",\n  \"phone\": \"5551234567\",\n  \"password\": \"Password123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Citizen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('citizenToken', json.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"citizen@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('adminToken', json.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"AdminPass123!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Services",
+      "item": [
+        {
+          "name": "List Active Services",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services/active"
+          }
+        },
+        {
+          "name": "Get Service by Id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services/{{serviceId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Applications (Citizen)",
+      "item": [
+        {
+          "name": "Submit Resident ID Application",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('applicationId', json.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{citizenToken}}" }
+            ],
+            "url": "{{baseUrl}}/applications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceId}},\n  \"fullName\": \"Test Citizen\",\n  \"dateOfBirth\": \"1990-01-15\",\n  \"gender\": \"OTHER\",\n  \"nationalId\": \"RID123456\",\n  \"phone\": \"5551234567\",\n  \"address\": \"1 Government Street\",\n  \"documentUrls\": \"national-id.pdf,proof-of-address.pdf\",\n  \"message\": \"Resident ID application\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List My Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/applications/my"
+          }
+        },
+        {
+          "name": "Get My Application by Id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/applications/my/{{applicationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Applications (Admin)",
+      "item": [
+        {
+          "name": "List All Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/applications"
+          }
+        },
+        {
+          "name": "Update Application Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/status?status=UNDER_REVIEW"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+### <span style="color:#B08D57;">Import</span>
+
+1. Open Postman → **Import** → select `resident-id-portal.postman_collection.json`
+2. Confirm the collection variable `baseUrl` matches your environment (`http://localhost:8080/api/v1` by default)
+3. Run folder **1. Auth → Login Citizen / Login Admin** first — the collection auto-captures `citizenToken` and `adminToken` into variables via a test script
+
+### <span style="color:#B08D57;">Suggested run order</span>
+
+<table width="100%">
+<tr><th style="background:#B08D57;color:#fff;">Order</th><th style="background:#B08D57;color:#fff;">Request</th><th style="background:#B08D57;color:#fff;">Verifies</th></tr>
+<tr><td align="center">1</td><td>Register Citizen</td><td>Account creation, default <code>CITIZEN</code> role</td></tr>
+<tr><td align="center">2</td><td>Login Citizen</td><td>JWT issuance · token saved to <code>{{citizenToken}}</code></td></tr>
+<tr><td align="center">3</td><td>List Active Services</td><td>Public catalog endpoint</td></tr>
+<tr><td align="center">4</td><td>Submit Resident ID Application</td><td>Validation, reference number, <code>PENDING</code> status</td></tr>
+<tr><td align="center">5</td><td>List My Applications</td><td>Citizen-scoped tracking view</td></tr>
+<tr><td align="center">6</td><td>Login Admin</td><td>Admin JWT saved to <code>{{adminToken}}</code></td></tr>
+<tr><td align="center">7</td><td>List All Applications</td><td>Admin-only visibility across citizens</td></tr>
+<tr><td align="center">8</td><td>Update Application Status</td><td>Status transition, e.g. <code>UNDER_REVIEW</code></td></tr>
+</table>
+
+### <span style="color:#B08D57;">Manual examples</span> (same requests, inline)
+
+<details open>
+<summary><b style="color:#B08D57;">Register</b></summary>
 
 ```http
 POST http://localhost:8080/api/v1/auth/register
 Content-Type: application/json
-```
 
-```json
 {
   "fullName": "Test Citizen",
   "email": "citizen@example.com",
@@ -232,32 +834,31 @@ Content-Type: application/json
   "password": "Password123!"
 }
 ```
+</details>
 
-Login:
+<details open>
+<summary><b style="color:#B08D57;">Login</b></summary>
 
 ```http
 POST http://localhost:8080/api/v1/auth/login
 Content-Type: application/json
-```
 
-```json
 {
   "email": "citizen@example.com",
   "password": "Password123!"
 }
 ```
+> Copy the returned `token` → set **Authorization → Bearer Token** for protected requests.
+</details>
 
-Copy the returned `token` and choose **Authorization > Bearer Token** in Postman for protected requests.
-
-Submit an application:
+<details open>
+<summary><b style="color:#B08D57;">Submit an Application</b></summary>
 
 ```http
 POST http://localhost:8080/api/v1/applications
 Authorization: Bearer YOUR_CITIZEN_TOKEN
 Content-Type: application/json
-```
 
-```json
 {
   "serviceId": 1,
   "fullName": "Test Citizen",
@@ -270,25 +871,35 @@ Content-Type: application/json
   "message": "Resident ID application"
 }
 ```
+</details>
 
-Review all applicants as an administrator:
+<details>
+<summary><b style="color:#B08D57;">Review Applications (Admin)</b></summary>
 
 ```http
 GET http://localhost:8080/api/v1/applications
 Authorization: Bearer YOUR_ADMIN_TOKEN
 ```
+</details>
 
-Update an application status:
+<details>
+<summary><b style="color:#B08D57;">Update Application Status (Admin)</b></summary>
 
 ```http
 PATCH http://localhost:8080/api/v1/applications/1/status?status=UNDER_REVIEW
 Authorization: Bearer YOUR_ADMIN_TOKEN
 ```
+</details>
 
-## Frontend Pages
+---
 
-Citizen pages:
+## <img src="https://unpkg.com/lucide-static@latest/icons/monitor.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Frontend Pages</span>
 
+<table width="100%">
+<tr>
+<td width="50%" valign="top" style="background:#F5F3EE;padding:14px;border-radius:6px;">
+
+### <img src="https://unpkg.com/lucide-static@latest/icons/user.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#0F6B4C;">Citizen</span>
 - `/dashboard/citizen`
 - `/services`
 - `/service/{id}/apply`
@@ -296,39 +907,66 @@ Citizen pages:
 - `/citizen/applications/{id}`
 - `/citizen/profile`
 
-Administrator pages:
+</td>
+<td width="50%" valign="top" style="background:#F5F3EE;padding:14px;border-radius:6px;">
 
+### <img src="https://unpkg.com/lucide-static@latest/icons/shield-check.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Administrator</span>
 - `/dashboard/admin`
 - `/dashboard/admin/applications`
 - `/dashboard/admin/applications/{id}`
 - `/dashboard/admin/users`
 - `/dashboard/admin/settings`
 
-The desktop sidebar is shared across the dashboard pages and remains visible on application, user, settings, service, profile, and application-detail pages.
+</td>
+</tr>
+</table>
 
-## Validation
+<sub>The desktop sidebar is shared across dashboard pages and stays visible on application, user, settings, service, profile, and application-detail pages.</sub>
 
-Frontend build:
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Validation & Testing</span>
 
 ```powershell
+# Frontend
 cd frontend
 npm run build
-```
 
-Backend package:
-
-```powershell
+# Backend
 cd backend
 .\mvnw.cmd clean package -DskipTests
-```
 
-Docker validation:
-
-```powershell
+# Docker
 docker compose build
 ```
 
-## Project Structure
+**Functional coverage**
+
+- [ ] Registration  · [ ] Login  · [ ] JWT authentication
+- [ ] Service listing  · [ ] Application form (all 3 steps)
+- [ ] Offline draft saving  · [ ] Draft restoration
+- [ ] Offline application loading  · [ ] Application submission
+- [ ] Application tracking  · [ ] Mobile responsiveness
+- [ ] Postman collection run (all 8 requests, see above)
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/wrench.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Troubleshooting</span>
+
+<table width="100%">
+<tr><th style="background:#B08D57;color:#fff;">Symptom</th><th style="background:#B08D57;color:#fff;">Likely Cause</th><th style="background:#B08D57;color:#fff;">Fix</th></tr>
+<tr><td>Backend fails to connect to DB</td><td>Wrong/expired Neon credentials or missing <code>sslmode=require</code></td><td>Re-check <code>.env</code> against the Neon dashboard connection string</td></tr>
+<tr><td><code>401 Unauthorized</code> on every request</td><td>Missing/expired JWT, or clock skew</td><td>Log in again and resend the fresh <code>Bearer</code> token</td></tr>
+<tr><td><code>403 Forbidden</code> on admin routes</td><td>Account role is still <code>CITIZEN</code></td><td>Promote via <code>PATCH /users/{id}/role?role=ADMIN</code> using an existing admin, or update the DB directly</td></tr>
+<tr><td>CORS errors in the browser console</td><td>Frontend origin missing from <code>CORS_ALLOWED_ORIGINS</code></td><td>Add the exact origin (protocol + host + port) and restart the backend</td></tr>
+<tr><td>Draft not restoring after refresh</td><td>Service Worker not registered, or IndexedDB blocked (private/incognito mode)</td><td>Check DevTools → Application → Service Workers, and avoid private browsing for testing</td></tr>
+<tr><td>Submit button does nothing while offline</td><td>Expected behavior</td><td>The app should show a "connection required" message — reconnect and retry</td></tr>
+<tr><td>PWA install prompt never appears</td><td>Manifest not served, or HTTPS missing in production</td><td>Verify <code>manifest.json</code> is reachable and the app is served over HTTPS (or <code>localhost</code>)</td></tr>
+</table>
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/folder-tree.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Project Structure</span>
 
 ```text
 .
@@ -340,7 +978,7 @@ docker compose build
 │       ├── controller/      # REST endpoints
 │       ├── dto/             # Request and response models
 │       ├── entity/          # JPA entities and enums
-│       ├── exception/        # API error handling
+│       ├── exception/       # API error handling
 │       ├── repository/      # Spring Data repositories
 │       ├── security/        # JWT authentication filter
 │       └── service/         # Application and business services
@@ -354,10 +992,52 @@ docker compose build
 └── README.md
 ```
 
-## Security Notes
+---
 
-- Keep `.env` out of source control.
-- Rotate Neon credentials if they have ever been exposed.
-- Use private object storage for production documents.
-- Use HTTPS and a strong external secret-management strategy in production.
-- Review and enable database Row Level Security when database-level row policies are required.
+## <img src="https://unpkg.com/lucide-static@latest/icons/shield.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Security Notes</span>
+
+- Keep `.env` out of source control
+- Rotate Neon credentials if ever exposed
+- Use private object storage for production documents
+- Use HTTPS + strong external secret management in production
+- Review and enable database Row Level Security when needed
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/map.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Roadmap</span>
+
+- [ ] Additional government services beyond the Resident ID Card
+- [ ] Real file uploads to private object storage (S3 / Supabase / Cloudinary) replacing filename-only <code>documentUrls</code>
+- [ ] Email/SMS notifications on status change
+- [ ] Admin analytics dashboard (applications by status, processing time)
+- [ ] Refresh tokens / silent re-authentication
+- [ ] Automated CI pipeline (build, test, Docker image publish)
+
+---
+
+## <img src="https://unpkg.com/lucide-static@latest/icons/flag.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Expected Result Checklist</span>
+
+- [ ] Register an account
+- [ ] Log in securely
+- [ ] View available services
+- [ ] Select the Resident ID Card service
+- [ ] Fill in the application form
+- [ ] Progress saved automatically
+- [ ] Continue working offline
+- [ ] Reopen the application & restore the saved draft
+- [ ] Submit once back online
+- [ ] Receive an application reference number
+- [ ] Track the application status
+- [ ] Install the application as a PWA on mobile
+
+<br/>
+
+<div align="center">
+
+<img src="https://img.shields.io/badge/Demonstrates-Next.js%20·%20Spring%20Boot%20·%20PostgreSQL%20·%20JWT%20·%20PWA%20·%20Docker-0F6B4C?style=for-the-badge&labelColor=1a1a1a" />
+
+<br/><br/>
+
+<sub style="color:#B08D57;">OTECH Engineering — Practical Assignment</sub>
+
+</div>
