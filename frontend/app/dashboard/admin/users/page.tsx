@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import {
   Loader2,
   Trash2,
@@ -32,7 +32,6 @@ import {
   Smartphone,
   Home,
   MailCheck,
-  PhoneCheck,
   Lock,
   Archive,
 } from "lucide-react";
@@ -227,7 +226,7 @@ function ViewDetailsModal({
   if (!isOpen || !user) return null;
 
   const getStatusConfig = (status: string) => {
-    const configs: Record<string, { bg: string; color: string; label: string; icon: JSX.Element; textColor: string }> =
+    const configs: Record<string, { bg: string; color: string; label: string; icon: ReactElement; textColor: string }> =
       {
         ACTIVE: {
           bg: "bg-green-100",

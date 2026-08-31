@@ -178,7 +178,7 @@ export default function ApplicationFormPage() {
 
   const configuredSteps = service?.steps || [];
   const hasReviewStep = configuredSteps.some((formStep) =>
-    formStep.title.toLowerCase().includes("review"),
+    formStep.title?.toLowerCase().includes("review"),
   );
   const formSteps =
     configuredSteps.length > 0

@@ -1,4 +1,5 @@
-const API_BASE_URL = "http://localhost:8080/api/v1";
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080/api/v1";
 
 interface ApiRequestInit extends RequestInit {
   timeout?: number;
@@ -19,7 +20,7 @@ export const api = async <T>(
 
   const headers: Record<string, string> = {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(options?.headers as Record<string, string> || {}),
+    ...((options?.headers as Record<string, string>) || {}),
   };
 
   if (!isFormData) {
@@ -70,7 +71,8 @@ export const api = async <T>(
           error?: string;
           detail?: string;
         };
-        message = errorData.message || errorData.error || errorData.detail || message;
+        message =
+          errorData.message || errorData.error || errorData.detail || message;
       }
 
       if (typeof responseData === "string" && responseData.trim()) {
@@ -89,7 +91,9 @@ export const api = async <T>(
     }
 
     if (error instanceof TypeError) {
-      throw new Error("Unable to connect to the server. Please check your internet connection.");
+      throw new Error(
+        "Unable to connect to the server. Please check your internet connection.",
+      );
     }
 
     if (error instanceof Error) {

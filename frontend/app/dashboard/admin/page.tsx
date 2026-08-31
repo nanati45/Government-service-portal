@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect, useMemo } from "react";
+import { Suspense, useState, useEffect, useMemo } from "react";
 import { useUserStore } from "@/services/user/store/user.store";
 import {
   useGetAllGovernmentServices,
@@ -138,7 +138,7 @@ const recentActivity = [
   },
 ];
 
-export default function AdminDashboardPage() {
+function AdminDashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const user = useUserStore((state) => state.user);
@@ -214,18 +214,21 @@ export default function AdminDashboardPage() {
     const { name, value, type } = e.target;
     const checked = (e.target as HTMLInputElement).checked;
 
-    setFieldForm((prev) => ({
+    setFieldForm((prev: ServiceFieldRequest) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
   };
 
   const handleOptionsChange = (options: ServiceFieldRequest["options"]) => {
-    setFieldForm((prev) => ({ ...prev, options }));
+    setFieldForm((prev: ServiceFieldRequest) => ({ ...prev, options }));
   };
 
   const handleValidationConfigChange = (validationConfig: string) => {
-    setFieldForm((prev) => ({ ...prev, validationConfig }));
+    setFieldForm((prev: ServiceFieldRequest) => ({
+      ...prev,
+      validationConfig,
+    }));
   };
 
   const validateServiceForm = (): string | null => {
@@ -233,7 +236,9 @@ export default function AdminDashboardPage() {
     if (!form.description.trim()) return "Service description is required.";
     if (form.steps.length === 0) return "Add at least one form step.";
 
-    const fieldKeys = form.steps.flatMap((step) => step.fields.map((field) => field.fieldKey));
+    const fieldKeys = form.steps.flatMap((step) =>
+      step.fields.map((field) => field.fieldKey),
+    );
     const duplicates = fieldKeys.filter(
       (key, index) => key && fieldKeys.indexOf(key) !== index,
     );
@@ -249,7 +254,8 @@ export default function AdminDashboardPage() {
 
         if (
           (field.fieldType === "SELECT" || field.fieldType === "RADIO") &&
-          field.options.filter((option) => option.label.trim()).length === 0
+          (!field.options ||
+            field.options.filter((option) => option.label.trim()).length === 0)
         ) {
           return `"${field.fieldName}" needs at least one option.`;
         }
@@ -269,7 +275,9 @@ export default function AdminDashboardPage() {
       return "Add at least one option for select or radio fields.";
     }
 
-    const existingKeys = form.steps.flatMap((step) => step.fields.map((field) => field.fieldKey));
+    const existingKeys = form.steps.flatMap((step) =>
+      step.fields.map((field) => field.fieldKey),
+    );
     const nextKey =
       fieldForm.fieldKey ||
       fieldForm.fieldName.trim().toLowerCase().replace(/\s+/g, "_");
@@ -277,7 +285,8 @@ export default function AdminDashboardPage() {
     if (
       existingKeys.includes(nextKey) &&
       (editingFieldIndex === null ||
-        form.steps[activeStepIndex]?.fields[editingFieldIndex]?.fieldKey !== nextKey)
+        form.steps[activeStepIndex]?.fields[editingFieldIndex]?.fieldKey !==
+          nextKey)
     ) {
       return `Field key "${nextKey}" is already used in this service.`;
     }
@@ -286,7 +295,7 @@ export default function AdminDashboardPage() {
   };
 
   const addStep = () => {
-    setForm((prev) => ({
+    setForm((prev: GovernmentServiceRequest) => ({
       ...prev,
       steps: [
         ...prev.steps,
@@ -317,7 +326,7 @@ export default function AdminDashboardPage() {
   };
 
   const updateStep = (index: number, patch: Partial<FormStepRequest>) => {
-    setForm((prev) => ({
+    setForm((prev: GovernmentServiceRequest) => ({
       ...prev,
       steps: prev.steps.map((step, stepIndex) =>
         stepIndex === index ? { ...step, ...patch } : step,
@@ -327,7 +336,7 @@ export default function AdminDashboardPage() {
 
   const removeStep = (index: number) => {
     if (form.steps.length <= 1) return;
-    setForm((prev) => ({
+    setForm((prev: GovernmentServiceRequest) => ({
       ...prev,
       steps: prev.steps
         .filter((_, stepIndex) => stepIndex !== index)
@@ -354,7 +363,7 @@ export default function AdminDashboardPage() {
       displayOrder: (form.steps[activeStepIndex]?.fields.length || 0) + 1,
     };
 
-    setForm((prev) => ({
+    setForm((prev: GovernmentServiceRequest) => ({
       ...prev,
       steps: prev.steps.map((step, index) =>
         index === activeStepIndex
@@ -386,7 +395,7 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    setForm((prev) => {
+    setForm((prev: GovernmentServiceRequest) => {
       const updatedFields = [...(prev.steps[activeStepIndex]?.fields || [])];
       updatedFields[editingFieldIndex] = {
         ...fieldForm,
@@ -425,7 +434,7 @@ export default function AdminDashboardPage() {
       fieldName: field.fieldName,
       fieldType: field.fieldType,
       required: field.required,
-      options: field.options,
+      options: field.options || [],
       fieldKey: field.fieldKey,
       label: field.label,
       helpText: field.helpText || "",
@@ -436,7 +445,7 @@ export default function AdminDashboardPage() {
   };
 
   const removeField = (index: number) => {
-    setForm((prev) => ({
+    setForm((prev: GovernmentServiceRequest) => ({
       ...prev,
       steps: prev.steps.map((step, stepIndex) =>
         stepIndex === activeStepIndex
@@ -1666,7 +1675,7 @@ function ServiceFormModal({
                 <FormField
                   label="Step title"
                   name="stepTitle"
-                  value={activeStep.title}
+                  value={activeStep.title || ""}
                   onChange={(event) =>
                     onUpdateStep(activeStepIndex, { title: event.target.value })
                   }
@@ -1677,7 +1686,7 @@ function ServiceFormModal({
                 <FormField
                   label="Step description"
                   name="stepDescription"
-                  value={activeStep.description}
+                  value={activeStep.description || ""}
                   onChange={(event) =>
                     onUpdateStep(activeStepIndex, {
                       description: event.target.value,
@@ -1859,7 +1868,7 @@ function ServiceFormModal({
                 <FormField
                   label="Stable field key"
                   name="fieldKey"
-                  value={fieldForm.fieldKey}
+                  value={fieldForm.fieldKey || ""}
                   onChange={
                     onFieldChange as (
                       e: React.ChangeEvent<HTMLInputElement>,
@@ -1872,7 +1881,7 @@ function ServiceFormModal({
                 <FormField
                   label="Citizen-facing label"
                   name="label"
-                  value={fieldForm.label}
+                  value={fieldForm.label || ""}
                   onChange={
                     onFieldChange as (
                       e: React.ChangeEvent<HTMLInputElement>,
@@ -1942,7 +1951,7 @@ function ServiceFormModal({
                 <FormField
                   label="Help text"
                   name="helpText"
-                  value={fieldForm.helpText}
+                  value={fieldForm.helpText || ""}
                   onChange={
                     onFieldChange as (
                       e: React.ChangeEvent<HTMLInputElement>,
@@ -1953,9 +1962,9 @@ function ServiceFormModal({
                   required={false}
                 />
                 <ValidationRuleEditor
-                  value={fieldForm.validationConfig}
+                  value={fieldForm.validationConfig || "{}"}
                   onChange={onValidationConfigChange}
-                  fieldType={fieldForm.fieldType}
+                  fieldType={fieldForm.fieldType as ServiceFieldType}
                   disabled={isPending}
                 />
               </div>
@@ -2411,5 +2420,22 @@ function ConfirmModal({
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="flex min-h-screen items-center justify-center"
+          style={{ backgroundColor: "#F9FAFB" }}
+        >
+          <Loader2 size={28} className="animate-spin" style={{ color: "#16A34A" }} />
+        </div>
+      }
+    >
+      <AdminDashboardContent />
+    </Suspense>
   );
 }

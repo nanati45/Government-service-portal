@@ -51,7 +51,7 @@ export default function ApplicationReviewSummary({
   isOnline,
 }: ApplicationReviewSummaryProps) {
   const reviewSteps = steps.filter(
-    (step) => !step.title.toLowerCase().includes("review"),
+    (step) => !step.title?.toLowerCase().includes("review"),
   );
 
   return (

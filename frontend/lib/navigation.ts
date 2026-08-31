@@ -1,7 +1,5 @@
-import type { UserRole } from "@/services/user/types/user.types";
-
 type AuthUser = {
-  role: UserRole;
+  role: string;
 } | null;
 
 export function getDashboardHref(user: AuthUser): string {
