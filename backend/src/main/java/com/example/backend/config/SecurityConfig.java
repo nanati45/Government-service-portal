@@ -15,21 +15,29 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import org.springframework.web.cors.CorsConfigurationSource;
+
 @Configuration
 public class SecurityConfig {
 
         private final JwtAuthenticationFilter jwtAuthenticationFilter;
+        private final CorsConfigurationSource corsConfigurationSource; // 1. Add this field
 
-        public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+        // 2. Inject CorsConfigurationSource via constructor
+        public SecurityConfig(
+                JwtAuthenticationFilter jwtAuthenticationFilter,
+                CorsConfigurationSource corsConfigurationSource
+        ) {
                 this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+                this.corsConfigurationSource = corsConfigurationSource;
         }
 
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
                 http
-                                .cors(cors -> {
-                                })
+                                // 3. Pass your corsConfigurationSource here!
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                                 .csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
