@@ -5,8 +5,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Entity
-@Table(name = "applications", uniqueConstraints = @UniqueConstraint(name = "uk_application_user_service", columnNames = {
-        "user_id", "service_id" }))
+@Table(name = "applications")
 public class Application {
 
     @Id

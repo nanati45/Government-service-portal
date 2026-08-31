@@ -37,6 +37,7 @@ import {
   FileUp,
 } from "lucide-react";
 import { useApplications, useCancelMyApplication, useUpdateMyApplication } from "@/services/application/hooks/useApplications";
+import ApplicationFormDataView from "@/components/application/ApplicationFormDataView";
 import {
   getStatusLabel,
   getFullNameFromFormData,
@@ -694,102 +695,8 @@ export default function CitizenApplicationsPage() {
                 </div>
               )}
 
-              <div className="grid gap-5 lg:grid-cols-2">
-                <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                    <User size={13} className="inline mr-1.5" style={{ color: COLORS.muted }} />
-                    Personal Information
-                  </h3>
-                  <div className="space-y-1.5">
-                    {["First Name", "Middle Name", "Last Name", "Date of Birth", "Gender", "Nationality", "Marital Status", "Occupation"].map((field) => {
-                      const value = selectedApp.formData[field];
-                      if (!value) return null;
-                      const Icon = fieldIcons[field] || User;
-                      return (
-                        <div key={field} className="flex items-center justify-between rounded-lg px-3 py-2" style={{ backgroundColor: COLORS.bg }}>
-                          <span className="flex items-center gap-2 text-sm" style={{ color: COLORS.muted }}>
-                            <Icon size={13} />
-                            {field}
-                          </span>
-                          <span className="text-sm font-medium" style={{ color: COLORS.ink }}>
-                            {value}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                    <Phone size={13} className="inline mr-1.5" style={{ color: COLORS.muted }} />
-                    Contact Details
-                  </h3>
-                  <div className="space-y-1.5">
-                    {["Phone Number", "Email Address"].map((field) => {
-                      const value = selectedApp.formData[field];
-                      if (!value) return null;
-                      const Icon = fieldIcons[field] || Mail;
-                      return (
-                        <div key={field} className="flex items-center justify-between rounded-lg px-3 py-2" style={{ backgroundColor: COLORS.bg }}>
-                          <span className="flex items-center gap-2 text-sm" style={{ color: COLORS.muted }}>
-                            <Icon size={13} />
-                            {field}
-                          </span>
-                          <span className="text-sm font-medium" style={{ color: COLORS.ink }}>
-                            {value}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                    <MapPin size={13} className="inline mr-1.5" style={{ color: COLORS.muted }} />
-                    Address Details
-                  </h3>
-                  <div className="space-y-1.5">
-                    {["Region", "Sub-City", "Woreda", "Kebele", "House Number", "City"].map((field) => {
-                      const value = selectedApp.formData[field];
-                      if (!value) return null;
-                      const Icon = fieldIcons[field] || MapPin;
-                      return (
-                        <div key={field} className="flex items-center justify-between rounded-lg px-3 py-2" style={{ backgroundColor: COLORS.bg }}>
-                          <span className="flex items-center gap-2 text-sm" style={{ color: COLORS.muted }}>
-                            <Icon size={13} />
-                            {field}
-                          </span>
-                          <span className="text-sm font-medium" style={{ color: COLORS.ink }}>
-                            {value}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                    <Users size={13} className="inline mr-1.5" style={{ color: COLORS.muted }} />
-                    Family Information
-                  </h3>
-                  <div className="space-y-1.5">
-                    {["Father's Full Name", "Mother's Full Name"].map((field) => {
-                      const value = selectedApp.formData[field];
-                      if (!value) return null;
-                      const Icon = fieldIcons[field] || Users;
-                      return (
-                        <div key={field} className="flex items-center justify-between rounded-lg px-3 py-2" style={{ backgroundColor: COLORS.bg }}>
-                          <span className="flex items-center gap-2 text-sm" style={{ color: COLORS.muted }}>
-                            <Icon size={13} />
-                            {field.replace("'s Full Name", "")}
-                          </span>
-                          <span className="text-sm font-medium" style={{ color: COLORS.ink }}>
-                            {value}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+              <div className="mb-5">
+                <ApplicationFormDataView formData={selectedApp.formData || {}} />
               </div>
 
               {selectedApp.message && (

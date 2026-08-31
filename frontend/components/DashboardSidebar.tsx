@@ -21,9 +21,17 @@ const adminLinks = [
 
 const citizenLinks = [
   { href: "/dashboard/citizen", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/services", label: "Services", icon: FileText },
-  { href: "/citizen/applications", label: "My applications", icon: FileText },
-  { href: "/citizen/profile", label: "Profile", icon: Users },
+  {
+    href: "/dashboard/citizen/services",
+    label: "Services",
+    icon: FileText,
+  },
+  {
+    href: "/dashboard/citizen/applications",
+    label: "My applications",
+    icon: FileText,
+  },
+  { href: "/dashboard/citizen/profile", label: "Profile", icon: Users },
 ];
 
 export default function DashboardSidebar({

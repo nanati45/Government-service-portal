@@ -2,21 +2,30 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Loader2, ArrowLeft, FileText, Calendar, User, Phone, MapPin, CreditCard, MessageSquare, CheckCircle2, Clock, AlertCircle, Eye } from "lucide-react";
+import {
+  Loader2,
+  ArrowLeft,
+  FileText,
+  Calendar,
+  MessageSquare,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Eye,
+} from "lucide-react";
 import { useMyApplication } from "@/services/application/hooks/useApplications";
+import ApplicationFormDataView from "@/components/application/ApplicationFormDataView";
 
 const C = {
   bg: "#F9FAFB",
   ink: "#111827",
   muted: "#6B7280",
-  faint: "#9CA3AF",
   line: "#F3F4F6",
   emerald: "#16A34A",
   emeraldDark: "#15803D",
   emeraldLight: "#F0FDF4",
   gold: "#D97706",
   red: "#DC2626",
-  white: "#FFFFFF",
 };
 
 export default function CitizenApplicationDetailPage() {
@@ -27,7 +36,6 @@ export default function CitizenApplicationDetailPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "COMPLETED":
-        return <CheckCircle2 size={16} style={{ color: C.emerald }} />;
       case "APPROVED":
         return <CheckCircle2 size={16} style={{ color: C.emerald }} />;
       case "REJECTED":
@@ -69,7 +77,6 @@ export default function CitizenApplicationDetailPage() {
 
   return (
     <>
-      {/* Page Header */}
       <div className="flex items-center justify-between gap-4">
         <div>
           <p
@@ -79,7 +86,7 @@ export default function CitizenApplicationDetailPage() {
             Application details
           </p>
           <h1 className="mt-1.5 text-2xl font-bold" style={{ color: C.ink }}>
-            Application Details
+            {application?.serviceName || "Application Details"}
           </h1>
           {application && (
             <p className="mt-0.5 font-mono text-[13px]" style={{ color: C.emerald }}>
@@ -90,30 +97,16 @@ export default function CitizenApplicationDetailPage() {
         <Link
           href="/dashboard/citizen/applications"
           className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-semibold transition"
-          style={{
-            border: `1px solid ${C.line}`,
-            color: C.muted,
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = C.bg;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "transparent";
-          }}
+          style={{ border: `1px solid ${C.line}`, color: C.muted }}
         >
           <ArrowLeft size={13} />
           Back
         </Link>
       </div>
 
-      {/* Content */}
       {query.isLoading ? (
         <div className="mt-10 flex items-center justify-center">
-          <Loader2
-            className="animate-spin"
-            size={28}
-            style={{ color: C.emerald }}
-          />
+          <Loader2 className="animate-spin" size={28} style={{ color: C.emerald }} />
         </div>
       ) : query.error ? (
         <div
@@ -126,7 +119,6 @@ export default function CitizenApplicationDetailPage() {
         </div>
       ) : application ? (
         <>
-          {/* Status Badge */}
           <div
             className="mt-6 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-semibold"
             style={{
@@ -138,7 +130,6 @@ export default function CitizenApplicationDetailPage() {
             {application.status?.replace("_", " ") || "Unknown"}
           </div>
 
-          {/* Details Grid */}
           <div
             className="mt-4 grid gap-3 rounded-xl bg-white p-5 shadow-sm sm:grid-cols-2"
             style={{ border: `1px solid ${C.line}` }}
@@ -149,44 +140,12 @@ export default function CitizenApplicationDetailPage() {
               value={application.serviceName}
             />
             <DetailItem
-              icon={<User size={14} style={{ color: C.emerald }} />}
-              label="Full Name"
-              value={application.fullName}
-            />
-            <DetailItem
               icon={<Calendar size={14} style={{ color: C.emerald }} />}
-              label="Date of Birth"
-              value={application.dateOfBirth || "Not provided"}
-            />
-            <DetailItem
-              icon={<User size={14} style={{ color: C.emerald }} />}
-              label="Gender"
-              value={application.gender || "Not provided"}
-            />
-            <DetailItem
-              icon={<CreditCard size={14} style={{ color: C.emerald }} />}
-              label="National ID"
-              value={application.nationalId || "Not provided"}
-            />
-            <DetailItem
-              icon={<Phone size={14} style={{ color: C.emerald }} />}
-              label="Phone"
-              value={application.phone || "Not provided"}
-            />
-            <DetailItem
-              icon={<MapPin size={14} style={{ color: C.emerald }} />}
-              label="Address"
-              value={application.address || "Not provided"}
-            />
-            <DetailItem
-              icon={<FileText size={14} style={{ color: C.emerald }} />}
-              label="Documents"
+              label="Submitted"
               value={
-                Array.isArray(application.documentUrls)
-                  ? application.documentUrls.length > 0
-                    ? `${application.documentUrls.length} document(s)`
-                    : "No documents"
-                  : application.documentUrls || "No documents"
+                application.submittedAt
+                  ? new Date(application.submittedAt).toLocaleString()
+                  : "Not available"
               }
             />
             <div className="sm:col-span-2">
@@ -198,18 +157,33 @@ export default function CitizenApplicationDetailPage() {
             </div>
           </div>
 
-          {/* Return Button */}
+          <div className="mt-6">
+            <h2 className="text-[15px] font-semibold" style={{ color: C.ink }}>
+              Submitted information
+            </h2>
+            <p className="mt-1 text-[13px]" style={{ color: C.muted }}>
+              All answers from your application form.
+            </p>
+            <div className="mt-4">
+              <ApplicationFormDataView formData={application.formData || {}} />
+            </div>
+          </div>
+
+          {application.status === "REJECTED" && (
+            <div
+              className="mt-6 rounded-xl border px-4 py-4 text-sm"
+              style={{ borderColor: "#FECACA", backgroundColor: "#FEF2F2", color: C.red }}
+            >
+              This application was rejected. You can submit a new application for
+              the same service when you are ready.
+            </div>
+          )}
+
           <div className="mt-6 flex justify-end">
             <Link
               href="/dashboard/citizen/applications"
               className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-semibold text-white shadow-sm transition"
               style={{ backgroundColor: C.emerald }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = C.emeraldDark;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = C.emerald;
-              }}
             >
               <ArrowLeft size={13} />
               Back to Applications
@@ -221,10 +195,6 @@ export default function CitizenApplicationDetailPage() {
   );
 }
 
-// ==========================================
-// Components
-// ==========================================
-
 function DetailItem({
   icon,
   label,
@@ -232,30 +202,19 @@ function DetailItem({
 }: {
   icon: React.ReactNode;
   label: string;
-  value: string | number;
+  value: string;
 }) {
   return (
-    <div
-      className="rounded-lg p-3.5"
-      style={{ backgroundColor: C.bg }}
-    >
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 shrink-0">{icon}</div>
-        <div className="min-w-0">
-          <p
-            className="text-[9px] font-medium uppercase tracking-wider"
-            style={{ color: C.muted }}
-          >
-            {label}
-          </p>
-          <p
-            className="mt-0.5 break-words text-[13px] font-semibold"
-            style={{ color: C.ink }}
-          >
-            {value || "Not provided"}
-          </p>
-        </div>
+    <div className="rounded-lg p-3.5" style={{ backgroundColor: C.bg }}>
+      <div className="flex items-center gap-2">
+        {icon}
+        <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: C.muted }}>
+          {label}
+        </p>
       </div>
+      <p className="mt-2 text-[13px] font-medium" style={{ color: C.ink }}>
+        {value}
+      </p>
     </div>
   );
 }

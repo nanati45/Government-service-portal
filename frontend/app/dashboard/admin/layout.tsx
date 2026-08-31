@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard,
   Users,
@@ -13,8 +15,13 @@ import {
   ShieldCheck,
   Plus,
   TrendingUp,
+  Menu,
+  X,
 } from "lucide-react";
 import { useUserStore } from "@/services/user/store/user.store";
+import { getAllApplications } from "@/services/application/api/admin-application.apis";
+import { getDashboardHref } from "@/lib/navigation";
+import LogoutConfirmDialog from "@/components/shared/LogoutConfirmDialog";
 
 const body = Inter({
   subsets: ["latin"],
@@ -46,10 +53,21 @@ export default function AdminLayout({
   const pathname = usePathname();
   const user = useUserStore((state) => state.user);
   const clearUser = useUserStore((state) => state.clearUser);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  const { data: applications = [] } = useQuery({
+    queryKey: ["applications", "admin", "all"],
+    queryFn: getAllApplications,
+    staleTime: 60_000,
+  });
+
+  const weeklyTotal = applications.length;
 
   const handleLogout = () => {
     clearUser();
     router.push("/login");
+    setShowLogoutConfirm(false);
   };
 
   const navItems = [
@@ -70,8 +88,6 @@ export default function AdminLayout({
     .join("")
     .toUpperCase();
 
-  const weeklyTotal = 346;
-
   return (
     <main
       className={`${body.variable} min-h-screen font-[var(--font-body)]`}
@@ -86,7 +102,7 @@ export default function AdminLayout({
         }}
       >
         <div className="mx-auto flex h-[60px] max-w-7xl items-center justify-between px-4 lg:px-8">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href={getDashboardHref(user)} className="flex items-center gap-2">
             <span
               className="flex h-7 w-7 items-center justify-center rounded-lg"
               style={{ backgroundColor: C.emerald }}
@@ -156,7 +172,7 @@ export default function AdminLayout({
             </span>
 
             <button
-              onClick={handleLogout}
+              onClick={() => setShowLogoutConfirm(true)}
               title="Logout"
               aria-label="Log out"
               className="rounded-full p-2 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
@@ -164,8 +180,54 @@ export default function AdminLayout({
             >
               <LogOut size={14} strokeWidth={1.75} />
             </button>
+            <button
+              onClick={() => setIsMobileMenuOpen((v) => !v)}
+              aria-label="Toggle menu"
+              className="rounded-full p-2 transition-colors hover:bg-[#16A34A]/10 md:hidden"
+              style={{ border: `1px solid ${C.line}`, color: C.muted }}
+            >
+              {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
         </div>
+        {/* Mobile Menu */}
+        {isMobileMenuOpen && (
+          <div
+            className="bg-white p-4 md:hidden"
+            style={{ borderTop: `1px solid ${C.line}` }}
+          >
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors"
+                    style={
+                      isActive
+                        ? { backgroundColor: C.emerald, color: "white" }
+                        : { color: "#4B5A52" }
+                    }
+                  >
+                    <item.icon size={18} strokeWidth={1.75} />
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <button
+                onClick={() => {
+                  setShowLogoutConfirm(true);
+                  setIsMobileMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-red-600 hover:bg-red-50"
+              >
+                <LogOut size={18} /> Logout
+              </button>
+            </nav>
+          </div>
+        )}
       </header>
 
       <div className="mx-auto flex max-w-7xl">
@@ -242,23 +304,28 @@ export default function AdminLayout({
               {weeklyTotal}
             </p>
             <p className="mt-0.5 text-[11px]" style={{ color: C.muted }}>
-              requests submitted
+              total applications
             </p>
             <p
               className="mt-2 flex items-center gap-1 text-[10px] font-semibold"
               style={{ color: C.emerald }}
             >
               <TrendingUp size={12} strokeWidth={2} />
-              8.4% vs last week
+              Live from database
             </p>
           </div>
         </aside>
 
-        {/* Page Content */}
         <section className="min-w-0 flex-1 px-4 py-6 lg:px-8">
           {children}
         </section>
       </div>
+
+      <LogoutConfirmDialog
+        open={showLogoutConfirm}
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </main>
   );
 }

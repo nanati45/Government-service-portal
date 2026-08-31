@@ -17,6 +17,11 @@ import {
 import { useSubmitApplication } from "@/services/application/hooks/useApplications";
 import { useGetActiveGovernmentServices } from "@/services/government-service/hooks/useGovernmentServices";
 import type { ApplicationRequest } from "@/services/application/types/application.types";
+import ApplicationReviewSummary from "@/components/citizen/ApplicationReviewSummary";
+import {
+  isCloudinaryConfigured,
+  uploadFileToCloudinary,
+} from "@/services/upload/cloudinary.api";
 
 const C = {
   bg: "#F9FAFB",
@@ -31,8 +36,6 @@ const C = {
   red: "#DC2626",
   white: "#FFFFFF",
 };
-
-const steps = ["Personal information", "Documents", "Review & submit"];
 
 const DB_NAME = "GovPortalDB";
 const DB_VERSION = 1;
@@ -68,14 +71,14 @@ function getDatabase(): Promise<IDBDatabase> {
 
     request.onerror = () => {
       reject(
-        request.error || new Error("Unable to open local application storage.")
+        request.error || new Error("Unable to open local application storage."),
       );
     };
   });
 }
 
 async function getApplicationDraft(
-  id: string
+  id: string,
 ): Promise<ApplicationDraft | undefined> {
   try {
     const db = await getDatabase();
@@ -90,12 +93,12 @@ async function getApplicationDraft(
 
       request.onerror = () => {
         reject(
-          request.error || new Error("Unable to load your saved application.")
+          request.error || new Error("Unable to load your saved application."),
         );
       };
     });
   } catch (error) {
-    console.error("❌ Failed to get application draft:", error);
+    console.error("Failed to get application draft:", error);
     return undefined;
   }
 }
@@ -114,12 +117,12 @@ async function saveApplicationDraft(draft: ApplicationDraft): Promise<void> {
 
       request.onerror = () => {
         reject(
-          request.error || new Error("Unable to save your application draft.")
+          request.error || new Error("Unable to save your application draft."),
         );
       };
     });
   } catch (error) {
-    console.error("❌ Failed to save application draft:", error);
+    console.error("Failed to save application draft:", error);
   }
 }
 
@@ -137,12 +140,12 @@ async function deleteApplicationDraft(id: string): Promise<void> {
 
       request.onerror = () => {
         reject(
-          request.error || new Error("Unable to remove the saved application.")
+          request.error || new Error("Unable to remove the saved application."),
         );
       };
     });
   } catch (error) {
-    console.error("❌ Failed to delete application draft:", error);
+    console.error("Failed to delete application draft:", error);
   }
 }
 
@@ -154,53 +157,70 @@ export default function ApplicationFormPage() {
 
   const submitApplication = useSubmitApplication();
 
-  const { data: services = [] } = useGetActiveGovernmentServices();
+  const { data: services = [], isLoading, isError } = useGetActiveGovernmentServices();
 
   const service = services.find((item) => item.id === serviceId);
-  const fields = service?.applicationFields || [];
 
-  console.log("📋 [DEBUG] Service:", {
-    id: serviceId,
-    name: service?.name,
-    fields: fields.length,
-  });
+  // Get steps from service or use default
+  const configuredSteps = service?.steps || [];
+  const hasReviewStep = configuredSteps.some((formStep) =>
+    formStep.title.toLowerCase().includes("review"),
+  );
+  
+  const formSteps =
+    configuredSteps.length > 0
+      ? hasReviewStep
+        ? configuredSteps
+        : [
+            ...configuredSteps,
+            {
+              id: -1,
+              title: "Review & submit",
+              description: null,
+              displayOrder: configuredSteps.length + 1,
+              fields: [],
+            },
+          ]
+      : [];
+
+  // Get all fields from steps or fallback to applicationFields
+  const fields = useMemo(
+    () =>
+      formSteps.length > 0
+        ? formSteps.flatMap((formStep) => formStep.fields)
+        : service?.applicationFields || [],
+    [formSteps, service?.applicationFields],
+  );
+
+  const stepLabels =
+    formSteps.length > 0
+      ? formSteps.map((formStep) => formStep.title)
+      : ["Application details", "Documents", "Review & submit"];
 
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<Record<string, unknown>>({});
-  const [fileNames, setFileNames] = useState<Record<string, string[]>>({});
-  const [fileObjects, setFileObjects] = useState<Record<string, File[]>>({});
+  const [files, setFiles] = useState<Record<string, string[]>>({});
   const [submittedReference, setSubmittedReference] = useState<string | null>(
-    null
+    null,
   );
   const [isOnline, setIsOnline] = useState(true);
   const [showSavedMessage, setShowSavedMessage] = useState(false);
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [uploadingField, setUploadingField] = useState<string | null>(null);
 
-  // ===== DEBUG: Log state changes =====
-  console.log("📊 [DEBUG] Current state:", {
-    step,
-    formFields: Object.keys(form).length,
-    fileFields: Object.keys(fileObjects).length,
-    totalFiles: Object.values(fileObjects).reduce((acc, files) => acc + files.length, 0),
-    isOnline,
-    draftLoaded,
-  });
+  // Get current step fields
+  const currentFields =
+    formSteps.length > 0 ? formSteps[step]?.fields || [] : fields;
 
+  // Online/offline detection
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     setIsOnline(navigator.onLine);
-    console.log("🌐 [DEBUG] Initial online status:", navigator.onLine);
 
-    const handleOnline = () => {
-      console.log("🌐 [DEBUG] Online");
-      setIsOnline(true);
-    };
-    const handleOffline = () => {
-      console.log("🌐 [DEBUG] Offline");
-      setIsOnline(false);
-    };
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
@@ -211,11 +231,10 @@ export default function ApplicationFormPage() {
     };
   }, []);
 
+  // Initialize form with default values
   useEffect(() => {
     if (fields.length === 0) return;
     if (Object.keys(form).length > 0) return;
-
-    console.log("📋 [DEBUG] Initializing form fields:", fields.length);
 
     const initialForm: Record<string, unknown> = {};
 
@@ -229,51 +248,38 @@ export default function ApplicationFormPage() {
       }
     });
 
-    console.log("📋 [DEBUG] Initial form:", initialForm);
     setForm(initialForm);
   }, [fields, form]);
 
+  // Restore draft from IndexedDB
   useEffect(() => {
     let cancelled = false;
 
     async function restoreDraft() {
       if (!serviceId || serviceId <= 0) {
-        if (!cancelled) {
-          setDraftLoaded(true);
-        }
+        if (!cancelled) setDraftLoaded(true);
         return;
       }
 
       try {
-        console.log("💾 [DEBUG] Restoring draft:", draftId);
         const draft = await getApplicationDraft(draftId);
 
         if (cancelled) return;
 
         if (draft) {
-          console.log("💾 [DEBUG] Draft found:", {
-            step: draft.step,
-            formFields: Object.keys(draft.form).length,
-            fileFields: Object.keys(draft.fileNames).length,
-          });
           setForm(draft.form || {});
-          setFileNames(draft.fileNames || {});
-
+          setFiles(draft.fileNames || {});
           setStep(
             Math.min(
               Math.max(Number(draft.step) || 0, 0),
-              steps.length - 1
-            )
+              Math.max(stepLabels.length - 1, 0),
+            ),
           );
-        } else {
-          console.log("💾 [DEBUG] No draft found");
         }
       } catch (error) {
-        console.error("❌ Failed to restore application draft:", error);
+        console.error("Failed to restore application draft:", error);
       } finally {
-        if (!cancelled) {
-          setDraftLoaded(true);
-        }
+        if (!cancelled) setDraftLoaded(true);
       }
     }
 
@@ -282,8 +288,9 @@ export default function ApplicationFormPage() {
     return () => {
       cancelled = true;
     };
-  }, [draftId, serviceId]);
+  }, [draftId, serviceId, stepLabels.length]);
 
+  // Auto-save draft
   useEffect(() => {
     if (!draftLoaded) return;
     if (!serviceId || serviceId <= 0) return;
@@ -296,7 +303,7 @@ export default function ApplicationFormPage() {
         await saveApplicationDraft({
           id: draftId,
           form,
-          fileNames,
+          fileNames: files,
           step,
           updatedAt: new Date().toISOString(),
         });
@@ -304,13 +311,11 @@ export default function ApplicationFormPage() {
         if (!cancelled) {
           setShowSavedMessage(true);
           setTimeout(() => {
-            if (!cancelled) {
-              setShowSavedMessage(false);
-            }
+            if (!cancelled) setShowSavedMessage(false);
           }, 1500);
         }
       } catch (error) {
-        console.error("❌ Failed to save draft:", error);
+        console.error("Failed to save draft:", error);
       }
     }, 500);
 
@@ -318,10 +323,10 @@ export default function ApplicationFormPage() {
       cancelled = true;
       clearTimeout(timeoutId);
     };
-  }, [form, fileNames, step, draftId, serviceId, draftLoaded]);
+  }, [form, files, step, draftId, serviceId, draftLoaded]);
 
+  // Update a field
   const update = (fieldName: string, value: unknown) => {
-    console.log("✏️ [DEBUG] Field updated:", fieldName, "=", value);
     setForm((current) => ({
       ...current,
       [fieldName]: value,
@@ -329,73 +334,66 @@ export default function ApplicationFormPage() {
     setSubmitError(null);
   };
 
+  // Get field value
   const getFieldValue = (fieldName: string) => {
     return form[fieldName];
   };
 
-  const getFileNames = (fieldName: string) => {
-    return fileNames[fieldName] || [];
+  // Get file values
+  const getFileValue = (fieldName: string) => {
+    return files[fieldName] || [];
   };
 
-  const getFileObjects = (fieldName: string) => {
-    return fileObjects[fieldName] || [];
-  };
-
-  const handleFileUpload = (
+  // Handle file upload
+  const handleFileUpload = async (
     fieldName: string,
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const selectedFiles = Array.from(event.target.files || []);
-    console.log("📄 [DEBUG] File upload:", {
-      fieldName,
-      count: selectedFiles.length,
-      files: selectedFiles.map(f => ({ name: f.name, size: f.size, type: f.type })),
-    });
-
     if (selectedFiles.length === 0) return;
 
-    const names = selectedFiles.map((file) => file.name);
+    setUploadingField(fieldName);
+    setSubmitError(null);
 
-    setFileObjects((current) => ({
-      ...current,
-      [fieldName]: [...(current[fieldName] || []), ...selectedFiles],
-    }));
+    try {
+      const storedValues: string[] = [];
 
-    setFileNames((current) => ({
-      ...current,
-      [fieldName]: [...(current[fieldName] || []), ...names],
-    }));
+      for (const file of selectedFiles) {
+        if (isCloudinaryConfigured()) {
+          const url = await uploadFileToCloudinary(file);
+          storedValues.push(url);
+        } else {
+          storedValues.push(file.name);
+        }
+      }
 
-    update(fieldName, names.join(", "));
-    event.target.value = "";
+      const existing = files[fieldName] || [];
+      const combined = [...existing, ...storedValues];
+
+      setFiles((current) => ({
+        ...current,
+        [fieldName]: combined,
+      }));
+
+      update(fieldName, combined.join(", "));
+    } catch (error) {
+      console.error("File upload failed:", error);
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Unable to upload one or more files. Please try again.",
+      );
+    } finally {
+      setUploadingField(null);
+      event.target.value = "";
+    }
   };
 
-  const removeFile = (fieldName: string, index: number) => {
-    console.log("🗑️ [DEBUG] Removing file:", { fieldName, index });
-    
-    const currentFiles = fileObjects[fieldName] || [];
-    const currentNames = fileNames[fieldName] || [];
-
-    const newFiles = currentFiles.filter((_, i) => i !== index);
-    const newNames = currentNames.filter((_, i) => i !== index);
-
-    setFileObjects((current) => ({
-      ...current,
-      [fieldName]: newFiles,
-    }));
-
-    setFileNames((current) => ({
-      ...current,
-      [fieldName]: newNames,
-    }));
-
-    update(fieldName, newNames.join(", "));
-  };
-
+  // Validation
   const validationMessage = useMemo(() => {
-    if (step === 0) {
-      const requiredFields = fields.filter(
-        (field) => field.required && field.fieldType !== "FILE"
+    if (step < stepLabels.length - 1) {
+      const requiredFields = currentFields.filter(
+        (field) => field.required && field.fieldType !== "FILE",
       );
 
       for (const field of requiredFields) {
@@ -436,14 +434,13 @@ export default function ApplicationFormPage() {
       }
     }
 
-    if (step === 1) {
-      const requiredFileFields = fields.filter(
-        (field) => field.required && field.fieldType === "FILE"
+    if (step < stepLabels.length - 1) {
+      const requiredFileFields = currentFields.filter(
+        (field) => field.required && field.fieldType === "FILE",
       );
 
       for (const field of requiredFileFields) {
-        const fileList = getFileObjects(field.fieldName);
-
+        const fileList = getFileValue(field.fieldName);
         if (!fileList || fileList.length === 0) {
           return `"${field.fieldName}" is required. Please upload a file.`;
         }
@@ -451,37 +448,34 @@ export default function ApplicationFormPage() {
     }
 
     return "";
-  }, [step, fields, form, fileObjects]);
+  }, [step, currentFields, stepLabels.length, form, files]);
 
   const canContinue = !validationMessage;
 
+  // Submit application
   const submit = () => {
-    console.log("🚀 [DEBUG] Starting application submission...");
     setSubmitError(null);
 
     if (!navigator.onLine) {
-      console.warn("⚠️ [DEBUG] Offline - cannot submit");
       setSubmitError(
-        "You are offline. Your application has been saved as a draft. Please reconnect to submit."
+        "You are offline. Your application has been saved as a draft. Please reconnect to submit.",
       );
       return;
     }
 
     if (validationMessage) {
-      console.warn("⚠️ [DEBUG] Validation failed:", validationMessage);
       setSubmitError(validationMessage);
       return;
     }
 
     if (!serviceId || serviceId <= 0) {
-      console.warn("⚠️ [DEBUG] Invalid service ID:", serviceId);
       setSubmitError(
-        "Invalid government service. Please return to the service list and try again."
+        "Invalid government service. Please return to the service list and try again.",
       );
       return;
     }
 
-    // Build form data as JSON
+    // Build form data
     const formData: Record<string, string> = {};
 
     Object.entries(form).forEach(([fieldName, value]) => {
@@ -496,117 +490,81 @@ export default function ApplicationFormPage() {
       }
     });
 
-    // Add file names to form data
-    Object.entries(fileNames).forEach(([fieldName, names]) => {
-      if (names.length > 0) {
-        formData[fieldName] = names.join(", ");
+    // Include uploaded files
+    Object.entries(files).forEach(([fieldName, fileNames]) => {
+      if (fileNames.length > 0) {
+        formData[fieldName] = fileNames.join(", ");
       }
     });
 
     const applicationData: ApplicationRequest = {
       serviceId,
       formData,
-      message:
-        service?.name === "Passport Application"
-          ? "I am applying for a passport."
-          : service?.name === "New Resident ID Card"
-          ? "I am applying for a new resident identification card."
-          : `I am applying for ${service?.name || "this government service"}.`,
+      message: `I am applying for ${service?.name || "this government service"}.`,
     };
 
-    console.log("📦 [DEBUG] Application data:", JSON.stringify(applicationData, null, 2));
+    submitApplication.mutate(applicationData, {
+      onSuccess: async (application) => {
+        try {
+          await deleteApplicationDraft(draftId);
+        } catch (error) {
+          console.error("Failed to delete draft:", error);
+        }
+        setSubmittedReference(application.referenceNumber);
+        setSubmitError(null);
+      },
 
-    // Get all files
-    const allFiles: File[] = [];
-    Object.values(fileObjects).forEach((fileList) => {
-      allFiles.push(...fileList);
-    });
+      onError: (error) => {
+        console.error("Application submission failed:", error);
 
-    console.log("📄 [DEBUG] Files to upload:", {
-      count: allFiles.length,
-      files: allFiles.map(f => ({ name: f.name, size: f.size, type: f.type })),
-    });
+        let message =
+          "We could not submit your application. Please check your information and try again.";
 
-    // Submit with files
-    // NOTE: useSubmitApplication's mutationFn destructures { data, documents } —
-    // the key here must be "documents" (not "files"), or the files never reach
-    // submitApplication() and the backend gets an empty multipart "documents" part.
-    submitApplication.mutate(
-      { data: applicationData, documents: allFiles },
-      {
-        onSuccess: async (application) => {
-          console.log("✅ [DEBUG] Application submitted successfully:", application);
-          try {
-            await deleteApplicationDraft(draftId);
-            console.log("💾 [DEBUG] Draft deleted");
-          } catch (error) {
-            console.error("❌ Failed to delete draft:", error);
+        if (error instanceof Error) {
+          const errorMessage = error.message;
+
+          if (errorMessage.toLowerCase().includes("validation")) {
+            message =
+              "Some application information is invalid. Please go back and check the required fields.";
+          } else if (
+            errorMessage.toLowerCase().includes("government service not found")
+          ) {
+            message =
+              "This government service could not be found. Please return to the service list and try again.";
+          } else if (errorMessage.toLowerCase().includes("not accepting")) {
+            message =
+              "This government service is currently not accepting applications.";
+          } else if (
+            errorMessage.toLowerCase().includes("already submitted") ||
+            errorMessage.toLowerCase().includes("active application")
+          ) {
+            message =
+              "You already have an application in progress for this service. Check My Applications for updates.";
+          } else if (errorMessage.toLowerCase().includes("403")) {
+            message =
+              "Your session has expired or you do not have permission to submit this application. Please log in again.";
+          } else if (errorMessage.toLowerCase().includes("500")) {
+            message =
+              "The server could not process your application right now. Your draft is still saved locally. Please try again.";
           }
+        }
 
-          setSubmittedReference(application.referenceNumber);
-          setSubmitError(null);
-        },
-
-        onError: (error) => {
-          console.error("❌ [DEBUG] Application submission failed:", error);
-
-          let message =
-            "We could not submit your application. Please check your information and try again.";
-
-          if (error instanceof Error) {
-            const errorMessage = error.message;
-            console.log("📝 [DEBUG] Error message:", errorMessage);
-
-            if (errorMessage.toLowerCase().includes("validation")) {
-              message =
-                "Some application information is invalid. Please go back and check the required fields.";
-            } else if (
-              errorMessage.toLowerCase().includes("government service not found")
-            ) {
-              message =
-                "This government service could not be found. Please return to the service list and try again.";
-            } else if (errorMessage.toLowerCase().includes("not accepting")) {
-              message =
-                "This government service is currently not accepting applications.";
-            } else if (errorMessage.toLowerCase().includes("already submitted")) {
-              message =
-                "You have already submitted an application for this service.";
-            } else if (errorMessage.toLowerCase().includes("403")) {
-              message =
-                "Your session has expired or you do not have permission to submit this application. Please log in again.";
-            } else if (errorMessage.toLowerCase().includes("415")) {
-              message =
-                "The server does not support this request format. Please try again.";
-            } else if (errorMessage.toLowerCase().includes("500")) {
-              message =
-                "The server could not process your application right now. Your draft is still saved locally. Please try again.";
-            } else if (errorMessage.toLowerCase().includes("network")) {
-              message =
-                "Network error. Please check your internet connection and try again.";
-            }
-          }
-
-          setSubmitError(message);
-        },
-      }
-    );
+        setSubmitError(message);
+      },
+    });
   };
 
+  // Success view
   if (submittedReference) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center px-4">
         <div
           className="w-full max-w-lg rounded-2xl bg-white p-8 text-center shadow-sm"
-          style={{
-            border: `1px solid ${C.line}`,
-          }}
+          style={{ border: `1px solid ${C.line}` }}
         >
           <div
             className="mx-auto flex h-14 w-14 items-center justify-center rounded-full"
-            style={{
-              backgroundColor: C.emeraldLight,
-              color: C.emerald,
-            }}
+            style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
           >
             <Check size={28} />
           </div>
@@ -622,10 +580,7 @@ export default function ApplicationFormPage() {
 
           <p
             className="mt-5 rounded-lg px-4 py-3 font-mono text-lg font-semibold"
-            style={{
-              backgroundColor: C.bg,
-              color: C.emerald,
-            }}
+            style={{ backgroundColor: C.bg, color: C.emerald }}
           >
             {submittedReference}
           </p>
@@ -633,14 +588,12 @@ export default function ApplicationFormPage() {
           <Link
             href="/dashboard/citizen"
             className="mt-6 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition"
-            style={{
-              backgroundColor: C.emerald,
+            style={{ backgroundColor: C.emerald }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = C.emeraldDark;
             }}
-            onMouseEnter={(event) => {
-              event.currentTarget.style.backgroundColor = C.emeraldDark;
-            }}
-            onMouseLeave={(event) => {
-              event.currentTarget.style.backgroundColor = C.emerald;
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = C.emerald;
             }}
           >
             Back to dashboard
@@ -650,13 +603,11 @@ export default function ApplicationFormPage() {
     );
   }
 
-  if (!service) {
+  // Loading state
+  if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div
-          className="flex items-center gap-3 text-[13px]"
-          style={{ color: C.muted }}
-        >
+        <div className="flex items-center gap-3 text-[13px]" style={{ color: C.muted }}>
           <Loader2 size={18} className="animate-spin" style={{ color: C.emerald }} />
           <span>Loading service details...</span>
         </div>
@@ -664,8 +615,40 @@ export default function ApplicationFormPage() {
     );
   }
 
-  const textFields = fields.filter((field) => field.fieldType !== "FILE");
-  const fileFields = fields.filter((field) => field.fieldType === "FILE");
+  // Service unavailable
+  if (!service || Number.isNaN(serviceId) || serviceId <= 0) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
+          <WifiOff size={24} />
+        </div>
+        <h1 className="mt-5 text-xl font-bold" style={{ color: C.ink }}>
+          Service unavailable
+        </h1>
+        <p className="mt-2 text-sm" style={{ color: C.muted }}>
+          {isError
+            ? "We could not load this service right now. Please try again."
+            : "This government service could not be found or is no longer accepting applications."}
+        </p>
+        <Link
+          href="/dashboard/citizen/services"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition"
+          style={{ backgroundColor: C.emerald }}
+        >
+          <ArrowLeft size={14} />
+          Back to services
+        </Link>
+      </div>
+    );
+  }
+
+  // Main form
+  const currentTextFields = currentFields.filter(
+    (field) => field.fieldType !== "FILE",
+  );
+  const currentFileFields = currentFields.filter(
+    (field) => field.fieldType === "FILE",
+  );
 
   return (
     <>
@@ -690,10 +673,7 @@ export default function ApplicationFormPage() {
         <Link
           href="/dashboard/citizen/services"
           className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-semibold transition"
-          style={{
-            border: `1px solid ${C.line}`,
-            color: C.muted,
-          }}
+          style={{ border: `1px solid ${C.line}`, color: C.muted }}
         >
           <ArrowLeft size={13} />
           Back
@@ -702,9 +682,7 @@ export default function ApplicationFormPage() {
 
       <div
         className="mt-4 rounded-xl p-4"
-        style={{
-          backgroundColor: C.emeraldLight,
-        }}
+        style={{ backgroundColor: C.emeraldLight }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -717,10 +695,7 @@ export default function ApplicationFormPage() {
           </div>
           <span
             className="rounded-full px-3 py-1 text-xs font-medium"
-            style={{
-              backgroundColor: C.white,
-              color: C.emerald,
-            }}
+            style={{ backgroundColor: C.white, color: C.emerald }}
           >
             {fields.length} fields
           </span>
@@ -729,19 +704,15 @@ export default function ApplicationFormPage() {
 
       <div
         className="mt-5 overflow-hidden rounded-xl bg-white shadow-sm"
-        style={{
-          border: `1px solid ${C.line}`,
-        }}
+        style={{ border: `1px solid ${C.line}` }}
       >
         <div className="p-5 sm:p-6">
+          {/* Status indicators */}
           <div className="flex flex-wrap items-center gap-3">
             {!isOnline ? (
               <div
                 className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12px]"
-                style={{
-                  backgroundColor: "#FEF2F2",
-                  color: C.red,
-                }}
+                style={{ backgroundColor: "#FEF2F2", color: C.red }}
               >
                 <WifiOff size={14} />
                 <span>Offline - Draft saving locally</span>
@@ -750,9 +721,7 @@ export default function ApplicationFormPage() {
               <div className="flex items-center gap-2 text-[12px]" style={{ color: C.emerald }}>
                 <span
                   className="h-1.5 w-1.5 rounded-full"
-                  style={{
-                    backgroundColor: C.emerald,
-                  }}
+                  style={{ backgroundColor: C.emerald }}
                 />
                 <span>Online</span>
               </div>
@@ -769,8 +738,14 @@ export default function ApplicationFormPage() {
             )}
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-2">
-            {steps.map((label, index) => (
+          {/* Step indicators */}
+          <div
+            className="mt-6 grid gap-2"
+            style={{
+              gridTemplateColumns: `repeat(${Math.max(stepLabels.length, 1)}, minmax(0, 1fr))`,
+            }}
+          >
+            {stepLabels.map((label, index) => (
               <div
                 key={label}
                 className="border-t-2 pt-2.5 text-[11px] font-medium"
@@ -784,10 +759,10 @@ export default function ApplicationFormPage() {
             ))}
           </div>
 
-          {/* STEP 1 - Text Fields */}
-          {step === 0 && (
+          {/* Step 1 - Text Fields */}
+          {step < stepLabels.length - 1 && currentTextFields.length > 0 && (
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {textFields.map((field) => {
+              {currentTextFields.map((field) => {
                 const value = getFieldValue(field.fieldName);
                 const isRequired = field.required;
 
@@ -803,9 +778,7 @@ export default function ApplicationFormPage() {
                         {isRequired && <span style={{ color: C.red }}>*</span>}
                         <textarea
                           value={typeof value === "string" ? value : ""}
-                          onChange={(event) =>
-                            update(field.fieldName, event.target.value)
-                          }
+                          onChange={(e) => update(field.fieldName, e.target.value)}
                           rows={3}
                           className="rounded-lg border px-3 py-2 text-[13px] outline-none"
                           style={{ borderColor: C.line }}
@@ -824,16 +797,14 @@ export default function ApplicationFormPage() {
                         {isRequired && <span style={{ color: C.red }}>*</span>}
                         <select
                           value={typeof value === "string" ? value : ""}
-                          onChange={(event) =>
-                            update(field.fieldName, event.target.value)
-                          }
+                          onChange={(e) => update(field.fieldName, e.target.value)}
                           className="rounded-lg border px-3 py-2 text-[13px] outline-none"
                           style={{ borderColor: C.line }}
                         >
                           <option value="">Select {field.fieldName}</option>
-                          {field.options?.split(",").map((option) => (
-                            <option key={option.trim()} value={option.trim()}>
-                              {option.trim()}
+                          {field.options.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
                             </option>
                           ))}
                         </select>
@@ -852,9 +823,7 @@ export default function ApplicationFormPage() {
                         <input
                           type="date"
                           value={typeof value === "string" ? value : ""}
-                          onChange={(event) =>
-                            update(field.fieldName, event.target.value)
-                          }
+                          onChange={(e) => update(field.fieldName, e.target.value)}
                           className="rounded-lg border px-3 py-2 text-[13px] outline-none"
                           style={{ borderColor: C.line }}
                         />
@@ -873,9 +842,7 @@ export default function ApplicationFormPage() {
                         <input
                           type="email"
                           value={typeof value === "string" ? value : ""}
-                          onChange={(event) =>
-                            update(field.fieldName, event.target.value)
-                          }
+                          onChange={(e) => update(field.fieldName, e.target.value)}
                           placeholder="example@email.com"
                           className="rounded-lg border px-3 py-2 text-[13px] outline-none"
                           style={{ borderColor: C.line }}
@@ -895,9 +862,7 @@ export default function ApplicationFormPage() {
                         <input
                           type="tel"
                           value={typeof value === "string" ? value : ""}
-                          onChange={(event) =>
-                            update(field.fieldName, event.target.value)
-                          }
+                          onChange={(e) => update(field.fieldName, e.target.value)}
                           placeholder="+251 912 345 678"
                           className="rounded-lg border px-3 py-2 text-[13px] outline-none"
                           style={{ borderColor: C.line }}
@@ -917,28 +882,23 @@ export default function ApplicationFormPage() {
                           {isRequired && <span style={{ color: C.red }}>*</span>}
                         </div>
                         <div className="flex flex-wrap gap-4">
-                          {field.options?.split(",").map((option) => {
-                            const cleanOption = option.trim();
-                            return (
-                              <label
-                                key={cleanOption}
-                                className="flex items-center gap-2 text-[13px]"
-                              >
-                                <input
-                                  type="radio"
-                                  name={field.fieldName}
-                                  value={cleanOption}
-                                  checked={value === cleanOption}
-                                  onChange={(event) =>
-                                    update(field.fieldName, event.target.value)
-                                  }
-                                  className="h-4 w-4"
-                                  style={{ accentColor: C.emerald }}
-                                />
-                                {cleanOption}
-                              </label>
-                            );
-                          })}
+                          {field.options.map((option) => (
+                            <label
+                              key={option.value}
+                              className="flex items-center gap-2 text-[13px]"
+                            >
+                              <input
+                                type="radio"
+                                name={field.fieldName}
+                                value={option.value}
+                                checked={value === option.value}
+                                onChange={(e) => update(field.fieldName, e.target.value)}
+                                className="h-4 w-4"
+                                style={{ accentColor: C.emerald }}
+                              />
+                              {option.label}
+                            </label>
+                          ))}
                         </div>
                       </div>
                     );
@@ -953,9 +913,7 @@ export default function ApplicationFormPage() {
                         <input
                           type="checkbox"
                           checked={value === true}
-                          onChange={(event) =>
-                            update(field.fieldName, event.target.checked)
-                          }
+                          onChange={(e) => update(field.fieldName, e.target.checked)}
                           className="h-4 w-4 rounded"
                           style={{ accentColor: C.emerald }}
                         />
@@ -976,9 +934,7 @@ export default function ApplicationFormPage() {
                         <input
                           type={field.fieldType === "NUMBER" ? "number" : "text"}
                           value={typeof value === "string" ? value : ""}
-                          onChange={(event) =>
-                            update(field.fieldName, event.target.value)
-                          }
+                          onChange={(e) => update(field.fieldName, e.target.value)}
                           placeholder={`Enter ${field.fieldName.toLowerCase()}`}
                           className="rounded-lg border px-3 py-2 text-[13px] outline-none"
                           style={{ borderColor: C.line }}
@@ -990,12 +946,11 @@ export default function ApplicationFormPage() {
             </div>
           )}
 
-          {/* STEP 2 - File Uploads */}
-          {step === 1 && (
+          {/* Step 2 - File Uploads */}
+          {step < stepLabels.length - 1 && currentFileFields.length > 0 && (
             <div className="mt-6 space-y-4">
-              {fileFields.map((field) => {
-                const fileList = getFileObjects(field.fieldName);
-                const nameList = getFileNames(field.fieldName);
+              {currentFileFields.map((field) => {
+                const fileList = getFileValue(field.fieldName);
                 const isRequired = field.required;
 
                 return (
@@ -1008,37 +963,45 @@ export default function ApplicationFormPage() {
                       }}
                     >
                       <FileUp size={28} style={{ color: C.emerald }} />
-                      <span
-                        className="mt-2 text-[13px] font-semibold"
-                        style={{ color: C.ink }}
-                      >
+                      <span className="mt-2 text-[13px] font-semibold" style={{ color: C.ink }}>
                         {field.fieldName}
                         {isRequired && <span style={{ color: C.red }}>*</span>}
                       </span>
                       <span className="mt-0.5 text-[11px]" style={{ color: C.muted }}>
-                        {field.options || "Upload your file here"}
+                        {uploadingField === field.fieldName
+                          ? "Uploading..."
+                          : field.helpText || "Upload your file here"}
                       </span>
                       <input
                         type="file"
                         multiple
-                        onChange={(event) => handleFileUpload(field.fieldName, event)}
+                        onChange={(e) => handleFileUpload(field.fieldName, e)}
                         className="sr-only"
                       />
                     </label>
 
-                    {nameList.length > 0 && (
+                    {fileList.length > 0 && (
                       <ul className="mt-2 space-y-1.5 text-[13px]">
-                        {nameList.map((fileName, index) => (
+                        {fileList.map((file, index) => (
                           <li
-                            key={`${fileName}-${index}`}
+                            key={`${file}-${index}`}
                             className="rounded-lg px-3 py-2"
                             style={{ backgroundColor: C.bg }}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="truncate">{fileName}</span>
+                              <span className="truncate">{file}</span>
                               <button
                                 type="button"
-                                onClick={() => removeFile(field.fieldName, index)}
+                                onClick={() => {
+                                  const newFiles = fileList.filter(
+                                    (_, i) => i !== index,
+                                  );
+                                  setFiles((current) => ({
+                                    ...current,
+                                    [field.fieldName]: newFiles,
+                                  }));
+                                  update(field.fieldName, newFiles.join(", "));
+                                }}
                                 className="text-xs"
                                 style={{ color: C.red }}
                               >
@@ -1052,81 +1015,21 @@ export default function ApplicationFormPage() {
                   </div>
                 );
               })}
-
-              {fileFields.length === 0 && (
-                <div className="py-8 text-center">
-                  <p className="text-sm" style={{ color: C.muted }}>
-                    No documents are required for this service.
-                  </p>
-                </div>
-              )}
             </div>
           )}
 
-          {/* STEP 3 - Review */}
-          {step === 2 && (
-            <div className="mt-6 space-y-2.5 text-[13px]">
-              {fields.map((field) => {
-                const value = getFieldValue(field.fieldName);
-                const fileList = getFileNames(field.fieldName);
-
-                let displayValue =
-                  value === undefined || value === null || value === ""
-                    ? "Not provided"
-                    : String(value);
-
-                if (field.fieldType === "FILE") {
-                  displayValue =
-                    fileList.length > 0 ? fileList.join(", ") : "No files uploaded";
-                }
-
-                if (field.fieldType === "CHECKBOX") {
-                  displayValue = value === true ? "Yes" : "No";
-                }
-
-                return (
-                  <Review
-                    key={field.id}
-                    label={field.fieldName}
-                    value={displayValue}
-                    required={field.required}
-                  />
-                );
-              })}
-
-              {!isOnline && (
-                <div
-                  className="mt-4 flex items-start gap-3 rounded-lg p-4"
-                  style={{
-                    backgroundColor: "#FEF2F2",
-                    color: C.red,
-                  }}
-                >
-                  <WifiOff size={17} className="mt-0.5 shrink-0" />
-                  <div>
-                    <p className="font-semibold">Internet connection required</p>
-                    <p className="mt-0.5 text-[12px]">
-                      Your application is saved locally as a draft. Reconnect to
-                      submit.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {isOnline && (
-                <div
-                  className="mt-4 rounded-lg p-4 text-[13px]"
-                  style={{
-                    backgroundColor: C.emeraldLight,
-                    color: C.emerald,
-                  }}
-                >
-                  Your application is ready to be submitted.
-                </div>
-              )}
-            </div>
+          {/* Step 3 - Review & Submit */}
+          {step === stepLabels.length - 1 && (
+            <ApplicationReviewSummary
+              steps={formSteps}
+              form={form}
+              files={files}
+              onEditStep={(stepIndex) => setStep(stepIndex)}
+              isOnline={isOnline}
+            />
           )}
 
+          {/* Submit error */}
           {submitError && (
             <div
               className="mt-4 rounded-lg border px-4 py-3 text-[13px]"
@@ -1141,12 +1044,14 @@ export default function ApplicationFormPage() {
             </div>
           )}
 
+          {/* Validation message */}
           {validationMessage && (
             <p className="mt-3 text-right text-[13px]" style={{ color: C.gold }}>
               {validationMessage}
             </p>
           )}
 
+          {/* Navigation buttons */}
           <div
             className="mt-6 flex justify-between gap-3 border-t pt-5"
             style={{ borderColor: C.line }}
@@ -1156,16 +1061,13 @@ export default function ApplicationFormPage() {
               onClick={() => setStep((current) => Math.max(current - 1, 0))}
               disabled={step === 0 || submitApplication.isPending}
               className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-semibold transition disabled:opacity-40"
-              style={{
-                border: `1px solid ${C.line}`,
-                color: C.muted,
-              }}
+              style={{ border: `1px solid ${C.line}`, color: C.muted }}
             >
               <ArrowLeft size={13} />
               Back
             </button>
 
-            {step < 2 ? (
+            {step < stepLabels.length - 1 ? (
               <button
                 type="button"
                 onClick={() => {
@@ -1174,13 +1076,11 @@ export default function ApplicationFormPage() {
                     return;
                   }
                   setSubmitError(null);
-                  setStep((current) => Math.min(current + 1, steps.length - 1));
+                  setStep((current) => Math.min(current + 1, stepLabels.length - 1));
                 }}
                 disabled={!canContinue}
                 className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-semibold text-white shadow-sm transition disabled:opacity-40"
-                style={{
-                  backgroundColor: C.emerald,
-                }}
+                style={{ backgroundColor: C.emerald }}
               >
                 Continue
                 <ArrowRight size={13} />
@@ -1191,9 +1091,7 @@ export default function ApplicationFormPage() {
                 onClick={submit}
                 disabled={submitApplication.isPending || !isOnline}
                 className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-semibold text-white shadow-sm transition disabled:opacity-60"
-                style={{
-                  backgroundColor: C.emerald,
-                }}
+                style={{ backgroundColor: C.emerald }}
               >
                 {submitApplication.isPending && (
                   <Loader2 size={14} className="animate-spin" />
@@ -1210,32 +1108,5 @@ export default function ApplicationFormPage() {
         </div>
       </div>
     </>
-  );
-}
-
-function Review({
-  label,
-  value,
-  required = false,
-}: {
-  label: string;
-  value: string;
-  required?: boolean;
-}) {
-  return (
-    <div
-      className="grid gap-0.5 rounded-lg px-4 py-2.5 sm:grid-cols-[180px_1fr]"
-      style={{
-        backgroundColor: C.bg,
-      }}
-    >
-      <span className="text-[12px] font-semibold" style={{ color: C.ink }}>
-        {label}
-        {required && <span style={{ color: C.red }}>*</span>}
-      </span>
-      <span className="text-[12px]" style={{ color: C.muted }}>
-        {value}
-      </span>
-    </div>
   );
 }

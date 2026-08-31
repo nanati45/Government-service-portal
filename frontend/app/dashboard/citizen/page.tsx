@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 import { useUserStore } from "@/services/user/store/user.store";
-import { useGetAllGovernmentServices } from "@/services/government-service/hooks/useGovernmentServices";
+import { useGetActiveGovernmentServices } from "@/services/government-service/hooks/useGovernmentServices";
 import { useMyApplications } from "@/services/application/hooks/useApplications";
 
 import type {
@@ -75,7 +75,7 @@ export default function CitizenDashboard() {
     isLoading: servicesLoading,
     isError: servicesError,
     error: servicesErrorData,
-  } = useGetAllGovernmentServices();
+  } = useGetActiveGovernmentServices();
 
   const {
     data: applications = [],
@@ -106,29 +106,28 @@ export default function CitizenDashboard() {
     );
   }
 
-  const activeServices =
-    services?.filter((s) => s.status === "ACTIVE") || [];
+  const activeServices = services || [];
 
   const totalApps = applications.length;
 
   const pendingApps = applications.filter(
-    (a: Application) => a.status === "PENDING"
+    (a: Application) => a.status === "PENDING",
   ).length;
 
   const underReviewApps = applications.filter(
-    (a: Application) => a.status === "UNDER_REVIEW"
+    (a: Application) => a.status === "UNDER_REVIEW",
   ).length;
 
   const approvedApps = applications.filter(
-    (a: Application) => a.status === "APPROVED"
+    (a: Application) => a.status === "APPROVED",
   ).length;
 
   const completedApps = applications.filter(
-    (a: Application) => a.status === "COMPLETED"
+    (a: Application) => a.status === "COMPLETED",
   ).length;
 
   const rejectedApps = applications.filter(
-    (a: Application) => a.status === "REJECTED"
+    (a: Application) => a.status === "REJECTED",
   ).length;
 
   const processingApps = pendingApps + underReviewApps;
@@ -138,12 +137,11 @@ export default function CitizenDashboard() {
     .sort(
       (a: Application, b: Application) =>
         new Date(b.createdAt || "").getTime() -
-        new Date(a.createdAt || "").getTime()
+        new Date(a.createdAt || "").getTime(),
     )
     .slice(0, 4);
 
   const firstName = user.fullName.split(" ")[0];
-
 
   const STATUS_META: Record<
     ApplicationStatus,
@@ -245,12 +243,7 @@ export default function CitizenDashboard() {
             height="22"
             patternUnits="userSpaceOnUse"
           >
-            <circle
-              cx="1.5"
-              cy="1.5"
-              r="1.5"
-              fill="white"
-            />
+            <circle cx="1.5" cy="1.5" r="1.5" fill="white" />
           </pattern>
 
           <rect
@@ -270,13 +263,12 @@ export default function CitizenDashboard() {
             </span>
 
             <h1 className="mt-3 font-[var(--font-display)] text-[1.4rem] font-medium leading-tight text-white sm:text-2xl">
-              Welcome back,{" "}
-              <span className="italic">{firstName}</span>
+              Welcome back, <span className="italic">{firstName}</span>
             </h1>
 
             <p className="mt-1 max-w-md text-[12px] leading-5 text-white/75">
-              See what services are available and keep track of every
-              application you&apos;ve started, all from one place.
+              Manage your government services and track every application from
+              one secure place.
             </p>
           </div>
 
@@ -415,67 +407,57 @@ export default function CitizenDashboard() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
               <AlertCircle size={22} />
             </div>
-
             <h3
               className="mt-4 text-[13px] font-semibold"
               style={{ color: C.ink }}
             >
-              We couldn&apos;t load the list of services
+              Unable to load services
             </h3>
-
-            <p
-              className="mt-1 max-w-md text-[12px]"
-              style={{ color: C.muted }}
-            >
-              {servicesErrorData?.message ||
-                "Please check your connection and try again."}
+            <p className="mt-1 max-w-md text-[12px]" style={{ color: C.muted }}>
+              {servicesErrorData?.message || "Something went wrong."}
             </p>
           </div>
         )}
 
-        {!servicesLoading &&
-          !servicesError &&
-          activeServices.length === 0 && (
-            <div className="flex min-h-[240px] flex-col items-center justify-center px-6 text-center">
-              <div
-                className="flex h-12 w-12 items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: C.emeraldLight,
-                  color: C.emerald,
-                }}
-              >
-                <FileText size={20} />
-              </div>
-
-              <h3
-                className="mt-3 text-[13px] font-semibold"
-                style={{ color: C.ink }}
-              >
-                No services available right now
-              </h3>
-
-              <p
-                className="mt-1.5 text-[12px]"
-                style={{ color: C.muted }}
-              >
-                Please check back later.
-              </p>
+        {!servicesLoading && !servicesError && activeServices.length === 0 && (
+          <div className="flex min-h-[240px] flex-col items-center justify-center px-6 text-center">
+            <div
+              className="flex h-12 w-12 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: C.emeraldLight,
+                color: C.emerald,
+              }}
+            >
+              <FileText size={20} />
             </div>
-          )}
 
-        {!servicesLoading &&
-          !servicesError &&
-          activeServices.length > 0 && (
-            <div className="grid grid-cols-1 gap-3 p-5 md:grid-cols-2">
-              {activeServices.slice(0, 4).map((service) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                  onApply={handleApply}
-                />
-              ))}
-            </div>
-          )}
+            <h3
+              className="mt-3 text-[13px] font-semibold"
+              style={{ color: C.ink }}
+            >
+              No services available right now
+            </h3>
+
+            <p
+              className="mt-1.5 text-[12px]"
+              style={{ color: C.muted }}
+            >
+              Please check back later.
+            </p>
+          </div>
+        )}
+
+        {!servicesLoading && !servicesError && activeServices.length > 0 && (
+          <div className="grid grid-cols-1 gap-3 p-5 md:grid-cols-2">
+            {activeServices.slice(0, 4).map((service) => (
+              <ServiceCard
+                key={service.id}
+                service={service}
+                onApply={handleApply}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* My Applications */}
@@ -536,22 +518,15 @@ export default function CitizenDashboard() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
               <AlertCircle size={22} />
             </div>
-
             <h3
               className="mt-4 text-[13px] font-semibold"
               style={{ color: C.ink }}
             >
-              We couldn&apos;t load your applications
+              Unable to load applications
             </h3>
-
-            <p
-              className="mt-1 text-[12px]"
-              style={{ color: C.muted }}
-            >
-              {appsErrorData?.message ||
-                "Something went wrong. Please try again."}
+            <p className="mt-1 text-[12px]" style={{ color: C.muted }}>
+              {appsErrorData?.message || "Something went wrong. Please try again."}
             </p>
-
             <button
               onClick={() => refetchApplications()}
               className="mt-4 rounded-lg px-4 py-2 text-[12px] font-semibold text-white"
@@ -562,62 +537,48 @@ export default function CitizenDashboard() {
           </div>
         )}
 
-        {!appsLoading &&
-          !appsError &&
-          recentApps.length === 0 && (
-            <div className="flex min-h-[200px] flex-col items-center justify-center px-6 text-center">
-              <div
-                className="flex h-12 w-12 items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: C.emeraldLight,
-                  color: C.emerald,
-                }}
-              >
-                <FileText size={20} />
-              </div>
-
-              <h3
-                className="mt-3 text-[13px] font-semibold"
-                style={{ color: C.ink }}
-              >
-                You haven&apos;t started any applications yet
-              </h3>
-
-              <p
-                className="mt-1.5 text-[12px]"
-                style={{ color: C.muted }}
-              >
-                Choose a service to get started.
-              </p>
-
-              <Link
-                href={ROUTES.services}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12px] font-semibold text-white"
-                style={{ backgroundColor: C.emerald }}
-              >
-                <Plus size={14} />
-                Start an application
-              </Link>
-            </div>
-          )}
-
-        {!appsLoading &&
-          !appsError &&
-          recentApps.length > 0 && (
+        {!appsLoading && !appsError && recentApps.length === 0 && (
+          <div className="flex min-h-[200px] flex-col items-center justify-center px-6 text-center">
             <div
-              className="divide-y"
-              style={{ borderColor: C.line }}
+              className="flex h-12 w-12 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: C.emeraldLight,
+                color: C.emerald,
+              }}
             >
-              {recentApps.map((app: Application) => (
-                <ApplicationItem
-                  key={app.id}
-                  app={app}
-                  getStatusMeta={getStatusMeta}
-                  getStatusIcon={getStatusIcon}
-                />
-              ))}
+              <FileText size={20} />
             </div>
-          )}
+            <h3
+              className="mt-3 text-[13px] font-semibold"
+              style={{ color: C.ink }}
+            >
+              No applications yet
+            </h3>
+            <p className="mt-1.5 text-[12px]" style={{ color: C.muted }}>
+              Start your first application by selecting a service.
+            </p>
+            <Link
+              href={ROUTES.services}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12px] font-semibold text-white"
+              style={{ backgroundColor: C.emerald }}
+            >
+              <Plus size={14} /> Apply Now
+            </Link>
+          </div>
+        )}
+
+        {!appsLoading && !appsError && recentApps.length > 0 && (
+          <div className="divide-y" style={{ borderColor: C.line }}>
+            {recentApps.map((app: Application) => (
+              <ApplicationItem
+                key={app.id}
+                app={app}
+                getStatusMeta={getStatusMeta}
+                getStatusIcon={getStatusIcon}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Quick tips */}
@@ -683,10 +644,16 @@ function ServiceCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors group-hover:text-white"
             style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = C.emerald)
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor = C.emeraldLight)
+            }
           >
-            <Building2 size={19} strokeWidth={1.75} />
+            <Building2 size={17} strokeWidth={1.75} />
           </div>
           <h3
             className="text-[15px] font-semibold leading-snug"
@@ -722,7 +689,7 @@ function ServiceCard({
             className="line-clamp-1 text-xs leading-relaxed"
             style={{ color: C.muted }}
           >
-            You&apos;ll need: {service.requiredDocuments}
+            You'll need: {service.requiredDocuments}
           </p>
         </div>
       )}
@@ -775,7 +742,7 @@ function ServiceCard({
           style={{ color: C.muted }}
         >
           <Eye size={14} strokeWidth={1.75} />
-          What you&apos;ll need
+          What you'll need
         </Link>
 
         <button

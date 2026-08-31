@@ -4,6 +4,45 @@ import withPWA from "@ducanh2912/next-pwa";
 const nextConfig: NextConfig = {
   output: "standalone",
   turbopack: {},
+  async redirects() {
+    return [
+      {
+        source: "/services",
+        destination: "/dashboard/citizen/services",
+        permanent: false,
+      },
+      {
+        source: "/services/:id",
+        destination: "/dashboard/citizen/service/:id",
+        permanent: false,
+      },
+      {
+        source: "/service/:id/apply",
+        destination: "/dashboard/citizen/service/:id/apply",
+        permanent: false,
+      },
+      {
+        source: "/applications",
+        destination: "/dashboard/citizen/applications",
+        permanent: false,
+      },
+      {
+        source: "/track",
+        destination: "/dashboard/citizen/applications",
+        permanent: false,
+      },
+      {
+        source: "/citizen/applications",
+        destination: "/dashboard/citizen/applications",
+        permanent: false,
+      },
+      {
+        source: "/citizen/profile",
+        destination: "/dashboard/citizen/profile",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default withPWA({

@@ -16,6 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.Locale;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -54,6 +55,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String role = userRepository.findByEmail(email)
                         .map(user -> user.getRole())
                         .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+                role = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
+                if (!role.equals("ADMIN") && !role.equals("CITIZEN")) {
+                    throw new IllegalArgumentException("User has an invalid role");
+                }
 
                 SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
 
