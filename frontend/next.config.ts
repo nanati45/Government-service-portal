@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 import withPWA from "@ducanh2912/next-pwa";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Standalone output is for Docker. Vercel needs the default Next.js output
+  // or every route can fall through to the custom 404 page.
+  ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
   turbopack: {},
   async redirects() {
     return [
@@ -17,12 +19,22 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: "/services/:id/apply",
+        destination: "/dashboard/citizen/service/:id/apply",
+        permanent: false,
+      },
+      {
         source: "/service/:id/apply",
         destination: "/dashboard/citizen/service/:id/apply",
         permanent: false,
       },
       {
         source: "/applications",
+        destination: "/dashboard/citizen/applications",
+        permanent: false,
+      },
+      {
+        source: "/applications/track",
         destination: "/dashboard/citizen/applications",
         permanent: false,
       },

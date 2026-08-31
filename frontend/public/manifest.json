@@ -61,7 +61,7 @@
       "name": "Apply for Resident ID Card",
       "short_name": "New Application",
       "description": "Start a new Resident ID Card application",
-      "url": "/services/resident-id/apply?source=pwa",
+      "url": "/dashboard/citizen/services?source=pwa",
       "icons": [
         {
           "src": "/icons/shortcut-apply.png",
@@ -74,7 +74,7 @@
       "name": "Track My Application",
       "short_name": "Track Status",
       "description": "Check the status of a submitted application",
-      "url": "/applications/track?source=pwa",
+      "url": "/dashboard/citizen/applications?source=pwa",
       "icons": [
         {
           "src": "/icons/shortcut-track.png",
