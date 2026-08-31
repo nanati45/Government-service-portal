@@ -1017,18 +1017,18 @@ docker compose build
 
 ## <img src="https://api.iconify.design/lucide/flag.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Expected Result Checklist</span>
 
-- [ ] Register an account
-- [ ] Log in securely
-- [ ] View available services
-- [ ] Select the Resident ID Card service
-- [ ] Fill in the application form
-- [ ] Progress saved automatically
-- [ ] Continue working offline
-- [ ] Reopen the application & restore the saved draft
-- [ ] Submit once back online
-- [ ] Receive an application reference number
-- [ ] Track the application status
-- [ ] Install the application as a PWA on mobile
+<img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Register an account
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Log in securely
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> View available services
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Select the Resident ID Card service
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Fill in the application form
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Progress saved automatically
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Continue working offline
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Reopen the application & restore the saved draft
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Submit once back online
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Receive an application reference number
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Track the application status
+<br/><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Install the application as a PWA on mobile
 
 <br/>
 
