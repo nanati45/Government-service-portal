@@ -4,7 +4,8 @@ import type {
   ApplicationStatus,
 } from "../types/application.types";
 
-export const getAllApplications = () => api<Application[]>("/applications");
+export const getAllApplications = () =>
+  api<Application[]>("/applications");
 
 export const getApplicationById = (id: number) =>
   api<Application>(`/applications/${id}`);
