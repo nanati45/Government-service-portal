@@ -4,7 +4,7 @@
 
 <br/><br/>
 
-# <img src="https://unpkg.com/lucide-static@latest/icons/landmark.svg" width="26" style="vertical-align:-5px;" /> <span style="color:#0F6B4C;">Government eService</span>
+# <img src="https://api.iconify.design/lucide/landmark.svg?color=%230F6B4C" width="26" style="vertical-align:-5px;" /> <span style="color:#0F6B4C;">Government eService</span>
 ## <span style="color:#B08D57;">Resident ID Portal</span>
 
 <h3><span style="color:#0F6B4C;">Offline‑Capable</span> · <span style="color:#B08D57;">Installable</span> · <span style="color:#0F6B4C;">Full‑Stack</span> Progressive Web App</h3>
@@ -35,13 +35,13 @@
 
 <table width="100%"><tr><td style="background:#F5F3EE;border-left:6px solid #0F6B4C;padding:16px 20px;">
 
-<img src="https://unpkg.com/lucide-static@latest/icons/target.svg" width="16" style="vertical-align:-3px;" /> **Mission** — A single digital portal where citizens browse government services, apply for a **New Resident ID Card**, keep working while offline, and track their application to completion — packaged as a real, installable **PWA**.
+<img src="https://api.iconify.design/lucide/target.svg?color=%230F6B4C" width="16" style="vertical-align:-3px;" /> **Mission** — A single digital portal where citizens browse government services, apply for a **New Resident ID Card**, keep working while offline, and track their application to completion — packaged as a real, installable **PWA**.
 
 </td></tr></table>
 
 <br/>
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/list.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Table of Contents</span>
+## <img src="https://api.iconify.design/lucide/list.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Table of Contents</span>
 
 <table>
 <tr>
@@ -84,7 +84,7 @@
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/target.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Project Overview</span>
+## <img src="https://api.iconify.design/lucide/target.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Project Overview</span>
 
 A full-stack **government service portal** for citizens and administrators, built as a **Progressive Web App** that shines on mobile and keeps working when connectivity drops.
 
@@ -92,7 +92,7 @@ A full-stack **government service portal** for citizens and administrators, buil
 <tr>
 <td width="50%" valign="top" style="background:#F5F3EE;padding:14px;border-radius:6px;">
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/user.svg" width="18" style="vertical-align:-3px;" /> <span style="color:#0F6B4C;">Citizens can</span>
+### <img src="https://api.iconify.design/lucide/user.svg?color=%230F6B4C" width="18" style="vertical-align:-3px;" /> <span style="color:#0F6B4C;">Citizens can</span>
 - Browse the government service catalog
 - Submit a **Resident ID Card** application
 - Attach references to supporting documents
@@ -102,7 +102,7 @@ A full-stack **government service portal** for citizens and administrators, buil
 </td>
 <td width="50%" valign="top" style="background:#F5F3EE;padding:14px;border-radius:6px;">
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/shield-check.svg" width="18" style="vertical-align:-3px;" /> <span style="color:#B08D57;">Administrators can</span>
+### <img src="https://api.iconify.design/lucide/shield-check.svg?color=%23B08D57" width="18" style="vertical-align:-3px;" /> <span style="color:#B08D57;">Administrators can</span>
 - Manage the services catalog
 - Manage users and applicants
 - Review submitted applications
@@ -112,27 +112,27 @@ A full-stack **government service portal** for citizens and administrators, buil
 </tr>
 </table>
 
-> <img src="https://unpkg.com/lucide-static@latest/icons/pin.svg" width="14" style="vertical-align:-2px;" /> <span style="color:#B08D57;">**Scope note** — one service is fully implemented end-to-end for this assignment: the **New Resident ID Card**. The catalog is architected so more services drop in later without rework.</span>
+> <img src="https://api.iconify.design/lucide/pin.svg?color=%23B08D57" width="14" style="vertical-align:-2px;" /> <span style="color:#B08D57;">**Scope note** — one service is fully implemented end-to-end for this assignment: the **New Resident ID Card**. The catalog is architected so more services drop in later without rework.</span>
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/sparkles.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Key Features</span>
+## <img src="https://api.iconify.design/lucide/sparkles.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Key Features</span>
 
 | | Feature | Highlights |
 |:--:|---|---|
-| <img src="https://unpkg.com/lucide-static@latest/icons/lock.svg" width="16"/> | **User Authentication** | Register with name, email/phone, password · hashed passwords · JWT sessions · protected endpoints |
-| <img src="https://unpkg.com/lucide-static@latest/icons/folder-open.svg" width="16"/> | **Service Catalog** | Name, description, required documents, processing time · extensible for future services |
-| <img src="https://unpkg.com/lucide-static@latest/icons/file-edit.svg" width="16"/> | **Resident ID Application** | 3-step form: **Personal Info → Documents → Review & Submit**, with corrections before submit |
-| <img src="https://unpkg.com/lucide-static@latest/icons/save.svg" width="16"/> | **Offline Draft Saving** | IndexedDB autosave · survives refresh/close · restores instantly on reopen |
-| <img src="https://unpkg.com/lucide-static@latest/icons/smartphone.svg" width="16"/> | **Progressive Web App** | Manifest + Service Worker · installs with no app store · cached app shell |
-| <img src="https://unpkg.com/lucide-static@latest/icons/wifi-off.svg" width="16"/> | **Offline Application Access** | Cached service info, drafts & editing work offline; submission is clearly gated until back online |
-| <img src="https://unpkg.com/lucide-static@latest/icons/send.svg" width="16"/> | **Application Submission** | Unique reference number · persists to PostgreSQL · confirmation screen |
-| <img src="https://unpkg.com/lucide-static@latest/icons/bar-chart-3.svg" width="16"/> | **Application Tracking** | `Submitted → Under Review → Approved → Completed` |
-| <img src="https://unpkg.com/lucide-static@latest/icons/layout-grid.svg" width="16"/> | **Responsive, Mobile-First** | Simple nav, clear forms, comfortable on small screens |
+| <img src="https://api.iconify.design/lucide/lock.svg?color=%230F6B4C" width="16"/> | **User Authentication** | Register with name, email/phone, password · hashed passwords · JWT sessions · protected endpoints |
+| <img src="https://api.iconify.design/lucide/folder-open.svg?color=%230F6B4C" width="16"/> | **Service Catalog** | Name, description, required documents, processing time · extensible for future services |
+| <img src="https://api.iconify.design/lucide/file-edit.svg?color=%230F6B4C" width="16"/> | **Resident ID Application** | 3-step form: **Personal Info → Documents → Review & Submit**, with corrections before submit |
+| <img src="https://api.iconify.design/lucide/save.svg?color=%230F6B4C" width="16"/> | **Offline Draft Saving** | IndexedDB autosave · survives refresh/close · restores instantly on reopen |
+| <img src="https://api.iconify.design/lucide/smartphone.svg?color=%230F6B4C" width="16"/> | **Progressive Web App** | Manifest + Service Worker · installs with no app store · cached app shell |
+| <img src="https://api.iconify.design/lucide/wifi-off.svg?color=%230F6B4C" width="16"/> | **Offline Application Access** | Cached service info, drafts & editing work offline; submission is clearly gated until back online |
+| <img src="https://api.iconify.design/lucide/send.svg?color=%230F6B4C" width="16"/> | **Application Submission** | Unique reference number · persists to PostgreSQL · confirmation screen |
+| <img src="https://api.iconify.design/lucide/bar-chart-3.svg?color=%230F6B4C" width="16"/> | **Application Tracking** | `Submitted → Under Review → Approved → Completed` |
+| <img src="https://api.iconify.design/lucide/layout-grid.svg?color=%230F6B4C" width="16"/> | **Responsive, Mobile-First** | Simple nav, clear forms, comfortable on small screens |
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/layers.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Technology Stack</span>
+## <img src="https://api.iconify.design/lucide/layers.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Technology Stack</span>
 
 <table width="100%">
 <tr><th style="background:#0F6B4C;color:#fff;padding:8px;">Layer</th><th style="background:#0F6B4C;color:#fff;padding:8px;">Technology</th></tr>
@@ -150,22 +150,22 @@ A full-stack **government service portal** for citizens and administrators, buil
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/network.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">System Architecture</span>
+## <img src="https://api.iconify.design/lucide/network.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">System Architecture</span>
 
 <table width="100%">
 <tr>
 <td align="center" width="33%" style="background:#F5F3EE;padding:16px;border-top:4px solid #0F6B4C;">
-<img src="https://unpkg.com/lucide-static@latest/icons/monitor-smartphone.svg" width="26"/>
+<img src="https://api.iconify.design/lucide/monitor-smartphone.svg?color=%230F6B4C" width="26"/>
 <h3 style="color:#0F6B4C;">Next.js PWA</h3>
 Registration & login · service catalog · application form · offline drafts · tracking · installable shell
 </td>
 <td align="center" width="33%" style="background:#F5F3EE;padding:16px;border-top:4px solid #B08D57;">
-<img src="https://unpkg.com/lucide-static@latest/icons/server-cog.svg" width="26"/>
+<img src="https://api.iconify.design/lucide/server-cog.svg?color=%230F6B4C" width="26"/>
 <h3 style="color:#B08D57;">Spring Boot API</h3>
 User registration · authentication · service data · application submission & status · REST endpoints
 </td>
 <td align="center" width="33%" style="background:#F5F3EE;padding:16px;border-top:4px solid #0F6B4C;">
-<img src="https://unpkg.com/lucide-static@latest/icons/database.svg" width="26"/>
+<img src="https://api.iconify.design/lucide/database.svg?color=%230F6B4C" width="26"/>
 <h3 style="color:#0F6B4C;">PostgreSQL</h3>
 Stores <code>users</code> · <code>government_services</code> · <code>applications</code>
 </td>
@@ -174,7 +174,7 @@ Stores <code>users</code> · <code>government_services</code> · <code>applicati
 
 ### <span style="color:#B08D57;">Frontend Flow</span>
 
-<svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif">
+<svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" font-family="Poppins, Inter, Arial, sans-serif">
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L0,6 L9,3 z" fill="#0F6B4C"/>
@@ -246,7 +246,7 @@ Stores <code>users</code> · <code>government_services</code> · <code>applicati
 
 ### <span style="color:#B08D57;">Backend Flow</span>
 
-<svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif">
+<svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" font-family="Poppins, Inter, Arial, sans-serif">
   <defs>
     <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L0,6 L9,3 z" fill="#B08D57"/>
@@ -320,9 +320,9 @@ Stores <code>users</code> · <code>government_services</code> · <code>applicati
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/rocket.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Getting Started</span>
+## <img src="https://api.iconify.design/lucide/rocket.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Getting Started</span>
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/container.svg" width="18" style="vertical-align:-3px;" /> <span style="color:#B08D57;">Option A — Docker (recommended)</span>
+### <img src="https://api.iconify.design/lucide/container.svg?color=%23B08D57" width="18" style="vertical-align:-3px;" /> <span style="color:#B08D57;">Option A — Docker (recommended)</span>
 
 **1.** Create a root `.env` from `.env.example`:
 
@@ -356,7 +356,7 @@ docker compose down
 
 <sub>Frontend and backend talk over the <code>portal</code> Docker network. Neon is the DB provider — no local Postgres container needed.</sub>
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/terminal.svg" width="18" style="vertical-align:-3px;" /> <span style="color:#B08D57;">Option B — Local Development</span>
+### <img src="https://api.iconify.design/lucide/terminal.svg?color=%23B08D57" width="18" style="vertical-align:-3px;" /> <span style="color:#B08D57;">Option B — Local Development</span>
 
 <table width="100%">
 <tr>
@@ -386,7 +386,7 @@ npm run dev
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/settings-2.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Environment Variables</span>
+## <img src="https://api.iconify.design/lucide/settings-2.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Environment Variables</span>
 
 <table width="100%">
 <tr><th style="background:#0F6B4C;color:#fff;">Variable</th><th style="background:#0F6B4C;color:#fff;">Used By</th><th style="background:#0F6B4C;color:#fff;">Description</th></tr>
@@ -403,7 +403,7 @@ npm run dev
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/file-edit.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Application Workflow</span>
+## <img src="https://api.iconify.design/lucide/file-edit.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Application Workflow</span>
 
 <div align="center" style="color:#0F6B4C;"><code>/service/{serviceId}/apply</code></div>
 
@@ -412,29 +412,29 @@ npm run dev
 <table width="100%">
 <tr><th style="background:#B08D57;color:#fff;">Step</th><th style="background:#B08D57;color:#fff;">Name</th><th style="background:#B08D57;color:#fff;">Details</th></tr>
 <tr><td align="center">1</td><td><b>Personal Information</b></td><td>Full name, date of birth, gender, national ID, phone, address</td></tr>
-<tr><td align="center">2</td><td><b>Documents</b></td><td>Select supporting files — filenames stored in <code>documentUrls</code></td></tr>
+<tr><td align="center">2</td><td><b>Documents</b></td><td>Select supporting files — uploaded to Cloudinary, URLs stored in <code>documentUrls</code></td></tr>
 <tr><td align="center">3</td><td><b>Review & Submit</b></td><td>Review full form, make corrections, submit</td></tr>
 </table>
 
-- <img src="https://unpkg.com/lucide-static@latest/icons/check.svg" width="14" style="vertical-align:-2px;"/> Client-side validation runs in the browser
-- <img src="https://unpkg.com/lucide-static@latest/icons/check.svg" width="14" style="vertical-align:-2px;"/> The backend **re-validates** the same rules — requests can't bypass the UI
-- <img src="https://unpkg.com/lucide-static@latest/icons/ticket.svg" width="14" style="vertical-align:-2px;"/> On success the citizen gets a **unique reference number**; status starts as `PENDING`
+- <img src="https://api.iconify.design/lucide/check.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> Client-side validation runs in the browser
+- <img src="https://api.iconify.design/lucide/check.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> The backend **re-validates** the same rules — requests can't bypass the UI
+- <img src="https://api.iconify.design/lucide/ticket.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> On success the citizen gets a **unique reference number**; status starts as `PENDING`
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/wifi-off.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Offline Behavior & PWA</span>
+## <img src="https://api.iconify.design/lucide/wifi-off.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Offline Behavior & PWA</span>
 
 <table width="100%">
 <tr><th style="background:#0F6B4C;color:#fff;">Capability</th><th style="background:#0F6B4C;color:#fff;">Offline?</th></tr>
-<tr><td>Open the application</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
-<tr><td>View cached service info</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
-<tr><td>Open a saved application draft</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
-<tr><td>Continue editing the form</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
-<tr><td>Save changes locally (IndexedDB)</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="16"/></td></tr>
-<tr><td>Submit the application</td><td align="center"><img src="https://unpkg.com/lucide-static@latest/icons/x-circle.svg" width="16"/> <sub>connection required — clearly messaged</sub></td></tr>
+<tr><td>Open the application</td><td align="center"><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="16"/></td></tr>
+<tr><td>View cached service info</td><td align="center"><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="16"/></td></tr>
+<tr><td>Open a saved application draft</td><td align="center"><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="16"/></td></tr>
+<tr><td>Continue editing the form</td><td align="center"><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="16"/></td></tr>
+<tr><td>Save changes locally (IndexedDB)</td><td align="center"><img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="16"/></td></tr>
+<tr><td>Submit the application</td><td align="center"><img src="https://api.iconify.design/lucide/x-circle.svg?color=%23DC2626" width="16"/> <sub>connection required — clearly messaged</sub></td></tr>
 </table>
 
-**<img src="https://unpkg.com/lucide-static@latest/icons/smartphone.svg" width="16" style="vertical-align:-3px;"/> PWA essentials**
+**<img src="https://api.iconify.design/lucide/smartphone.svg?color=%230F6B4C" width="16" style="vertical-align:-3px;"/> PWA essentials**
 - Web App Manifest
 - Service Worker caching the app shell + key routes
 - Installable on mobile — no app store needed
@@ -442,32 +442,32 @@ npm run dev
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/folder.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Document Storage</span>
+## <img src="https://api.iconify.design/lucide/folder.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Document Storage</span>
 
-The current build stores document **names/references** — not binary files — in `documentUrls` (no BLOBs in PostgreSQL).
+Documents are uploaded to **Cloudinary**; PostgreSQL never stores the binary file, only the resulting URL.
 
-<table width="100%"><tr><td style="background:#F5F3EE;border-left:6px solid #B08D57;padding:14px;">
+<table width="100%"><tr><td style="background:#F5F3EE;border-left:6px solid #0F6B4C;padding:14px;">
 
-<img src="https://unpkg.com/lucide-static@latest/icons/factory.svg" width="16" style="vertical-align:-3px;"/> **Recommended production design**
+<img src="https://api.iconify.design/lucide/cloud-upload.svg?color=%230F6B4C" width="16" style="vertical-align:-3px;"/> **How it works**
 
-1. Upload the file to private object storage (S3 · Supabase Storage · Cloudinary)
-2. Generate a protected object key or signed URL
-3. Store the key/URL in `documentUrls`
-4. Authorize downloads for the applicant + administrators only
-
-Keeps DB records small and lets document access be controlled independently.
+1. The citizen selects supporting files during **Step 2 — Documents**
+2. Each file is uploaded directly to **Cloudinary**
+3. Cloudinary returns a hosted URL for the uploaded file
+4. That URL is stored in `documentUrls` on the `applications` row in PostgreSQL
 
 </td></tr></table>
 
+<sub><img src="https://api.iconify.design/lucide/info.svg?color=%23B08D57" width="12" style="vertical-align:-1px;"/> Keeps DB records small — Postgres holds only links, while Cloudinary handles storage, delivery, and transformations.</sub>
+
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/database.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Database Schema</span>
+## <img src="https://api.iconify.design/lucide/database.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Database Schema</span>
 
 Hibernate manages schema via `spring.jpa.hibernate.ddl-auto=update`:
 
 `users` · `government_services` · `applications`
 
-<img src="https://unpkg.com/lucide-static@latest/icons/lock.svg" width="14" style="vertical-align:-2px;"/> A **unique constraint on `(user_id, service_id)`** on `applications` stops a citizen applying twice for the same service.
+<img src="https://api.iconify.design/lucide/lock.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> A **unique constraint on `(user_id, service_id)`** on `applications` stops a citizen applying twice for the same service.
 
 `DataInitializer` seeds two sample services when missing — it does **not** create users or applications.
 
@@ -479,7 +479,7 @@ SELECT * FROM applications;
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/table.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Data Model</span>
+## <img src="https://api.iconify.design/lucide/table.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Data Model</span>
 
 ### <span style="color:#B08D57;">users</span>
 
@@ -514,7 +514,7 @@ SELECT * FROM applications;
 <tr><td><code>userId</code></td><td>Long</td><td>FK → <code>users.id</code></td></tr>
 <tr><td><code>serviceId</code></td><td>Long</td><td>FK → <code>government_services.id</code></td></tr>
 <tr><td><code>fullName</code>, <code>dateOfBirth</code>, <code>gender</code>, <code>nationalId</code>, <code>phone</code>, <code>address</code></td><td>—</td><td>Step 1 form fields</td></tr>
-<tr><td><code>documentUrls</code></td><td>String</td><td>Step 2 — filenames/references (object keys in production)</td></tr>
+<tr><td><code>documentUrls</code></td><td>String</td><td>Step 2 — Cloudinary URL(s) for the uploaded documents</td></tr>
 <tr><td><code>message</code></td><td>String</td><td>Optional note from the applicant</td></tr>
 <tr><td><code>status</code></td><td>Enum</td><td><code>PENDING → UNDER_REVIEW → APPROVED → COMPLETED</code></td></tr>
 <tr><td><code>submittedAt</code></td><td>Timestamp</td><td>Set on creation</td></tr>
@@ -524,7 +524,7 @@ SELECT * FROM applications;
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/key.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Authentication & Authorization</span>
+## <img src="https://api.iconify.design/lucide/key.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Authentication & Authorization</span>
 
 Stateless **JWT** auth:
 
@@ -538,24 +538,24 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 <table width="100%">
 <tr><th style="background:#0F6B4C;color:#fff;">Access</th><th style="background:#0F6B4C;color:#fff;">Routes</th></tr>
-<tr><td><img src="https://unpkg.com/lucide-static@latest/icons/globe.svg" width="14" style="vertical-align:-2px;"/> <b>Public</b></td><td><code>POST /auth/register</code> · <code>POST /auth/login</code> · <code>GET /services</code> · <code>GET /services/**</code> · Swagger/OpenAPI docs</td></tr>
-<tr><td><img src="https://unpkg.com/lucide-static@latest/icons/user.svg" width="14" style="vertical-align:-2px;"/> <b>Citizen</b></td><td><code>POST /applications</code> · <code>GET /applications/my</code> · <code>GET /applications/my/{id}</code> · <code>/users/me/**</code> · <code>/citizen/**</code></td></tr>
-<tr><td><img src="https://unpkg.com/lucide-static@latest/icons/shield-check.svg" width="14" style="vertical-align:-2px;"/> <b>Administrator</b></td><td><code>GET /applications</code> · <code>GET /applications/{id}</code> · <code>PATCH /applications/{id}/status</code> · service CRUD · <code>/users/**</code> · <code>/admin/**</code></td></tr>
+<tr><td><img src="https://api.iconify.design/lucide/globe.svg?color=%232563EB" width="14" style="vertical-align:-2px;"/> <b>Public</b></td><td><code>POST /auth/register</code> · <code>POST /auth/login</code> · <code>GET /services</code> · <code>GET /services/**</code> · Swagger/OpenAPI docs</td></tr>
+<tr><td><img src="https://api.iconify.design/lucide/user.svg?color=%230F6B4C" width="14" style="vertical-align:-2px;"/> <b>Citizen</b></td><td><code>POST /applications</code> · <code>GET /applications/my</code> · <code>GET /applications/my/{id}</code> · <code>/users/me/**</code> · <code>/citizen/**</code></td></tr>
+<tr><td><img src="https://api.iconify.design/lucide/shield-check.svg?color=%23B08D57" width="14" style="vertical-align:-2px;"/> <b>Administrator</b></td><td><code>GET /applications</code> · <code>GET /applications/{id}</code> · <code>PATCH /applications/{id}/status</code> · service CRUD · <code>/users/**</code> · <code>/admin/**</code></td></tr>
 </table>
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/plug.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">API Reference</span>
+## <img src="https://api.iconify.design/lucide/plug.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">API Reference</span>
 
 <sub>Base URL: <code>/api/v1</code></sub>
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/key.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Authentication</span>
+### <img src="https://api.iconify.design/lucide/key.svg?color=%23B08D57" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Authentication</span>
 ```
 POST /auth/register
 POST /auth/login
 ```
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/folder-open.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Government Services</span>
+### <img src="https://api.iconify.design/lucide/folder-open.svg?color=%23B08D57" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Government Services</span>
 ```
 GET    /services
 GET    /services/active
@@ -568,7 +568,7 @@ DELETE /services/{id}/permanent      [ADMIN]
 PATCH  /services/{id}/activate       [ADMIN]
 ```
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/send.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Applications</span>
+### <img src="https://api.iconify.design/lucide/send.svg?color=%23B08D57" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Applications</span>
 ```
 POST  /applications                              [CITIZEN]
 GET   /applications/my                            [CITIZEN]
@@ -578,7 +578,7 @@ GET   /applications/{id}                           [ADMIN]
 PATCH /applications/{id}/status?status=APPROVED    [ADMIN]
 ```
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/users.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Users</span>
+### <img src="https://api.iconify.design/lucide/users.svg?color=%23B08D57" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Users</span>
 ```
 GET    /users/me
 DELETE /users/me
@@ -594,7 +594,7 @@ GET    /users/exists?email=user@example.com   [ADMIN]
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/alert-triangle.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Error Handling</span>
+## <img src="https://api.iconify.design/lucide/alert-triangle.svg?color=%23F59E0B" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Error Handling</span>
 
 The API returns a consistent JSON error shape for handled exceptions:
 
@@ -620,7 +620,7 @@ The API returns a consistent JSON error shape for handled exceptions:
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/flask-conical.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Postman Test Collection</span>
+## <img src="https://api.iconify.design/lucide/flask-conical.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Postman Test Collection</span>
 
 A ready-to-import collection is embedded below — copy the JSON block into a file named `resident-id-portal.postman_collection.json` and import it into Postman.
 
@@ -749,7 +749,7 @@ A ready-to-import collection is embedded below — copy the JSON block into a fi
             "url": "{{baseUrl}}/applications",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"serviceId\": {{serviceId}},\n  \"fullName\": \"Test Citizen\",\n  \"dateOfBirth\": \"1990-01-15\",\n  \"gender\": \"OTHER\",\n  \"nationalId\": \"RID123456\",\n  \"phone\": \"5551234567\",\n  \"address\": \"1 Government Street\",\n  \"documentUrls\": \"national-id.pdf,proof-of-address.pdf\",\n  \"message\": \"Resident ID application\"\n}"
+              "raw": "{\n  \"serviceId\": {{serviceId}},\n  \"fullName\": \"Test Citizen\",\n  \"dateOfBirth\": \"1990-01-15\",\n  \"gender\": \"OTHER\",\n  \"nationalId\": \"RID123456\",\n  \"phone\": \"5551234567\",\n  \"address\": \"1 Government Street\",\n  \"documentUrls\": \"https://res.cloudinary.com/demo/image/upload/v1/national-id.pdf\",\n  \"message\": \"Resident ID application\"\n}"
             }
           }
         },
@@ -867,7 +867,7 @@ Content-Type: application/json
   "nationalId": "RID123456",
   "phone": "5551234567",
   "address": "1 Government Street",
-  "documentUrls": "national-id.pdf,proof-of-address.pdf",
+  "documentUrls": "https://res.cloudinary.com/demo/image/upload/v1/national-id.pdf",
   "message": "Resident ID application"
 }
 ```
@@ -893,13 +893,13 @@ Authorization: Bearer YOUR_ADMIN_TOKEN
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/monitor.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Frontend Pages</span>
+## <img src="https://api.iconify.design/lucide/monitor.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Frontend Pages</span>
 
 <table width="100%">
 <tr>
 <td width="50%" valign="top" style="background:#F5F3EE;padding:14px;border-radius:6px;">
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/user.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#0F6B4C;">Citizen</span>
+### <img src="https://api.iconify.design/lucide/user.svg?color=%230F6B4C" width="16" style="vertical-align:-3px;"/> <span style="color:#0F6B4C;">Citizen</span>
 - `/dashboard/citizen`
 - `/services`
 - `/service/{id}/apply`
@@ -910,7 +910,7 @@ Authorization: Bearer YOUR_ADMIN_TOKEN
 </td>
 <td width="50%" valign="top" style="background:#F5F3EE;padding:14px;border-radius:6px;">
 
-### <img src="https://unpkg.com/lucide-static@latest/icons/shield-check.svg" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Administrator</span>
+### <img src="https://api.iconify.design/lucide/shield-check.svg?color=%23B08D57" width="16" style="vertical-align:-3px;"/> <span style="color:#B08D57;">Administrator</span>
 - `/dashboard/admin`
 - `/dashboard/admin/applications`
 - `/dashboard/admin/applications/{id}`
@@ -925,7 +925,7 @@ Authorization: Bearer YOUR_ADMIN_TOKEN
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/check-circle-2.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Validation & Testing</span>
+## <img src="https://api.iconify.design/lucide/check-circle-2.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Validation & Testing</span>
 
 ```powershell
 # Frontend
@@ -951,7 +951,7 @@ docker compose build
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/wrench.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Troubleshooting</span>
+## <img src="https://api.iconify.design/lucide/wrench.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Troubleshooting</span>
 
 <table width="100%">
 <tr><th style="background:#B08D57;color:#fff;">Symptom</th><th style="background:#B08D57;color:#fff;">Likely Cause</th><th style="background:#B08D57;color:#fff;">Fix</th></tr>
@@ -966,7 +966,7 @@ docker compose build
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/folder-tree.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Project Structure</span>
+## <img src="https://api.iconify.design/lucide/folder-tree.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Project Structure</span>
 
 ```text
 .
@@ -994,20 +994,20 @@ docker compose build
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/shield.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Security Notes</span>
+## <img src="https://api.iconify.design/lucide/shield.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Security Notes</span>
 
 - Keep `.env` out of source control
 - Rotate Neon credentials if ever exposed
-- Use private object storage for production documents
+- Restrict Cloudinary access (signed/authenticated delivery) for production documents
 - Use HTTPS + strong external secret management in production
 - Review and enable database Row Level Security when needed
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/map.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Roadmap</span>
+## <img src="https://api.iconify.design/lucide/map.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Roadmap</span>
 
 - [ ] Additional government services beyond the Resident ID Card
-- [ ] Real file uploads to private object storage (S3 / Supabase / Cloudinary) replacing filename-only <code>documentUrls</code>
+- [ ] Signed/authenticated Cloudinary delivery URLs, restricted to the applicant + administrators
 - [ ] Email/SMS notifications on status change
 - [ ] Admin analytics dashboard (applications by status, processing time)
 - [ ] Refresh tokens / silent re-authentication
@@ -1015,7 +1015,7 @@ docker compose build
 
 ---
 
-## <img src="https://unpkg.com/lucide-static@latest/icons/flag.svg" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Expected Result Checklist</span>
+## <img src="https://api.iconify.design/lucide/flag.svg?color=%230F6B4C" width="20" style="vertical-align:-4px;" /> <span style="color:#0F6B4C;">Expected Result Checklist</span>
 
 - [ ] Register an account
 - [ ] Log in securely
