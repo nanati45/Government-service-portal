@@ -1,3 +1,5 @@
+// types/application.types.ts
+
 export type ApplicationStatus =
   | "PENDING"
   | "UNDER_REVIEW"
@@ -32,11 +34,12 @@ export const getStatusLabel = (status: ApplicationStatus): string => {
   return labels[status];
 };
 
-export interface Document {
+export interface ApplicationDocument {
   id: number;
   fileName: string;
   fileUrl: string;
   contentType: string;
+  publicId?: string;
   fileSize?: number;
 }
 
@@ -44,28 +47,25 @@ export interface Application {
   id: number;
   serviceId: number;
   serviceName: string;
-  applicantId: number;
-  applicantEmail: string;
-  fullName: string;
+  applicantId?: number;
+  applicantEmail?: string;
+  fullName?: string;
   referenceNumber: string;
-  formData: FormData;
+  formData: ApplicationFormData;
   message: string;
   status: ApplicationStatus;
   submittedAt: string;
   createdAt: string;
   updatedAt: string;
-  documents: Document[];
+  documents?: ApplicationDocument[];
 }
 
-export interface FormData {
+export interface ApplicationFormData {
   [key: string]: string | undefined;
-
-  // Resident ID application fields
   "Father's Full Name"?: string;
   "House Number"?: string;
   "First Name"?: string;
   "Middle Name"?: string;
-  "Last Name"?: string;
   Gender?: string;
   Kebele?: string;
   "Sub-City"?: string;
@@ -82,136 +82,52 @@ export interface FormData {
   Region?: string;
   "Date of Birth"?: string;
   "Birth Certificate"?: string;
+  "Last Name"?: string;
   "Phone Number"?: string;
   "Email Address"?: string;
 }
 
+// ✅ ADDED: Application Request Interface
 export interface ApplicationRequest {
   serviceId: number;
-  formData: Record<string, unknown>;
+  formData: Record<string, string>;
   message?: string;
 }
 
-/**
- * Build the applicant's full name from form data.
- */
-export const getFullNameFromFormData = (
-  formData: FormData
-): string => {
-  const firstName = formData["First Name"] || "";
-  const middleName = formData["Middle Name"] || "";
-  const lastName = formData["Last Name"] || "";
+// ✅ ADDED: Application Response Interface (for backend responses)
+export interface ApplicationResponse {
+  id: number;
+  serviceId: number;
+  serviceName: string;
+  referenceNumber: string;
+  formData: ApplicationFormData;
+  message: string;
+  status: ApplicationStatus;
+  submittedAt: string;
+  createdAt: string;
+  updatedAt: string;
+  documents?: ApplicationDocument[];
+}
 
-  return `${firstName} ${middleName} ${lastName}`
-    .replace(/\s+/g, " ")
-    .trim();
+// Helper function to get full name from form data
+export const getFullNameFromFormData = (formData: ApplicationFormData): string => {
+  return `${formData["First Name"] || ""} ${formData["Middle Name"] || ""} ${formData["Last Name"] || ""}`.trim();
 };
 
-/**
- * Extract commonly displayed application fields.
- */
-export const getDisplayFields = (formData: FormData) => {
+// Helper function to get display fields
+export const getDisplayFields = (formData: ApplicationFormData) => {
   return {
     fullName: getFullNameFromFormData(formData),
-
-    dateOfBirth: formData["Date of Birth"] || "",
-
-    gender: formData.Gender || "",
-
-    phone: formData["Phone Number"] || "",
-
-    email: formData["Email Address"] || "",
-
-    address: [
-      formData.Region,
-      formData["Sub-City"],
-      formData.Woreda
-        ? `Woreda ${formData.Woreda}`
-        : "",
-      formData.Kebele
-        ? `Kebele ${formData.Kebele}`
-        : "",
-      formData["House Number"]
-        ? `House ${formData["House Number"]}`
-        : "",
-    ]
-      .filter(Boolean)
-      .join(", "),
-
-    nationality: formData.Nationality || "",
-
-    maritalStatus: formData["Marital Status"] || "",
-
-    occupation: formData.Occupation || "",
-
-    previousId: formData["Previous ID Number"] || "",
-
-    reason: formData["Reason for Application"] || "",
-  };
-};
-
-/**
- * Check whether an application has uploaded documents.
- */
-export const hasDocuments = (
-  application: Application
-): boolean => {
-  return application.documents?.length > 0;
-};
-
-/**
- * Get the number of uploaded documents.
- */
-export const getDocumentCount = (
-  application: Application
-): number => {
-  return application.documents?.length ?? 0;
-};
-
-/**
- * Open a document in a new browser tab.
- */
-export const openDocument = (
-  document: Document
-): void => {
-  if (!document.fileUrl) {
-    return;
-  }
-
-  window.open(
-    document.fileUrl,
-    "_blank",
-    "noopener,noreferrer"
-  );
-};
-
-/**
- * Get a file extension from its MIME content type.
- */
-export const getFileExtension = (
-  contentType: string
-): string => {
-  const extensions: Record<string, string> = {
-    "application/pdf": "pdf",
-
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/jpg": "jpg",
-
-    "text/html": "html",
-    "text/plain": "txt",
-
-    "application/msword": "doc",
-
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-      "docx",
-
-    "application/vnd.ms-excel": "xls",
-
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-      "xlsx",
-
-    "application/zip": "zip",
+    dateOfBirth: formData["Date of Birth"],
+    gender: formData.Gender,
+    phone: formData["Phone Number"],
+    email: formData["Email Address"],
+    address: `${formData["Region"] || ""}, ${formData["Sub-City"] || ""}, Woreda ${formData.Woreda || ""}, Kebele ${formData.Kebele || ""}, House ${formData["House Number"] || ""}`,
+    nationality: formData.Nationality,
+    maritalStatus: formData["Marital Status"],
+    occupation: formData.Occupation,
+    previousId: formData["Previous ID Number"],
+    reason: formData["Reason for Application"],
   };
 
   return extensions[contentType] || "file";
@@ -246,11 +162,38 @@ export const formatFileSize = (
   return `${parseFloat(size.toFixed(2))} ${units[index]}`;
 };
 
-/**
- * Get the document URL for viewing/downloading.
- */
-export const getDocumentDownloadUrl = (
-  document: Document
-): string => {
-  return document.fileUrl;
+// ✅ ADDED: Helper to check if application is active
+export const isApplicationActive = (status: ApplicationStatus): boolean => {
+  return status === "PENDING" || status === "UNDER_REVIEW";
+};
+
+// ✅ ADDED: Helper to check if application is completed
+export const isApplicationCompleted = (status: ApplicationStatus): boolean => {
+  return status === "APPROVED" || status === "REJECTED" || status === "COMPLETED";
+};
+
+// ✅ ADDED: Helper to get status description
+export const getStatusDescription = (status: ApplicationStatus): string => {
+  const descriptions: Record<ApplicationStatus, string> = {
+    PENDING: "Your application has been submitted and is waiting for review.",
+    UNDER_REVIEW: "Your application is currently being reviewed by our team.",
+    APPROVED: "Your application has been approved!",
+    REJECTED: "Your application was not approved. Please review the feedback.",
+    COMPLETED: "Your application has been fully processed.",
+  };
+
+  return descriptions[status];
+};
+
+// ✅ ADDED: Helper to get status icon name (for UI)
+export const getStatusIcon = (status: ApplicationStatus): string => {
+  const icons: Record<ApplicationStatus, string> = {
+    PENDING: "Clock",
+    UNDER_REVIEW: "Eye",
+    APPROVED: "CheckCircle2",
+    REJECTED: "XCircle",
+    COMPLETED: "CheckCircle2",
+  };
+
+  return icons[status];
 };

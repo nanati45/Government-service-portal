@@ -5,7 +5,7 @@ import com.example.backend.dto.ApplicationResponse;
 import com.example.backend.entity.ApplicationStatus;
 import com.example.backend.service.ApplicationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,113 +19,201 @@ import java.util.List;
 @RequestMapping("/api/v1/applications")
 public class ApplicationController {
 
-        private final ApplicationService applicationService;
-        private final ObjectMapper objectMapper;
+    private final ApplicationService applicationService;
+    private final ObjectMapper objectMapper;
 
-        public ApplicationController(
-                        ApplicationService applicationService,
-                        ObjectMapper objectMapper) {
+    public ApplicationController(
+            ApplicationService applicationService,
+            ObjectMapper objectMapper) {
 
-                this.applicationService = applicationService;
-                this.objectMapper = objectMapper;
-        }
+        this.applicationService = applicationService;
+        this.objectMapper = objectMapper;
+    }
 
-        @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-        public ResponseEntity<ApplicationResponse> submit(
-                        @RequestPart("application") String applicationJson,
-                        @RequestPart(value = "documents", required = false) List<MultipartFile> documents)
-                        throws IOException {
+    // ============================================================
+    // CREATE APPLICATION
+    // POST /api/v1/applications
+    // Content-Type: multipart/form-data
+    // ============================================================
 
-                ApplicationRequest request = objectMapper.readValue(
-                                applicationJson,
-                                ApplicationRequest.class);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApplicationResponse> submit(
+            @Valid @RequestPart("application") String applicationJson,
+            @RequestPart(value = "documents", required = false) List<MultipartFile> documents) throws IOException {
 
-                ApplicationResponse response = new ApplicationResponse(
-                                applicationService.submit(request, documents));
+        System.out.println("========================================");
+        System.out.println("CREATE APPLICATION REQUEST");
+        System.out.println("========================================");
 
-                return ResponseEntity
-                                .status(HttpStatus.CREATED)
-                                .body(response);
-        }
+        System.out.println("Application JSON:");
+        System.out.println(applicationJson);
 
-        @GetMapping("/my")
-        public List<ApplicationResponse> getMine() {
-                return applicationService.getMine()
-                                .stream()
-                                .map(ApplicationResponse::new)
-                                .toList();
-        }
+        System.out.println(
+                "Documents: " +
+                        (documents == null ? 0 : documents.size()));
 
-        @GetMapping("/my/{id}")
-        public ApplicationResponse getMineById(
-                        @PathVariable Long id) {
+        // Convert JSON string to ApplicationRequest
+        ApplicationRequest request = objectMapper.readValue(
+                applicationJson,
+                ApplicationRequest.class);
 
-                return new ApplicationResponse(
-                                applicationService.getMineById(id));
-        }
+        System.out.println("Service ID: " + request.serviceId());
+        System.out.println("Form Data: " + request.formData());
 
-        // ✅ NEW: Citizen can cancel their own pending application
-        @PatchMapping("/my/{id}/cancel")
-        public ResponseEntity<ApplicationResponse> cancelMyApplication(
-                        @PathVariable Long id) {
+        // Submit application
+        ApplicationResponse response = new ApplicationResponse(
+                applicationService.submit(
+                        request,
+                        documents));
 
-                ApplicationResponse response = new ApplicationResponse(
-                                applicationService.cancelApplication(id));
+        System.out.println("========================================");
+        System.out.println("APPLICATION CREATED SUCCESSFULLY");
+        System.out.println("========================================");
 
-                return ResponseEntity.ok(response);
-        }
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
 
-        // ✅ NEW: Citizen can update their own pending application (without files)
-        @PutMapping("/my/{id}")
-        public ResponseEntity<ApplicationResponse> updateMyApplication(
-                        @PathVariable Long id,
-                        @RequestBody ApplicationRequest request) {
+    // ============================================================
+    // GET MY APPLICATIONS
+    // GET /api/v1/applications/my
+    // ============================================================
 
-                ApplicationResponse response = new ApplicationResponse(
-                                applicationService.updateApplication(id, request));
+    @GetMapping("/my")
+    public List<ApplicationResponse> getMine() {
 
-                return ResponseEntity.ok(response);
-        }
+        return applicationService
+                .getMine()
+                .stream()
+                .map(ApplicationResponse::new)
+                .toList();
+    }
 
-        @PutMapping(value = "/my/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-        public ResponseEntity<ApplicationResponse> updateMyApplicationWithFiles(
-                        @PathVariable Long id,
-                        @RequestPart("application") String applicationJson,
-                        @RequestPart(value = "documents", required = false) List<MultipartFile> documents)
-                        throws IOException {
+    // ============================================================
+    // GET MY APPLICATION BY ID
+    // GET /api/v1/applications/my/{id}
+    // ============================================================
 
-                ApplicationRequest request = objectMapper.readValue(
-                                applicationJson,
-                                ApplicationRequest.class);
+    @GetMapping("/my/{id}")
+    public ApplicationResponse getMineById(
+            @PathVariable Long id) {
 
-                ApplicationResponse response = new ApplicationResponse(
-                                applicationService.updateApplication(id, request, documents));
+        return new ApplicationResponse(
+                applicationService.getMineById(id));
+    }
 
-                return ResponseEntity.ok(response);
-        }
+    // ============================================================
+    // CANCEL MY APPLICATION
+    // PATCH /api/v1/applications/my/{id}/cancel
+    // ============================================================
 
-        @GetMapping
-        public List<ApplicationResponse> getAll() {
-                return applicationService.getAll()
-                                .stream()
-                                .map(ApplicationResponse::new)
-                                .toList();
-        }
+    @PatchMapping("/my/{id}/cancel")
+    public ResponseEntity<ApplicationResponse> cancelMyApplication(
+            @PathVariable Long id) {
 
-        @GetMapping("/{id}")
-        public ApplicationResponse getById(
-                        @PathVariable Long id) {
+        ApplicationResponse response = new ApplicationResponse(
+                applicationService.cancelApplication(id));
 
-                return new ApplicationResponse(
-                                applicationService.getById(id));
-        }
+        return ResponseEntity.ok(response);
+    }
 
-        @PatchMapping("/{id}/status")
-        public ApplicationResponse updateStatus(
-                        @PathVariable Long id,
-                        @RequestParam ApplicationStatus status) {
+    // ============================================================
+    // UPDATE MY APPLICATION
+    // PUT /api/v1/applications/my/{id}
+    // Content-Type: application/json
+    // ============================================================
 
-                return new ApplicationResponse(
-                                applicationService.updateStatus(id, status));
-        }
+    @PutMapping(value = "/my/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApplicationResponse> updateMyApplication(
+            @PathVariable Long id,
+            @Valid @RequestBody ApplicationRequest request) {
+
+        ApplicationResponse response = new ApplicationResponse(
+                applicationService.updateApplication(
+                        id,
+                        request));
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ============================================================
+    // UPDATE MY APPLICATION WITH FILES
+    // PUT /api/v1/applications/my/{id}
+    // Content-Type: multipart/form-data
+    // ============================================================
+
+    @PutMapping(value = "/my/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApplicationResponse> updateMyApplicationWithFiles(
+            @PathVariable Long id,
+            @RequestPart("application") String applicationJson,
+            @RequestPart(value = "documents", required = false) List<MultipartFile> documents) throws IOException {
+
+        System.out.println("========================================");
+        System.out.println("UPDATE APPLICATION REQUEST");
+        System.out.println("========================================");
+
+        System.out.println("Application JSON:");
+        System.out.println(applicationJson);
+
+        System.out.println(
+                "Documents: " +
+                        (documents == null ? 0 : documents.size()));
+
+        ApplicationRequest request = objectMapper.readValue(
+                applicationJson,
+                ApplicationRequest.class);
+
+        ApplicationResponse response = new ApplicationResponse(
+                applicationService.updateApplication(
+                        id,
+                        request,
+                        documents));
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ============================================================
+    // GET ALL APPLICATIONS
+    // GET /api/v1/applications
+    // ============================================================
+
+    @GetMapping
+    public List<ApplicationResponse> getAll() {
+
+        return applicationService
+                .getAll()
+                .stream()
+                .map(ApplicationResponse::new)
+                .toList();
+    }
+
+    // ============================================================
+    // GET APPLICATION BY ID
+    // GET /api/v1/applications/{id}
+    // ============================================================
+
+    @GetMapping("/{id}")
+    public ApplicationResponse getById(
+            @PathVariable Long id) {
+
+        return new ApplicationResponse(
+                applicationService.getById(id));
+    }
+
+    // ============================================================
+    // UPDATE APPLICATION STATUS
+    // PATCH /api/v1/applications/{id}/status
+    // ============================================================
+
+    @PatchMapping("/{id}/status")
+    public ApplicationResponse updateStatus(
+            @PathVariable Long id,
+            @RequestParam ApplicationStatus status) {
+
+        return new ApplicationResponse(
+                applicationService.updateStatus(
+                        id,
+                        status));
+    }
 }

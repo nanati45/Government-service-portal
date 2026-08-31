@@ -1,9 +1,5 @@
 package com.example.backend.exception;
 
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -12,6 +8,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -84,32 +84,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleDataIntegrity(
             DataIntegrityViolationException ex) {
-
-        log.warn("Data integrity violation: {}", ex.getMessage());
-
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
+        log.error("Data integrity violation", ex);
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(errorBody(
-                        "The service could not be saved because it conflicts with the current database schema or data."
-                ));
+                        "The service could not be saved because it conflicts with the current database schema or data."));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
+        // LOG THE ERROR SO IT SHOWS IN YOUR CONSOLE!
+        log.error("Unexpected error occurred", ex);
 
-        log.error("Unexpected error while processing request", ex);
-
-        Map<String, Object> body = errorBody(
-                ex.getMessage() != null
-                        ? ex.getMessage()
-                        : "Unexpected error occurred."
-        );
-
-        body.put("error", ex.getClass().getSimpleName());
-
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(body);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(errorBody("Unexpected error occurred."));
     }
 
     private Map<String, Object> errorBody(String message) {

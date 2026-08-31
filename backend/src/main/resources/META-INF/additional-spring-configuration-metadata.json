@@ -3,7 +3,7 @@
     {
       "name": "cloudinary.cloud-name",
       "type": "java.lang.String",
-      "description": "Cloudinary cloud name for image/video hosting"
+      "description": "Cloudinary cloud name for the Marsa1 account"
     },
     {
       "name": "cloudinary.api-key",

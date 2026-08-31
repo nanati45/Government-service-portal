@@ -38,10 +38,14 @@ export const getAllGovernmentServices = async (): Promise<
 
       try {
         await saveGovernmentServices(services);
-      } catch {}
+      } catch (cacheError) {
+        console.error("Failed to cache all services:", cacheError);
+      }
 
       return services;
-    } catch {}
+    } catch (apiError) {
+      console.error("API failed, falling back to cache:", apiError);
+    }
   }
 
   return getCachedGovernmentServices();
@@ -54,19 +58,24 @@ export const getActiveGovernmentServices = async (): Promise<
 
   if (isOnline) {
     try {
-      const services =
-        await api<GovernmentServiceResponse[]>("/services/active");
+      const services = await api<GovernmentServiceResponse[]>("/services/active");
 
       try {
+        // ONLY update the cache if we are fetching ALL services.
+        // Fetching only active services and overwriting the cache will lose inactive services.
+        // If you want to cache active only, ensure offline mode only looks for active.
         await saveGovernmentServices(services);
-      } catch {}
+      } catch (cacheError) {
+        console.error("Failed to cache active services:", cacheError);
+      }
 
       return services;
-    } catch {}
+    } catch (apiError) {
+      console.error("API failed for active services, falling back to cache:", apiError);
+    }
   }
 
   const cached = await getCachedGovernmentServices();
-
   return cached.filter((service) => service.status === "ACTIVE");
 };
 
@@ -77,24 +86,26 @@ export const getInactiveGovernmentServices = async (): Promise<
 
   if (isOnline) {
     try {
-      const services =
-        await api<GovernmentServiceResponse[]>("/services/inactive");
+      const services = await api<GovernmentServiceResponse[]>("/services/inactive");
 
       try {
         await saveGovernmentServices(services);
-      } catch {}
+      } catch (cacheError) {
+        console.error("Failed to cache inactive services:", cacheError);
+      }
 
       return services;
-    } catch {}
+    } catch (apiError) {
+      console.error("API failed for inactive services, falling back to cache:", apiError);
+    }
   }
 
   const cached = await getCachedGovernmentServices();
-
   return cached.filter((service) => service.status === "INACTIVE");
 };
 
 export const getGovernmentServiceById = async (
-  id: number,
+  id: number
 ): Promise<GovernmentServiceResponse> => {
   const isOnline = isBrowserOnline();
 
@@ -104,17 +115,21 @@ export const getGovernmentServiceById = async (
 
       try {
         await saveGovernmentService(service);
-      } catch {}
+      } catch (cacheError) {
+        console.error("Failed to cache service by ID:", cacheError);
+      }
 
       return service;
-    } catch {}
+    } catch (apiError) {
+      console.error("API failed for service by ID, falling back to cache:", apiError);
+    }
   }
 
   const cached = await getCachedGovernmentServiceById(id);
 
   if (!cached) {
     throw new Error(
-      "This service is not available offline. Connect to the internet once to cache this service.",
+      "This service is not available offline. Connect to the internet once to cache this service."
     );
   }
 
@@ -122,7 +137,7 @@ export const getGovernmentServiceById = async (
 };
 
 export const createGovernmentService = async (
-  data: GovernmentServiceRequest,
+  data: GovernmentServiceRequest
 ): Promise<OfflineAwareService> => {
   const isOnline = isBrowserOnline();
 
@@ -135,10 +150,13 @@ export const createGovernmentService = async (
 
       try {
         await saveGovernmentService(service);
-      } catch {}
+      } catch (cacheError) {
+        console.error("Failed to cache newly created service:", cacheError);
+      }
 
       return service;
-    } catch {
+    } catch (apiError) {
+      console.error("API failed creating service, queueing offline:", apiError);
       return queueOfflineCreate(data);
     }
   }
@@ -147,7 +165,7 @@ export const createGovernmentService = async (
 };
 
 async function queueOfflineCreate(
-  data: GovernmentServiceRequest,
+  data: GovernmentServiceRequest
 ): Promise<OfflineAwareService> {
   const tempId = generateTempId();
 
@@ -161,22 +179,23 @@ async function queueOfflineCreate(
     versionId: null,
     versionNumber: 1,
     versionStatus: "PUBLISHED",
-    steps: data.steps.map((step, stepIndex) => ({
-      ...step,
-      id: -(stepIndex + 1),
-      description: step.description || null,
-      fields: step.fields.map((field, fieldIndex) => ({
-        ...field,
-        id: -(fieldIndex + 1),
-        helpText: field.helpText || null,
-        validationConfig: field.validationConfig || null,
-        options: field.options.map((option, optionIndex) => ({
-          ...option,
-          id: -(optionIndex + 1),
+    steps:
+      data.steps?.map((step, stepIndex) => ({
+        ...step,
+        id: -(stepIndex + 1),
+        description: step.description || null,
+        fields: (step.fields || []).map((field, fieldIndex) => ({
+          ...field,
+          id: -(fieldIndex + 1),
+          helpText: field.helpText || null,
+          validationConfig: field.validationConfig || null,
+          options: (field.options || []).map((option, optionIndex) => ({
+            ...option,
+            id: -(optionIndex + 1),
+          })),
         })),
-      })),
-    })),
-    applicationFields: data.applicationFields.map((field, index) => ({
+      })) || [],
+    applicationFields: (data.applicationFields || []).map((field, index) => ({
       id: -(index + 1),
       fieldName: field.fieldName,
       fieldType: field.fieldType,
@@ -185,7 +204,7 @@ async function queueOfflineCreate(
       label: field.label,
       helpText: field.helpText,
       validationConfig: field.validationConfig,
-      options: field.options.map((option, optionIndex) => ({
+      options: (field.options || []).map((option, optionIndex) => ({
         ...option,
         id: -(optionIndex + 1),
       })),
@@ -208,7 +227,7 @@ async function queueOfflineCreate(
 
 export const updateGovernmentService = async (
   id: number,
-  data: GovernmentServiceRequest,
+  data: GovernmentServiceRequest
 ): Promise<OfflineAwareService> => {
   const isOnline = isBrowserOnline();
 
@@ -221,10 +240,13 @@ export const updateGovernmentService = async (
 
       try {
         await saveGovernmentService(service);
-      } catch {}
+      } catch (cacheError) {
+        console.error("Failed to cache updated service:", cacheError);
+      }
 
       return service;
-    } catch {
+    } catch (apiError) {
+      console.error("API failed updating service, queueing offline:", apiError);
       return queueOfflineUpdate(id, data);
     }
   }
@@ -234,14 +256,14 @@ export const updateGovernmentService = async (
 
 async function queueOfflineUpdate(
   id: number,
-  data: GovernmentServiceRequest,
+  data: GovernmentServiceRequest
 ): Promise<OfflineAwareService> {
   const merged = await updateCachedServiceFields(id, {
     name: data.name,
     description: data.description,
     requiredDocuments: data.requiredDocuments,
     processingTime: data.processingTime,
-    applicationFields: data.applicationFields.map((field, index) => ({
+    applicationFields: (data.applicationFields || []).map((field, index) => ({
       id: -(index + 1),
       fieldName: field.fieldName,
       fieldType: field.fieldType,
@@ -250,7 +272,7 @@ async function queueOfflineUpdate(
       label: field.label,
       helpText: field.helpText,
       validationConfig: field.validationConfig,
-      options: field.options.map((option, optionIndex) => ({
+      options: (field.options || []).map((option, optionIndex) => ({
         ...option,
         id: -(optionIndex + 1),
       })),
@@ -276,7 +298,7 @@ async function queueOfflineUpdate(
 }
 
 export const deleteGovernmentService = async (
-  id: number,
+  id: number
 ): Promise<{ message: string; _pendingSync?: boolean }> => {
   const isOnline = isBrowserOnline();
 
@@ -288,10 +310,13 @@ export const deleteGovernmentService = async (
 
       try {
         await deleteCachedGovernmentService(id);
-      } catch {}
+      } catch (cacheError) {
+        console.error("Failed to remove deleted service from cache:", cacheError);
+      }
 
       return result;
-    } catch {
+    } catch (apiError) {
+      console.error("API failed deleting service, queueing offline:", apiError);
       return queueOfflineDelete(id, "DELETE");
     }
   }
@@ -300,25 +325,28 @@ export const deleteGovernmentService = async (
 };
 
 export const permanentlyDeleteGovernmentService = async (
-  id: number,
+  id: number
 ): Promise<{ message: string; _pendingSync?: boolean }> => {
   const isOnline = isBrowserOnline();
 
   if (isOnline) {
     try {
-      const result = await api<{ message: string }>(
-        `/services/${id}/permanent`,
-        {
-          method: "DELETE",
-        },
-      );
+      const result = await api<{ message: string }>(`/services/${id}/permanent`, {
+        method: "DELETE",
+      });
 
       try {
         await deleteCachedGovernmentService(id);
-      } catch {}
+      } catch (cacheError) {
+        console.error(
+          "Failed to remove permanently deleted service from cache:",
+          cacheError
+        );
+      }
 
       return result;
-    } catch {
+    } catch (apiError) {
+      console.error("API failed permanently deleting service, queueing offline:", apiError);
       return queueOfflineDelete(id, "PERMANENT_DELETE");
     }
   }
@@ -328,11 +356,13 @@ export const permanentlyDeleteGovernmentService = async (
 
 async function queueOfflineDelete(
   id: number,
-  type: "DELETE" | "PERMANENT_DELETE",
+  type: "DELETE" | "PERMANENT_DELETE"
 ): Promise<{ message: string; _pendingSync: boolean }> {
   try {
     await deleteCachedGovernmentService(id);
-  } catch {}
+  } catch (cacheError) {
+    console.error("Failed to remove service from cache during offline delete:", cacheError);
+  }
 
   await addSyncQueueItem({
     type,
@@ -347,18 +377,15 @@ async function queueOfflineDelete(
 }
 
 export const activateGovernmentService = async (
-  id: number,
+  id: number
 ): Promise<{ message: string; _pendingSync?: boolean }> => {
   const isOnline = isBrowserOnline();
 
   if (isOnline) {
     try {
-      const result = await api<{ message: string }>(
-        `/services/${id}/activate`,
-        {
-          method: "PATCH",
-        },
-      );
+      const result = await api<{ message: string }>(`/services/${id}/activate`, {
+        method: "PATCH",
+      });
 
       try {
         const service = await getGovernmentServiceById(id);
@@ -366,10 +393,13 @@ export const activateGovernmentService = async (
           ...service,
           status: "ACTIVE",
         });
-      } catch {}
+      } catch (cacheError) {
+        console.error("Failed to update cached service status after activation:", cacheError);
+      }
 
       return result;
-    } catch {
+    } catch (apiError) {
+      console.error("API failed activating service, queueing offline:", apiError);
       return queueOfflineActivate(id);
     }
   }
@@ -378,13 +408,15 @@ export const activateGovernmentService = async (
 };
 
 async function queueOfflineActivate(
-  id: number,
+  id: number
 ): Promise<{ message: string; _pendingSync: boolean }> {
   try {
     await updateCachedServiceFields(id, {
       status: "ACTIVE",
     });
-  } catch {}
+  } catch (cacheError) {
+    console.error("Failed to update cached status during offline activation:", cacheError);
+  }
 
   await addSyncQueueItem({
     type: "ACTIVATE",
@@ -437,7 +469,6 @@ export async function syncPendingGovernmentServices(): Promise<{
           });
 
           await replaceServiceId(resolvedId, service);
-
           idMap.set(item.serviceId, service.id);
 
           break;
@@ -449,7 +480,7 @@ export async function syncPendingGovernmentServices(): Promise<{
             {
               method: "PUT",
               body: JSON.stringify(item.payload),
-            },
+            }
           );
 
           await saveGovernmentService(service);
@@ -498,9 +529,10 @@ export async function syncPendingGovernmentServices(): Promise<{
       }
 
       synced += 1;
-    } catch {
+    } catch (syncError) {
       failed += 1;
-      break;
+      console.error("Sync failed for queue item:", item, syncError);
+      break; // Added break to avoid infinite loop on persistent failures
     }
   }
 

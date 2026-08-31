@@ -82,10 +82,7 @@ public class Application {
         updatedAt = LocalDateTime.now();
     }
 
-    private String generateReferenceNumber() {
-        return "APP-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-    }
-
+    // ✅ DOCUMENT MANAGEMENT METHODS
     public void addDocument(ApplicationDocument document) {
         if (documents == null) {
             documents = new ArrayList<>();
@@ -101,7 +98,16 @@ public class Application {
         }
     }
 
-    // Getters and Setters
+    // ✅ GETTERS & SETTERS FOR DOCUMENTS
+    public List<ApplicationDocument> getDocuments() {
+        return documents;
+    }
+
+    public void setDocuments(List<ApplicationDocument> documents) {
+        this.documents = documents;
+    }
+
+    // ✅ STANDARD GETTERS & SETTERS
     public Long getId() {
         return id;
     }

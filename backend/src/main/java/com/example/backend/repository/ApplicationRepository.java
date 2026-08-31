@@ -82,6 +82,6 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
             AND a.service.id = :serviceId
             """)
     Optional<Application> findByUserIdAndServiceId(
-            Long userId,
-            Long serviceId);
+            @Param("userId") Long userId,
+            @Param("serviceId") Long serviceId);
 }

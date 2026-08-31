@@ -540,12 +540,57 @@ export default function CitizenServicesPage() {
                       </Link>
                     )}
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                )}
+
+                <div className="mt-3.5 flex items-center gap-3">
+                  <button
+                    onClick={() => handleViewFields(service.id)}
+                    className="inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors hover:underline"
+                    style={{ color: C.muted }}
+                  >
+                    <Eye size={14} />
+                    View fields
+                  </button>
+
+                  {isOffline && !isPendingSync && (
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                      style={{
+                        backgroundColor: "#FEF2F2",
+                        color: C.red,
+                      }}
+                    >
+                      <WifiOff size={11} />
+                      Available offline
+                    </span>
+                  )}
+                </div>
+
+                {isPendingSync ? (
+                  <span
+                    className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold"
+                    style={{ color: C.faint }}
+                  >
+                    Waiting to sync before you can apply
+                  </span>
+                ) : (
+                  <Link
+                     href={`/dashboard/citizen/service/${service.id}/apply`} 
+                    className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold transition-colors hover:underline"
+                    style={{ color: C.emerald }}
+                  >
+                    Start application
+                    <ArrowRight
+                      size={14}
+                      className="transition-transform group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
 
       {/* Details modal */}
       {showFieldsModal && selectedService && (

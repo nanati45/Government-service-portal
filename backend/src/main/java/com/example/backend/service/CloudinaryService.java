@@ -32,11 +32,6 @@ public class CloudinaryService {
         uploadParams.put("use_filename", true);
         uploadParams.put("unique_filename", true);
 
-        // Preserve the file extension in the stored asset so URLs end in
-        // .pdf / .html / etc. Without this, Cloudinary can drop the
-        // extension for "raw" resources, producing extension-less URLs
-        // that still work but download instead of rendering inline and
-        // are easy to break by hand-editing (e.g. appending ".html").
         if (!extension.isEmpty()) {
             uploadParams.put("format", extension);
         }
@@ -50,14 +45,6 @@ public class CloudinaryService {
                 file.getContentType());
     }
 
-    /**
-     * Cloudinary's "auto" detection classifies PDFs as resource_type "image",
-     * which Cloudinary blocks from public delivery by default (security change,
-     * Feb 2024) unless the account setting "Allow delivery of PDF and ZIP files"
-     * is enabled. Forcing PDFs (and other non-image documents) to "raw" avoids
-     * that restriction entirely and matches how the working .html uploads
-     * already behave.
-     */
     private String resolveResourceType(MultipartFile file) {
         String contentType = file.getContentType();
         String filename = file.getOriginalFilename();
@@ -69,7 +56,6 @@ public class CloudinaryService {
         if (isImage && !isPdf) {
             return "image";
         }
-        // PDFs, docx, zip, html, and anything else -> raw
         return "raw";
     }
 

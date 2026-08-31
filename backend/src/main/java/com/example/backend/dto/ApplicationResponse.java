@@ -47,6 +47,7 @@ public record ApplicationResponse(
                         String fileName,
                         String fileUrl,
                         String contentType) {
+
                 public DocumentResponse(ApplicationDocument document) {
                         this(
                                         document.getId(),
