@@ -1,3 +1,4 @@
+// services/api/api.ts
 const API_BASE_URL = "http://localhost:8080/api/v1";
 
 interface ApiRequestInit extends RequestInit {
@@ -31,6 +32,7 @@ export const api = async <T>(
   const controller = new AbortController();
   const requestTimeout = options?.timeout ?? 60000;
 
+  const controller = new AbortController();
   const timeout = setTimeout(() => {
     controller.abort();
   }, requestTimeout);
@@ -43,6 +45,8 @@ export const api = async <T>(
     });
 
     clearTimeout(timeout);
+
+    console.log(`🌐 [API] Response status:`, response.status);
 
     if (response.status === 204) {
       return undefined as T;

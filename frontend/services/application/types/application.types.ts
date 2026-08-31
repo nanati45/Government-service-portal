@@ -5,7 +5,8 @@ export type ApplicationStatus =
   | "UNDER_REVIEW"
   | "APPROVED"
   | "REJECTED"
-  | "COMPLETED";
+  | "COMPLETED"
+  | "CANCELLED";
 
 export const getStatusColor = (status: ApplicationStatus): string => {
   const colors: Record<ApplicationStatus, string> = {
@@ -14,6 +15,7 @@ export const getStatusColor = (status: ApplicationStatus): string => {
     APPROVED: "green",
     REJECTED: "red",
     COMPLETED: "purple",
+    CANCELLED: "gray",
   };
 
   return colors[status];
@@ -26,6 +28,7 @@ export const getStatusLabel = (status: ApplicationStatus): string => {
     APPROVED: "Approved",
     REJECTED: "Rejected",
     COMPLETED: "Completed",
+    CANCELLED: "Cancelled",
   };
 
   return labels[status];
@@ -126,6 +129,37 @@ export const getDisplayFields = (formData: ApplicationFormData) => {
     previousId: formData["Previous ID Number"],
     reason: formData["Reason for Application"],
   };
+
+  return extensions[contentType] || "file";
+};
+
+/**
+ * Format a file size in a human-readable format.
+ */
+export const formatFileSize = (
+  bytes: number
+): string => {
+  if (!Number.isFinite(bytes) || bytes <= 0) {
+    return "0 Bytes";
+  }
+
+  const units = [
+    "Bytes",
+    "KB",
+    "MB",
+    "GB",
+    "TB",
+  ];
+
+  const k = 1024;
+  const index = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(k)),
+    units.length - 1
+  );
+
+  const size = bytes / Math.pow(k, index);
+
+  return `${parseFloat(size.toFixed(2))} ${units[index]}`;
 };
 
 // ✅ ADDED: Helper to check if application is active

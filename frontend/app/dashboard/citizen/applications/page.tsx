@@ -29,19 +29,24 @@ import {
   Download,
   ExternalLink,
 } from "lucide-react";
-import { useApplications } from "@/services/application/hooks/useApplications";
+import { useApplications, useCancelMyApplication, useUpdateMyApplication } from "@/services/application/hooks/useApplications";
 import ApplicationFormDataView from "@/components/application/ApplicationFormDataView";
 import {
   getStatusLabel,
   getFullNameFromFormData,
+  hasDocuments,
+  getDocumentCount,
+  openDocument,
   type Application,
+  type Document,
 } from "@/services/application/types/application.types";
+import type { ApplicationRequest } from "@/services/application/types/application.types";
 
 const COLORS = {
-  ink: "#111827",
-  muted: "#6B7280",
-  faint: "#9CA3AF",
-  line: "#E5E7EB",
+  ink: "#0F172A",
+  muted: "#64748B",
+  faint: "#94A3B8",
+  line: "#E2E8F0",
   emerald: "#10B981",
   emeraldDark: "#059669",
   emeraldLight: "#D1FAE5",
@@ -52,14 +57,11 @@ const COLORS = {
   blueLight: "#DBEAFE",
   purple: "#8B5CF6",
   purpleLight: "#EDE9FE",
-  bg: "#F8FAFC",
+  bg: "#F1F5F9",
   white: "#FFFFFF",
   orange: "#F59E0B",
   orangeLight: "#FEF3C7",
-  rose: "#F43F5E",
-  roseLight: "#FFE4E6",
-  teal: "#14B8A6",
-  tealLight: "#CCFBF1",
+  slate: "#475569",
 };
 
 const statusConfig = {
@@ -70,16 +72,24 @@ const statusConfig = {
   COMPLETED: { bg: "#EDE9FE", color: "#7C3AED", icon: CheckCircle2, label: "Completed", description: "Your application has been completed" },
 };
 
-type FilterStatus = "ALL" | "PENDING" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "COMPLETED";
+type FilterStatus = "ALL" | "PENDING" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "COMPLETED" | "CANCELLED";
 
 export default function CitizenApplicationsPage() {
   const router = useRouter();
   const query = useApplications();
+  const { mutate: cancelApplication, isPending: isCancelling } = useCancelMyApplication();
+  const { mutate: updateApplication, isPending: isUpdating } = useUpdateMyApplication();
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("ALL");
   const [copied, setCopied] = useState(false);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [editForm, setEditForm] = useState<Record<string, string>>({});
+  const [editFiles, setEditFiles] = useState<File[]>([]);
+  const [editFileNames, setEditFileNames] = useState<string[]>([]);
+  const [editMessage, setEditMessage] = useState("");
 
   const handleViewDetails = (app: Application) => {
     setSelectedApp(app);
@@ -89,12 +99,101 @@ export default function CitizenApplicationsPage() {
   const closeModal = () => {
     setShowModal(false);
     setSelectedApp(null);
+    setShowCancelConfirm(false);
   };
 
   const copyReference = (ref: string) => {
     navigator.clipboard.writeText(ref);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCancelClick = () => {
+    setShowCancelConfirm(true);
+  };
+
+  const confirmCancel = () => {
+    if (selectedApp) {
+      cancelApplication(selectedApp.id, {
+        onSuccess: () => {
+          setShowCancelConfirm(false);
+          setShowModal(false);
+          setSelectedApp(null);
+        },
+      });
+    }
+  };
+
+  const handleEditClick = () => {
+    if (selectedApp) {
+      const formData: Record<string, string> = {};
+      Object.entries(selectedApp.formData).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          formData[key] = String(value);
+        }
+      });
+      setEditForm(formData);
+      setEditMessage(selectedApp.message || "");
+      setEditFiles([]);
+      setEditFileNames([]);
+      setShowEditModal(true);
+      setShowModal(false);
+    }
+  };
+
+  const handleEditFieldChange = (fieldName: string, value: string) => {
+    setEditForm((prev) => ({
+      ...prev,
+      [fieldName]: value,
+    }));
+  };
+
+  const handleEditFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length > 0) {
+      setEditFiles((prev) => [...prev, ...files]);
+      setEditFileNames((prev) => [...prev, ...files.map((f) => f.name)]);
+    }
+    event.target.value = "";
+  };
+
+  const removeEditFile = (index: number) => {
+    setEditFiles((prev) => prev.filter((_, i) => i !== index));
+    setEditFileNames((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleEditSubmit = () => {
+    if (!selectedApp) return;
+
+    const formData: Record<string, string> = {};
+    Object.entries(editForm).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        formData[key] = value;
+      }
+    });
+
+    const payload: ApplicationRequest = {
+      serviceId: selectedApp.serviceId,
+      formData: formData,
+      message: editMessage || undefined,
+    };
+
+    updateApplication(
+      {
+        id: selectedApp.id,
+        data: payload,
+        documents: editFiles.length > 0 ? editFiles : undefined,
+      },
+      {
+        onSuccess: () => {
+          setShowEditModal(false);
+          setEditFiles([]);
+          setEditFileNames([]);
+          setSelectedApp(null);
+          setShowModal(false);
+        },
+      }
+    );
   };
 
   const filteredApps = query.applications.filter((app) => {
@@ -106,12 +205,10 @@ export default function CitizenApplicationsPage() {
   });
 
   const getAppDisplay = (app: Application) => {
-    const fullName = getFullNameFromFormData(app.formData);
+    const fullName = getFullNameFromFormData(app.formData) || app.fullName || "N/A";
     const phone = app.formData["Phone Number"] || "—";
     const email = app.formData["Email Address"] || app.applicantEmail || "—";
-    const dob = app.formData["Date of Birth"] || "—";
-    const address = app.formData["Sub-City"] || "—";
-    return { fullName, phone, email, dob, address };
+    return { fullName, phone, email };
   };
 
   const getTimeline = (status: string) => {
@@ -127,6 +224,34 @@ export default function CitizenApplicationsPage() {
       { label: "Completed", completed: status === "COMPLETED", icon: CheckCircle2, isRejected: false },
     ];
     return steps;
+  };
+
+  const canCancel = (status: string) => {
+    return status === "PENDING";
+  };
+
+  const canEdit = (status: string) => {
+    return status === "PENDING";
+  };
+
+  const getFieldType = (fieldName: string): string => {
+    const selectFields = ["Gender", "Marital Status", "Nationality"];
+    const dateFields = ["Date of Birth"];
+    const textareaFields = ["Reason for Application", "Address", "Additional Document"];
+
+    if (selectFields.includes(fieldName)) return "select";
+    if (dateFields.includes(fieldName)) return "date";
+    if (textareaFields.includes(fieldName)) return "textarea";
+    return "text";
+  };
+
+  const getSelectOptions = (fieldName: string): string[] => {
+    const options: Record<string, string[]> = {
+      Gender: ["Male", "Female", "Other"],
+      "Marital Status": ["Single", "Married", "Divorced", "Widowed"],
+      Nationality: ["Ethiopian", "Other"],
+    };
+    return options[fieldName] || [];
   };
 
   if (query.isLoading) {
@@ -169,11 +294,11 @@ export default function CitizenApplicationsPage() {
           </span>
           <button
             onClick={() => router.push("/dashboard/citizen/services")}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-white transition hover:opacity-90"
+            className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
             style={{ backgroundColor: COLORS.emerald }}
           >
             New Application
-            <ChevronRight size={14} />
+            <ChevronRight size={16} />
           </button>
         </div>
       </div>
@@ -236,12 +361,13 @@ export default function CitizenApplicationsPage() {
           <table className="w-full min-w-[700px] text-left text-sm">
             <thead className="border-b text-xs uppercase tracking-wider" style={{ borderColor: COLORS.line, backgroundColor: COLORS.bg, color: COLORS.muted }}>
               <tr>
-                <th className="px-4 py-3 font-medium">Service</th>
-                <th className="px-4 py-3 font-medium">Reference</th>
-                <th className="px-4 py-3 font-medium">Applicant</th>
-                <th className="px-4 py-3 font-medium">Submitted</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 text-right font-medium">Action</th>
+                <th className="px-5 py-3.5 font-medium">Service</th>
+                <th className="px-5 py-3.5 font-medium">Reference</th>
+                <th className="px-5 py-3.5 font-medium">Applicant</th>
+                <th className="px-5 py-3.5 font-medium">Submitted</th>
+                <th className="px-5 py-3.5 font-medium">Documents</th>
+                <th className="px-5 py-3.5 font-medium">Status</th>
+                <th className="px-5 py-3.5 text-right font-medium">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y" style={{ borderColor: COLORS.line }}>
@@ -249,6 +375,8 @@ export default function CitizenApplicationsPage() {
                 const StatusIcon = statusConfig[app.status]?.icon || Clock;
                 const status = statusConfig[app.status] || statusConfig.PENDING;
                 const display = getAppDisplay(app);
+                const hasDoc = hasDocuments(app);
+                const docCount = getDocumentCount(app);
 
                 return (
                   <tr key={app.id} className="transition hover:bg-gray-50/50">
@@ -263,10 +391,10 @@ export default function CitizenApplicationsPage() {
                     <td className="px-4 py-3">
                       <span className="font-mono text-xs" style={{ color: COLORS.emeraldDark }}>{app.referenceNumber}</span>
                     </td>
-                    <td className="px-4 py-3" style={{ color: COLORS.ink }}>
+                    <td className="px-5 py-3.5" style={{ color: COLORS.ink }}>
                       <div className="truncate max-w-[140px]">{display.fullName}</div>
                     </td>
-                    <td className="px-4 py-3 text-xs" style={{ color: COLORS.muted }}>
+                    <td className="px-5 py-3.5 text-xs" style={{ color: COLORS.muted }}>
                       {new Date(app.submittedAt).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-3">
@@ -275,13 +403,13 @@ export default function CitizenApplicationsPage() {
                         {getStatusLabel(app.status)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-5 py-3.5 text-right">
                       <button
                         onClick={() => handleViewDetails(app)}
-                        className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition hover:opacity-80"
+                        className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition hover:opacity-80"
                         style={{ backgroundColor: COLORS.emeraldLight, color: COLORS.emeraldDark }}
                       >
-                        <Eye size={13} />
+                        <Eye size={14} />
                         View
                       </button>
                     </td>
@@ -363,14 +491,45 @@ export default function CitizenApplicationsPage() {
                 ))}
               </div>
 
+              {hasDocuments(selectedApp) && (
+                <div className="mb-5">
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
+                    <FileText size={13} className="inline mr-1.5" style={{ color: COLORS.muted }} />
+                    Uploaded Documents ({getDocumentCount(selectedApp)})
+                  </h3>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {selectedApp.documents.map((doc: Document) => (
+                      <div
+                        key={doc.id}
+                        className="flex items-center justify-between rounded-lg px-3 py-2.5"
+                        style={{ backgroundColor: COLORS.bg }}
+                      >
+                        <span className="flex items-center gap-2 text-sm truncate max-w-[160px]" style={{ color: COLORS.ink }}>
+                          <File size={14} style={{ color: COLORS.muted }} />
+                          {doc.fileName}
+                        </span>
+                        <button
+                          onClick={() => openDocument(doc)}
+                          className="flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition hover:opacity-80"
+                          style={{ backgroundColor: COLORS.emeraldLight, color: COLORS.emeraldDark }}
+                        >
+                          <Download size={13} />
+                          View
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="mb-5">
                 <ApplicationFormDataView formData={selectedApp.formData || {}} />
               </div>
 
               {selectedApp.message && (
-                <div className="mt-4">
+                <div className="mt-5">
                   <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.faint }}>
-                    <MessageSquare size={12} className="inline mr-1.5" />
+                    <MessageSquare size={13} className="inline mr-1.5" style={{ color: COLORS.muted }} />
                     Applicant Message
                   </h3>
                   <div className="rounded-lg px-4 py-3 text-sm leading-relaxed" style={{ backgroundColor: COLORS.bg, borderLeft: `3px solid ${COLORS.gold}` }}>
@@ -433,6 +592,55 @@ export default function CitizenApplicationsPage() {
                 New Application
                 <ChevronRight size={14} />
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showCancelConfirm && selectedApp && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4"
+          style={{ backgroundColor: "rgba(15,23,42,0.6)" }}
+          onClick={() => setShowCancelConfirm(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="text-center">
+              <div
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-full"
+                style={{ backgroundColor: COLORS.redLight, color: COLORS.red }}
+              >
+                <Trash2 size={28} />
+              </div>
+              <h3 className="mt-4 text-lg font-bold" style={{ color: COLORS.ink }}>
+                Cancel Application
+              </h3>
+              <p className="mt-2 text-sm" style={{ color: COLORS.muted }}>
+                Are you sure you want to cancel this application? This action cannot be undone.
+              </p>
+              <div className="mt-6 flex gap-3">
+                <button
+                  onClick={() => setShowCancelConfirm(false)}
+                  className="flex-1 rounded-lg px-4 py-2.5 text-sm font-medium transition hover:bg-gray-50"
+                  style={{ border: `1px solid ${COLORS.line}`, color: COLORS.muted }}
+                >
+                  Keep Application
+                </button>
+                <button
+                  onClick={confirmCancel}
+                  disabled={isCancelling}
+                  className="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-80"
+                  style={{ backgroundColor: COLORS.red }}
+                >
+                  {isCancelling ? (
+                    <Loader2 size={16} className="animate-spin mx-auto" />
+                  ) : (
+                    "Yes, Cancel"
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>

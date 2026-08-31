@@ -50,7 +50,7 @@ const STORE_NAME = "applicationDrafts";
 interface ApplicationDraft {
   id: string;
   form: Record<string, unknown>;
-  files: Record<string, string[]>;
+  fileNames: Record<string, string[]>;
   step: number;
   updatedAt: string;
 }
@@ -66,11 +66,8 @@ function getDatabase(): Promise<IDBDatabase> {
 
     request.onupgradeneeded = (event) => {
       const db = (event.target as IDBOpenDBRequest).result;
-
       if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, {
-          keyPath: "id",
-        });
+        db.createObjectStore(STORE_NAME, { keyPath: "id" });
       }
     };
 
@@ -91,7 +88,6 @@ async function getApplicationDraft(
 ): Promise<ApplicationDraft | undefined> {
   try {
     const db = await getDatabase();
-
     return new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, "readonly");
       const store = transaction.objectStore(STORE_NAME);
@@ -116,7 +112,6 @@ async function getApplicationDraft(
 async function saveApplicationDraft(draft: ApplicationDraft): Promise<void> {
   try {
     const db = await getDatabase();
-
     return new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, "readwrite");
       const store = transaction.objectStore(STORE_NAME);
@@ -140,7 +135,6 @@ async function saveApplicationDraft(draft: ApplicationDraft): Promise<void> {
 async function deleteApplicationDraft(id: string): Promise<void> {
   try {
     const db = await getDatabase();
-
     return new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, "readwrite");
       const store = transaction.objectStore(STORE_NAME);
@@ -174,12 +168,12 @@ export default function ApplicationFormPage() {
 
   const service = services.find((item) => item.id === serviceId);
 
-  const [step, setStep] = useState(0);
-
+  // Get steps from service or use default
   const configuredSteps = service?.steps || [];
   const hasReviewStep = configuredSteps.some((formStep) =>
     formStep.title.toLowerCase().includes("review"),
   );
+  
   const formSteps =
     configuredSteps.length > 0
       ? hasReviewStep
@@ -195,6 +189,8 @@ export default function ApplicationFormPage() {
             },
           ]
       : [];
+
+  // Get all fields from steps or fallback to applicationFields
   const fields = useMemo(
     () =>
       formSteps.length > 0
@@ -202,15 +198,14 @@ export default function ApplicationFormPage() {
         : service?.applicationFields || [],
     [formSteps, service?.applicationFields],
   );
-  const currentFields =
-    formSteps.length > 0 ? formSteps[step]?.fields || [] : fields;
+
   const stepLabels =
     formSteps.length > 0
       ? formSteps.map((formStep) => formStep.title)
       : ["Application details", "Documents", "Review & submit"];
 
+  const [step, setStep] = useState(0);
   const [form, setForm] = useState<Record<string, unknown>>({});
-
   const [files, setFiles] = useState<Record<string, string[]>>({});
 
   const [actualFiles, setActualFiles] = useState<Record<string, File[]>>({});
@@ -218,13 +213,9 @@ export default function ApplicationFormPage() {
   const [submittedReference, setSubmittedReference] = useState<string | null>(
     null,
   );
-
   const [isOnline, setIsOnline] = useState(true);
-
   const [showSavedMessage, setShowSavedMessage] = useState(false);
-
   const [draftLoaded, setDraftLoaded] = useState(false);
-
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorType, setSubmitErrorType] = useState<
     "error" | "warning" | "info" | null
@@ -261,13 +252,8 @@ export default function ApplicationFormPage() {
 
     setIsOnline(navigator.onLine);
 
-    const handleOnline = () => {
-      setIsOnline(true);
-    };
-
-    const handleOffline = () => {
-      setIsOnline(false);
-    };
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
@@ -280,7 +266,6 @@ export default function ApplicationFormPage() {
 
   useEffect(() => {
     if (fields.length === 0) return;
-
     if (Object.keys(form).length > 0) return;
 
     const initialForm: Record<string, unknown> = {};
@@ -303,9 +288,7 @@ export default function ApplicationFormPage() {
 
     async function restoreDraft() {
       if (!serviceId || serviceId <= 0) {
-        if (!cancelled) {
-          setDraftLoaded(true);
-        }
+        if (!cancelled) setDraftLoaded(true);
         return;
       }
 
@@ -316,8 +299,7 @@ export default function ApplicationFormPage() {
 
         if (draft) {
           setForm(draft.form || {});
-          setFiles(draft.files || {});
-
+          setFiles(draft.fileNames || {});
           setStep(
             Math.min(
               Math.max(Number(draft.step) || 0, 0),
@@ -328,9 +310,7 @@ export default function ApplicationFormPage() {
       } catch (error) {
         console.error("Failed to restore application draft:", error);
       } finally {
-        if (!cancelled) {
-          setDraftLoaded(true);
-        }
+        if (!cancelled) setDraftLoaded(true);
       }
     }
 
@@ -339,7 +319,7 @@ export default function ApplicationFormPage() {
     return () => {
       cancelled = true;
     };
-  }, [draftId, serviceId]);
+  }, [draftId, serviceId, stepLabels.length]);
 
   useEffect(() => {
     if (!draftLoaded) return;
@@ -353,18 +333,15 @@ export default function ApplicationFormPage() {
         await saveApplicationDraft({
           id: draftId,
           form,
-          files,
+          fileNames: files,
           step,
           updatedAt: new Date().toISOString(),
         });
 
         if (!cancelled) {
           setShowSavedMessage(true);
-
           setTimeout(() => {
-            if (!cancelled) {
-              setShowSavedMessage(false);
-            }
+            if (!cancelled) setShowSavedMessage(false);
           }, 1500);
         }
       } catch (error) {
@@ -383,7 +360,6 @@ export default function ApplicationFormPage() {
       ...current,
       [fieldName]: value,
     }));
-
     setSubmitError(null);
     setSubmitErrorType(null);
   };
@@ -471,7 +447,7 @@ export default function ApplicationFormPage() {
   };
 
   const validationMessage = useMemo(() => {
-    if (step === 0) {
+    if (step < stepLabels.length - 1) {
       const requiredFields = currentFields.filter(
         (field) => field.required && field.fieldType !== "FILE",
       );
@@ -521,7 +497,6 @@ export default function ApplicationFormPage() {
 
       for (const field of requiredFileFields) {
         const fileList = getFileValue(field.fieldName);
-
         if (!fileList || fileList.length === 0) {
           return `"${field.fieldName}" is required. Please upload a file.`;
         }
@@ -703,16 +678,11 @@ export default function ApplicationFormPage() {
       <div className="flex min-h-[60vh] items-center justify-center px-4">
         <div
           className="w-full max-w-lg rounded-2xl bg-white p-8 text-center shadow-sm"
-          style={{
-            border: `1px solid ${C.line}`,
-          }}
+          style={{ border: `1px solid ${C.line}` }}
         >
           <div
             className="mx-auto flex h-14 w-14 items-center justify-center rounded-full"
-            style={{
-              backgroundColor: C.emeraldLight,
-              color: C.emerald,
-            }}
+            style={{ backgroundColor: C.emeraldLight, color: C.emerald }}
           >
             <Check size={28} />
           </div>
@@ -728,10 +698,7 @@ export default function ApplicationFormPage() {
 
           <p
             className="mt-5 rounded-lg px-4 py-3 font-mono text-lg font-semibold"
-            style={{
-              backgroundColor: C.bg,
-              color: C.emerald,
-            }}
+            style={{ backgroundColor: C.bg, color: C.emerald }}
           >
             {submittedReference}
           </p>
@@ -771,21 +738,15 @@ export default function ApplicationFormPage() {
   if (isLoading || isLoadingApps) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div
-          className="flex items-center gap-3 text-[13px]"
-          style={{ color: C.muted }}
-        >
-          <Loader2
-            size={18}
-            className="animate-spin"
-            style={{ color: C.emerald }}
-          />
+        <div className="flex items-center gap-3 text-[13px]" style={{ color: C.muted }}>
+          <Loader2 size={18} className="animate-spin" style={{ color: C.emerald }} />
           <span>Loading service details...</span>
         </div>
       </div>
     );
   }
 
+  // Service unavailable
   if (!service || Number.isNaN(serviceId) || serviceId <= 0) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
@@ -815,7 +776,6 @@ export default function ApplicationFormPage() {
   const currentTextFields = currentFields.filter(
     (field) => field.fieldType !== "FILE",
   );
-
   const currentFileFields = currentFields.filter(
     (field) => field.fieldType === "FILE",
   );
@@ -843,10 +803,7 @@ export default function ApplicationFormPage() {
         <Link
           href="/dashboard/citizen/services"
           className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-semibold transition"
-          style={{
-            border: `1px solid ${C.line}`,
-            color: C.muted,
-          }}
+          style={{ border: `1px solid ${C.line}`, color: C.muted }}
         >
           <ArrowLeft size={13} />
           Back
@@ -887,30 +844,20 @@ export default function ApplicationFormPage() {
 
       <div
         className="mt-4 rounded-xl p-4"
-        style={{
-          backgroundColor: C.emeraldLight,
-        }}
+        style={{ backgroundColor: C.emeraldLight }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p
-              className="text-sm font-semibold"
-              style={{ color: C.emeraldDark }}
-            >
+            <p className="text-sm font-semibold" style={{ color: C.emeraldDark }}>
               {service.name}
             </p>
-
             <p className="text-xs" style={{ color: C.muted }}>
               {service.description}
             </p>
           </div>
-
           <span
             className="rounded-full px-3 py-1 text-xs font-medium"
-            style={{
-              backgroundColor: C.white,
-              color: C.emerald,
-            }}
+            style={{ backgroundColor: C.white, color: C.emerald }}
           >
             {fields.length} fields
           </span>
@@ -919,35 +866,24 @@ export default function ApplicationFormPage() {
 
       <div
         className="mt-5 overflow-hidden rounded-xl bg-white shadow-sm"
-        style={{
-          border: `1px solid ${C.line}`,
-        }}
+        style={{ border: `1px solid ${C.line}` }}
       >
         <div className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
             {!isOnline ? (
               <div
                 className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12px]"
-                style={{
-                  backgroundColor: "#FEF2F2",
-                  color: C.red,
-                }}
+                style={{ backgroundColor: "#FEF2F2", color: C.red }}
               >
                 <WifiOff size={14} />
                 <span>Offline - Draft saving locally</span>
               </div>
             ) : (
-              <div
-                className="flex items-center gap-2 text-[12px]"
-                style={{ color: C.emerald }}
-              >
+              <div className="flex items-center gap-2 text-[12px]" style={{ color: C.emerald }}>
                 <span
                   className="h-1.5 w-1.5 rounded-full"
-                  style={{
-                    backgroundColor: C.emerald,
-                  }}
+                  style={{ backgroundColor: C.emerald }}
                 />
-
                 <span>Online</span>
               </div>
             )}
@@ -1090,6 +1026,83 @@ export default function ApplicationFormPage() {
                           className="grid gap-1 text-[13px] font-medium"
                           style={{ color: C.ink }}
                         >
+                          <option value="">Select {field.fieldName}</option>
+                          {field.options.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    );
+
+                  case "DATE":
+                    return (
+                      <label
+                        key={field.id}
+                        className="grid gap-1 text-[13px] font-medium"
+                        style={{ color: C.ink }}
+                      >
+                        {field.fieldName}
+                        {isRequired && <span style={{ color: C.red }}>*</span>}
+                        <input
+                          type="date"
+                          value={typeof value === "string" ? value : ""}
+                          onChange={(e) => update(field.fieldName, e.target.value)}
+                          className="rounded-lg border px-3 py-2 text-[13px] outline-none"
+                          style={{ borderColor: C.line }}
+                        />
+                      </label>
+                    );
+
+                  case "EMAIL":
+                    return (
+                      <label
+                        key={field.id}
+                        className="grid gap-1 text-[13px] font-medium"
+                        style={{ color: C.ink }}
+                      >
+                        {field.fieldName}
+                        {isRequired && <span style={{ color: C.red }}>*</span>}
+                        <input
+                          type="email"
+                          value={typeof value === "string" ? value : ""}
+                          onChange={(e) => update(field.fieldName, e.target.value)}
+                          placeholder="example@email.com"
+                          className="rounded-lg border px-3 py-2 text-[13px] outline-none"
+                          style={{ borderColor: C.line }}
+                        />
+                      </label>
+                    );
+
+                  case "PHONE":
+                    return (
+                      <label
+                        key={field.id}
+                        className="grid gap-1 text-[13px] font-medium"
+                        style={{ color: C.ink }}
+                      >
+                        {field.fieldName}
+                        {isRequired && <span style={{ color: C.red }}>*</span>}
+                        <input
+                          type="tel"
+                          value={typeof value === "string" ? value : ""}
+                          onChange={(e) => update(field.fieldName, e.target.value)}
+                          placeholder="+251 912 345 678"
+                          className="rounded-lg border px-3 py-2 text-[13px] outline-none"
+                          style={{ borderColor: C.line }}
+                        />
+                      </label>
+                    );
+
+                  case "RADIO":
+                    return (
+                      <div
+                        key={field.id}
+                        className="grid gap-2 text-[13px] font-medium sm:col-span-2"
+                        style={{ color: C.ink }}
+                      >
+                        <div>
                           {field.fieldName}
                           {isRequired && <span style={{ color: C.red }}>*</span>}
                           <input
@@ -1199,7 +1212,7 @@ export default function ApplicationFormPage() {
                 return (
                   <div key={field.id}>
                     <label
-                      className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center"
+                      className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors hover:border-emerald-300"
                       style={{
                         borderColor: C.line,
                         backgroundColor: C.bg,
@@ -1224,9 +1237,7 @@ export default function ApplicationFormPage() {
                       <input
                         type="file"
                         multiple
-                        onChange={(event) =>
-                          handleFileUpload(field.fieldName, event)
-                        }
+                        onChange={(e) => handleFileUpload(field.fieldName, e)}
                         className="sr-only"
                       />
                     </label>
@@ -1247,7 +1258,7 @@ export default function ApplicationFormPage() {
                                 className="text-xs"
                                 style={{ color: C.red }}
                               >
-                                Remove
+                                <X size={14} />
                               </button>
                             </div>
                           </li>
@@ -1340,10 +1351,7 @@ export default function ApplicationFormPage() {
           )}
 
           {validationMessage && (
-            <p
-              className="mt-3 text-right text-[13px]"
-              style={{ color: C.gold }}
-            >
+            <p className="mt-3 text-right text-[13px]" style={{ color: C.gold }}>
               {validationMessage}
             </p>
           )}
@@ -1357,10 +1365,7 @@ export default function ApplicationFormPage() {
               onClick={() => setStep((current) => Math.max(current - 1, 0))}
               disabled={step === 0 || submitApplication.isPending}
               className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-semibold transition disabled:opacity-40"
-              style={{
-                border: `1px solid ${C.line}`,
-                color: C.muted,
-              }}
+              style={{ border: `1px solid ${C.line}`, color: C.muted }}
             >
               <ArrowLeft size={13} />
               Back
@@ -1375,7 +1380,6 @@ export default function ApplicationFormPage() {
                     setSubmitError(validationMessage);
                     return;
                   }
-
                   setSubmitError(null);
                   setSubmitErrorType(null);
 

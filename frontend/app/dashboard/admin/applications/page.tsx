@@ -409,6 +409,10 @@ export default function AdminApplicationsPage() {
   const router = useRouter();
   const user = useUserStore((state) => state.user);
   const queryClient = useQueryClient();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState<string>("ALL");
+  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
+  const [showDocumentModal, setShowDocumentModal] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | "ALL">(

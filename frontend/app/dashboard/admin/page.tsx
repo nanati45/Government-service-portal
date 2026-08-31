@@ -213,10 +213,11 @@ export default function AdminDashboardPage() {
   ) => {
     const { name, value, type } = e.target;
     const checked = (e.target as HTMLInputElement).checked;
+    const newValue = type === "checkbox" ? checked : value;
 
     setFieldForm((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: newValue,
     }));
   };
 
@@ -363,18 +364,7 @@ export default function AdminDashboardPage() {
       ),
     }));
 
-    setFieldForm({
-      fieldName: "",
-      fieldType: "TEXT",
-      required: true,
-      fieldKey: "",
-      label: "",
-      helpText: "",
-      validationConfig: emptyValidationConfig(),
-      options: [],
-      displayOrder: 0,
-    });
-    setEditingFieldIndex(null);
+    resetFieldForm();
   };
 
   const updateField = () => {
@@ -404,18 +394,7 @@ export default function AdminDashboardPage() {
       };
     });
 
-    setFieldForm({
-      fieldName: "",
-      fieldType: "TEXT",
-      required: true,
-      fieldKey: "",
-      label: "",
-      helpText: "",
-      validationConfig: emptyValidationConfig(),
-      options: [],
-      displayOrder: 0,
-    });
-    setEditingFieldIndex(null);
+    resetFieldForm();
   };
 
   const editField = (index: number) => {
@@ -425,12 +404,12 @@ export default function AdminDashboardPage() {
       fieldName: field.fieldName,
       fieldType: field.fieldType,
       required: field.required,
-      options: field.options,
-      fieldKey: field.fieldKey,
-      label: field.label,
+      options: field.options || [],
+      fieldKey: field.fieldKey || "",
+      label: field.label || "",
       helpText: field.helpText || "",
       validationConfig: field.validationConfig || "{}",
-      displayOrder: field.displayOrder,
+      displayOrder: field.displayOrder || 0,
     });
     setEditingFieldIndex(index);
   };
@@ -453,18 +432,7 @@ export default function AdminDashboardPage() {
       ),
     }));
     if (editingFieldIndex === index) {
-      setEditingFieldIndex(null);
-      setFieldForm({
-        fieldName: "",
-        fieldType: "TEXT",
-        required: true,
-        fieldKey: "",
-        label: "",
-        helpText: "",
-        validationConfig: emptyValidationConfig(),
-        options: [],
-        displayOrder: 0,
-      });
+      resetFieldForm();
     }
   };
 
@@ -472,7 +440,11 @@ export default function AdminDashboardPage() {
     setForm((prev) => {
       const fields = [...(prev.steps[activeStepIndex]?.fields || [])];
       const newIndex = direction === "up" ? index - 1 : index + 1;
-      if (newIndex < 0 || newIndex >= fields.length) return prev;
+
+      if (newIndex < 0 || newIndex >= fields.length) {
+        return prev;
+      }
+
       [fields[index], fields[newIndex]] = [fields[newIndex], fields[index]];
       fields.forEach((f, i) => (f.displayOrder = i + 1));
       return {
@@ -501,18 +473,7 @@ export default function AdminDashboardPage() {
       ],
     });
     setSelectedService(null);
-    setFieldForm({
-      fieldName: "",
-      fieldType: "TEXT",
-      required: true,
-      fieldKey: "",
-      label: "",
-      helpText: "",
-      validationConfig: emptyValidationConfig(),
-      options: [],
-      displayOrder: 0,
-    });
-    setEditingFieldIndex(null);
+    resetFieldForm();
     setActiveStepIndex(0);
     setModal("create");
   };
@@ -549,18 +510,7 @@ export default function AdminDashboardPage() {
       applicationFields: editableSteps.flatMap((step) => step.fields),
       steps: editableSteps,
     });
-    setFieldForm({
-      fieldName: "",
-      fieldType: "TEXT",
-      required: true,
-      fieldKey: "",
-      label: "",
-      helpText: "",
-      validationConfig: emptyValidationConfig(),
-      options: [],
-      displayOrder: 0,
-    });
-    setEditingFieldIndex(null);
+    resetFieldForm();
     setModal("edit");
   };
 
@@ -608,7 +558,13 @@ export default function AdminDashboardPage() {
       applicationFields: form.steps.flatMap((step) => step.fields),
     };
 
-    console.log("Creating service:", JSON.stringify(payload, null, 2));
+    if (payload.applicationFields.length === 0) {
+      setToast({
+        type: "error",
+        message: "Please add at least one application field.",
+      });
+      return;
+    }
 
     createMutation.mutate(payload, {
       onSuccess: () => {
@@ -643,7 +599,13 @@ export default function AdminDashboardPage() {
       applicationFields: form.steps.flatMap((step) => step.fields),
     };
 
-    console.log("Updating service:", JSON.stringify(payload, null, 2));
+    if (payload.applicationFields.length === 0) {
+      setToast({
+        type: "error",
+        message: "Please add at least one application field.",
+      });
+      return;
+    }
 
     updateMutation.mutate(
       {
@@ -785,6 +747,12 @@ export default function AdminDashboardPage() {
   const weeklyTotal = weeklyRequests.reduce((sum, day) => sum + day.value, 0);
   const weeklyMax = Math.max(...weeklyRequests.map((day) => day.value));
 
+  // Get file fields count from the active step
+  const activeFields = form.steps[activeStepIndex]?.fields || [];
+  const fileFieldCount = activeFields.filter(
+    (field) => field.fieldType === "FILE"
+  ).length;
+
   return (
     <>
       <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -807,7 +775,7 @@ export default function AdminDashboardPage() {
             <span className="font-medium" style={{ color: C.ink }}>
               {user?.fullName || "Administrator"}
             </span>
-            . Here&apos;s what&apos;s happening today.
+            . Here's what's happening today.
           </p>
         </div>
         <p className="text-[13px] font-medium" style={{ color: C.faint }}>
@@ -815,6 +783,7 @@ export default function AdminDashboardPage() {
         </p>
       </div>
 
+      {/* Stats Cards */}
       <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
         <StatCard
           title="Total Services"
@@ -842,6 +811,7 @@ export default function AdminDashboardPage() {
         />
       </div>
 
+      {/* Charts Section */}
       <div className="mb-9 grid grid-cols-1 gap-5 lg:grid-cols-5">
         <div
           className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-3"
@@ -942,6 +912,7 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
+      {/* Services Table */}
       <div
         className="overflow-hidden rounded-2xl bg-white shadow-sm"
         style={{ border: `1px solid ${C.line}` }}
@@ -1240,6 +1211,7 @@ export default function AdminDashboardPage() {
         )}
       </div>
 
+      {/* Modals */}
       {(modal === "create" || modal === "edit") && (
         <ServiceFormModal
           title={
@@ -1520,6 +1492,9 @@ function ServiceFormModal({
   const isEditing = editingFieldIndex !== null;
   const activeStep = form.steps[activeStepIndex];
   const activeFields = activeStep?.fields || [];
+  const fileFieldCount = activeFields.filter(
+    (field) => field.fieldType === "FILE"
+  ).length;
 
   return (
     <div
@@ -1580,11 +1555,11 @@ function ServiceFormModal({
               required
             />
             <FormTextarea
-              label="Required Documents"
+              label="Required Documents (Text Description)"
               name="requiredDocuments"
               value={form.requiredDocuments}
               onChange={onChange}
-              placeholder="Birth certificate, passport photo, proof of address"
+              placeholder="e.g., Birth certificate, passport photo, proof of address"
               disabled={isPending}
               required
             />
@@ -1704,10 +1679,33 @@ function ServiceFormModal({
                 >
                   {activeFields.length}
                 </span>
+                {fileFieldCount > 0 && (
+                  <span
+                    className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                    style={{ backgroundColor: "#DBEAFE", color: "#2563EB" }}
+                  >
+                    📄 {fileFieldCount} file field(s)
+                  </span>
+                )}
               </div>
               <span className="text-xs" style={{ color: C.muted }}>
                 Define what citizens will fill out
               </span>
+            </div>
+
+            <div
+              className="mt-3 rounded-lg p-3 text-xs"
+              style={{
+                backgroundColor: C.emeraldLight,
+                color: C.emeraldDark,
+              }}
+            >
+              <p className="font-medium">💡 Tip for document uploads:</p>
+              <p className="mt-0.5">
+                To allow citizens to upload files, add a field with type{" "}
+                <strong>"FILE"</strong> below. The "Required Documents" field
+                above is just text description.
+              </p>
             </div>
 
             <div className="mt-3 space-y-2">
@@ -1753,13 +1751,22 @@ function ServiceFormModal({
                           {field.fieldName}
                         </span>
                         <span
-                          className="rounded-full px-2 py-0.5 text-[9px] font-medium uppercase"
-                          style={{
-                            backgroundColor: C.emeraldLight,
-                            color: C.emerald,
-                          }}
+                          className={`rounded-full px-2 py-0.5 text-[9px] font-medium uppercase ${
+                            field.fieldType === "FILE"
+                              ? "bg-blue-100 text-blue-700"
+                              : ""
+                          }`}
+                          style={
+                            field.fieldType === "FILE"
+                              ? { backgroundColor: "#DBEAFE", color: "#2563EB" }
+                              : {
+                                  backgroundColor: C.emeraldLight,
+                                  color: C.emerald,
+                                }
+                          }
                         >
                           {field.fieldType}
+                          {field.fieldType === "FILE" && " 📄"}
                         </span>
                         {field.required && (
                           <span
@@ -1770,7 +1777,7 @@ function ServiceFormModal({
                           </span>
                         )}
                       </div>
-                      {field.options.length > 0 && (
+                      {field.options && field.options.length > 0 && (
                         <p
                           className="truncate text-xs"
                           style={{ color: C.muted }}
@@ -1909,10 +1916,15 @@ function ServiceFormModal({
                   >
                     {FIELD_TYPES.map((type) => (
                       <option key={type} value={type}>
-                        {type}
+                        {type} {type === "FILE" && "📄 (Upload)"}
                       </option>
                     ))}
                   </select>
+                  {fieldForm.fieldType === "FILE" && (
+                    <p className="mt-1 text-xs" style={{ color: C.muted }}>
+                      Citizens will be able to upload files for this field
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center gap-3">
                   <label
@@ -1970,7 +1982,13 @@ function ServiceFormModal({
                 </button>
                 <button
                   type="button"
-                  onClick={isEditing ? onUpdateField : onAddField}
+                  onClick={() => {
+                    if (isEditing) {
+                      onUpdateField();
+                    } else {
+                      onAddField();
+                    }
+                  }}
                   disabled={!fieldForm.fieldName.trim() || isPending}
                   className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors disabled:opacity-50"
                   style={{ backgroundColor: C.emerald }}
@@ -2152,6 +2170,8 @@ function ViewServiceModal({
   service: GovernmentServiceResponse;
   onClose: () => void;
 }) {
+  const displayFields = service.applicationFields || [];
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
@@ -2230,14 +2250,13 @@ function ViewServiceModal({
                 className="mb-3 text-xs font-medium"
                 style={{ color: C.faint }}
               >
-                Application Fields ({service.applicationFields?.length || 0})
+                Application Fields ({displayFields.length})
               </p>
-              {service.applicationFields &&
-              service.applicationFields.length > 0 ? (
+              {displayFields.length > 0 ? (
                 <div className="space-y-2">
-                  {service.applicationFields.map((field) => (
+                  {displayFields.map((field, index) => (
                     <div
-                      key={field.id}
+                      key={field.id || index}
                       className="rounded-lg px-3 py-2"
                       style={{
                         backgroundColor: "rgba(250,249,246,0.6)",
@@ -2260,6 +2279,7 @@ function ViewServiceModal({
                             }}
                           >
                             {field.fieldType}
+                            {field.fieldType === "FILE" && " 📄"}
                           </span>
                           {field.required && (
                             <span
@@ -2274,10 +2294,10 @@ function ViewServiceModal({
                           className="text-[10px]"
                           style={{ color: C.faint }}
                         >
-                          Order #{field.displayOrder}
+                          Order #{field.displayOrder || index + 1}
                         </span>
                       </div>
-                      {field.options.length > 0 && (
+                      {field.options && field.options.length > 0 && (
                         <p className="mt-1 text-xs" style={{ color: C.muted }}>
                           Options:{" "}
                           {field.options

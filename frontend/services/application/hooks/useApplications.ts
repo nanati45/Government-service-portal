@@ -4,8 +4,27 @@ import {
   submitApplication,
   getMyApplications,
   getMyApplicationById,
+  updateMyApplication,
+  updateMyApplicationWithFiles,
+  cancelMyApplication,
+  getAllApplications,
+  getApplicationById,
+  updateApplicationStatus,
 } from "../api/application.apis";
 import { Application } from "../types/application.types";
+
+interface SubmitApplicationVariables {
+  data: ApplicationRequest;
+  documents?: File[];
+}
+
+interface UpdateApplicationVariables {
+  id: number;
+  data: ApplicationRequest;
+  documents?: File[];
+}
+
+// ===== CITIZEN HOOKS =====
 
 export const useSubmitApplication = () => {
   const queryClient = useQueryClient();
