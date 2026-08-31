@@ -269,7 +269,6 @@ const hasReviewStep = configuredSteps.some((formStep) =>
       }
     });
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setForm(initialForm);
   }, [fields, form]);
 
