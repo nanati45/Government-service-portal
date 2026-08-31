@@ -591,28 +591,31 @@ function ServiceCard({
         </div>
       </div>
 
-      <div className="mt-4 flex gap-2.5">
-        <Link
-          href={`/dashboard/citizen/service/${service.id}`}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-[12px] font-medium transition-colors"
-          style={{ border: `1px solid ${C.line}`, color: C.muted }}
-        >
-          <Eye size={14} strokeWidth={1.75} /> Details
-        </Link>
-        <button
-          onClick={() => onApply(service.id)}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-[12px] font-semibold text-white shadow-sm transition-colors"
-          style={{ backgroundColor: C.emerald }}
-          onMouseEnter={(e) =>
-            (e.currentTarget.style.backgroundColor = C.emeraldDark)
-          }
-          onMouseLeave={(e) =>
-            (e.currentTarget.style.backgroundColor = C.emerald)
-          }
-        >
-          <FileText size={14} strokeWidth={1.75} /> Apply Now
-        </button>
-      </div>
+  <div className="mt-4 flex gap-2.5">
+  <Link
+    href={`/dashboard/citizen/service/${service.id}`}
+    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-[12px] font-medium transition-colors"
+    style={{ border: `1px solid ${C.line}`, color: C.muted }}
+  >
+    <Eye size={14} strokeWidth={1.75} /> Details
+  </Link>
+  <Link
+    href={`/dashboard/citizen/service/${service.id}`}
+    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-[12px] font-semibold text-white shadow-sm transition-colors"
+    style={{ backgroundColor: C.emerald }}
+    onMouseEnter={(e) =>
+      (e.currentTarget.style.backgroundColor = C.emeraldDark)
+    }
+    onMouseLeave={(e) =>
+      (e.currentTarget.style.backgroundColor = C.emerald)
+    }
+  >
+    <FileText size={14} strokeWidth={1.75} /> Apply Now
+  </Link>
+</div>
+
+
+
     </div>
   );
 }
