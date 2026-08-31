@@ -174,148 +174,249 @@ Stores <code>users</code> · <code>government_services</code> · <code>applicati
 
 ### <span style="color:#B08D57;">Frontend Flow</span>
 
-<svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" font-family="Poppins, Inter, Arial, sans-serif">
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" font-family="Poppins, Inter, Arial, sans-serif">
   <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L9,3 z" fill="#0F6B4C"/>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDFCFA"/>
+      <stop offset="100%" stop-color="#F3EFE6"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12805A"/>
+      <stop offset="100%" stop-color="#0B4E38"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CBA36E"/>
+      <stop offset="100%" stop-color="#9C7845"/>
+    </linearGradient>
+    <linearGradient id="offlineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0F6B4C" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#B08D57" stop-opacity="0.10"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F2A1E" flood-opacity="0.18"/>
+    </filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0F6B4C"/>
+    </marker>
+    <marker id="arrowGold" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#B08D57"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="1000" height="460" fill="#FAF9F6"/>
-  <text x="500" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0F6B4C">Next.js PWA — Frontend Flow</text>
 
-  <!-- Row 1 -->
-  <rect x="30" y="70" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
-  <text x="120" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0F6B4C">Register / Login</text>
-  <text x="120" y="118" text-anchor="middle" font-size="11" fill="#555">JWT stored (Zustand)</text>
+  <rect x="0" y="0" width="1000" height="520" rx="18" fill="url(#bgGrad)"/>
 
-  <path d="M210,105 L260,105" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="500" y="42" text-anchor="middle" font-size="22" font-weight="800" fill="#0F6B4C" letter-spacing="0.3">
+    Next.js PWA — Frontend Flow
+  </text>
+  <text x="500" y="62" text-anchor="middle" font-size="12" fill="#8A8272">Registration to tracking, with an offline-first detour in the middle</text>
 
-  <rect x="260" y="70" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
-  <text x="350" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0F6B4C">Service Catalog</text>
-  <text x="350" y="118" text-anchor="middle" font-size="11" fill="#555">/services (public)</text>
+  <!-- ===== Stage 1 ===== -->
+  <g filter="url(#softShadow)">
+    <rect x="30" y="90" width="185" height="78" rx="16" fill="url(#greenGrad)"/>
+  </g>
+  <circle cx="52" cy="112" r="13" fill="#FFFFFF" opacity="0.92"/>
+  <text x="52" y="117" text-anchor="middle" font-size="13" font-weight="800" fill="#0F6B4C">1</text>
+  <text x="130" y="122" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">Register / Login</text>
+  <text x="130" y="142" text-anchor="middle" font-size="11" fill="#DCEFE6">JWT stored in Zustand</text>
 
-  <path d="M440,105 L490,105" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M215,129 L262,129" stroke="#0F6B4C" stroke-width="2.5" marker-end="url(#arrow)"/>
 
-  <rect x="490" y="70" width="220" height="70" rx="10" fill="#FFFFFF" stroke="#B08D57" stroke-width="2"/>
-  <text x="600" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#B08D57">Resident ID Application</text>
-  <text x="600" y="118" text-anchor="middle" font-size="11" fill="#555">/service/{id}/apply</text>
+  <!-- ===== Stage 2 ===== -->
+  <g filter="url(#softShadow)">
+    <rect x="262" y="90" width="185" height="78" rx="16" fill="url(#greenGrad)"/>
+  </g>
+  <circle cx="284" cy="112" r="13" fill="#FFFFFF" opacity="0.92"/>
+  <text x="284" y="117" text-anchor="middle" font-size="13" font-weight="800" fill="#0F6B4C">2</text>
+  <text x="362" y="122" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">Service Catalog</text>
+  <text x="362" y="142" text-anchor="middle" font-size="11" fill="#DCEFE6">GET /services (public)</text>
 
-  <path d="M710,105 L760,105" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M447,129 L494,129" stroke="#0F6B4C" stroke-width="2.5" marker-end="url(#arrow)"/>
 
-  <rect x="760" y="70" width="210" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
-  <text x="865" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0F6B4C">Application Tracking</text>
-  <text x="865" y="118" text-anchor="middle" font-size="11" fill="#555">Submitted→...→Completed</text>
+  <!-- ===== Stage 3 ===== -->
+  <g filter="url(#softShadow)">
+    <rect x="494" y="90" width="235" height="78" rx="16" fill="url(#goldGrad)"/>
+  </g>
+  <circle cx="518" cy="112" r="13" fill="#FFFFFF" opacity="0.92"/>
+  <text x="518" y="117" text-anchor="middle" font-size="13" font-weight="800" fill="#8A6634">3</text>
+  <text x="618" y="122" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">Resident ID Application</text>
+  <text x="618" y="142" text-anchor="middle" font-size="11" fill="#F6EEE1">/service/{id}/apply</text>
 
-  <!-- Down arrow from application box to step group -->
-  <path d="M600,140 L600,175" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M729,129 L776,129" stroke="#0F6B4C" stroke-width="2.5" marker-end="url(#arrow)"/>
 
-  <!-- Step boxes -->
-  <rect x="380" y="185" width="140" height="55" rx="8" fill="#F5F3EE" stroke="#B08D57" stroke-width="1.5"/>
-  <text x="450" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="#B08D57">Step 1</text>
-  <text x="450" y="224" text-anchor="middle" font-size="11" fill="#555">Personal Info</text>
+  <!-- ===== Stage 4 ===== -->
+  <g filter="url(#softShadow)">
+    <rect x="776" y="90" width="194" height="78" rx="16" fill="url(#greenGrad)"/>
+  </g>
+  <circle cx="798" cy="112" r="13" fill="#FFFFFF" opacity="0.92"/>
+  <text x="798" y="117" text-anchor="middle" font-size="13" font-weight="800" fill="#0F6B4C">4</text>
+  <text x="885" y="122" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Application Tracking</text>
+  <text x="885" y="142" text-anchor="middle" font-size="10.5" fill="#DCEFE6">Submitted -&gt; ... -&gt; Completed</text>
 
-  <path d="M520,212 L560,212" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Down arrow into 3-step form group -->
+  <path d="M618,168 L618,200" stroke="#B08D57" stroke-width="2.5" marker-end="url(#arrowGold)"/>
+  <text x="618" y="192" text-anchor="middle" font-size="10" fill="#B08D57" font-weight="600"> </text>
 
-  <rect x="560" y="185" width="140" height="55" rx="8" fill="#F5F3EE" stroke="#B08D57" stroke-width="1.5"/>
-  <text x="630" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="#B08D57">Step 2</text>
-  <text x="630" y="224" text-anchor="middle" font-size="11" fill="#555">Documents</text>
+  <!-- ===== 3-step application form ===== -->
+  <g filter="url(#softShadow)">
+    <rect x="368" y="205" width="150" height="62" rx="12" fill="#FFFFFF" stroke="#B08D57" stroke-width="1.75"/>
+  </g>
+  <circle cx="391" cy="221" r="11" fill="#B08D57"/>
+  <text x="391" y="225" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">1</text>
+  <text x="452" y="238" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8A6634">Personal Info</text>
+  <text x="452" y="254" text-anchor="middle" font-size="10" fill="#9A8A6E">Name · DOB · National ID</text>
 
-  <path d="M700,212 L740,212" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M518,236 L560,236" stroke="#B08D57" stroke-width="2.25" marker-end="url(#arrowGold)"/>
 
-  <rect x="740" y="185" width="150" height="55" rx="8" fill="#F5F3EE" stroke="#B08D57" stroke-width="1.5"/>
-  <text x="815" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="#B08D57">Step 3</text>
-  <text x="815" y="224" text-anchor="middle" font-size="11" fill="#555">Review &amp; Submit</text>
+  <g filter="url(#softShadow)">
+    <rect x="560" y="205" width="150" height="62" rx="12" fill="#FFFFFF" stroke="#B08D57" stroke-width="1.75"/>
+  </g>
+  <circle cx="583" cy="221" r="11" fill="#B08D57"/>
+  <text x="583" y="225" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">2</text>
+  <text x="644" y="238" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8A6634">Documents</text>
+  <text x="644" y="254" text-anchor="middle" font-size="10" fill="#9A8A6E">Upload -&gt; Cloudinary URL</text>
 
-  <!-- Down to offline layer -->
-  <path d="M450,240 L450,275" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M630,240 L630,275" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M710,236 L752,236" stroke="#B08D57" stroke-width="2.25" marker-end="url(#arrowGold)"/>
 
-  <!-- Offline layer -->
-  <rect x="230" y="285" width="540" height="80" rx="10" fill="#0F6B4C" opacity="0.06" stroke="#0F6B4C" stroke-width="2" stroke-dasharray="6,4"/>
-  <text x="500" y="312" text-anchor="middle" font-size="14" font-weight="700" fill="#0F6B4C">Offline Layer</text>
-  <text x="500" y="332" text-anchor="middle" font-size="11" fill="#555">IndexedDB draft autosave · Service Worker cache · Web App Manifest</text>
-  <text x="500" y="350" text-anchor="middle" font-size="11" fill="#555">Works while offline — submission is gated until reconnected</text>
+  <g filter="url(#softShadow)">
+    <rect x="752" y="205" width="160" height="62" rx="12" fill="#FFFFFF" stroke="#B08D57" stroke-width="1.75"/>
+  </g>
+  <circle cx="775" cy="221" r="11" fill="#B08D57"/>
+  <text x="775" y="225" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">3</text>
+  <text x="838" y="238" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8A6634">Review &amp; Submit</text>
+  <text x="838" y="254" text-anchor="middle" font-size="10" fill="#9A8A6E">Corrections before sending</text>
+
+  <!-- Down into offline layer -->
+  <path d="M452,267 L452,305" stroke="#0F6B4C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M644,267 L644,305" stroke="#0F6B4C" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- ===== Offline layer ===== -->
+  <g filter="url(#softShadow)">
+    <rect x="220" y="313" width="560" height="98" rx="16" fill="url(#offlineGrad)" stroke="#0F6B4C" stroke-width="2" stroke-dasharray="7,5"/>
+  </g>
+  <circle cx="252" cy="343" r="16" fill="#0F6B4C"/>
+  <path d="M244,343 q8,-10 16,0 M247,347 q5,-6 10,0 M250,351 q2,-3 4,0" stroke="#FFFFFF" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <line x1="244" y1="335" x2="260" y2="351" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="500" y="340" text-anchor="middle" font-size="15" font-weight="800" fill="#0F6B4C">Offline Layer</text>
+  <text x="500" y="362" text-anchor="middle" font-size="11.5" fill="#5B5648">IndexedDB draft autosave · Service Worker cache · Web App Manifest</text>
+  <text x="500" y="380" text-anchor="middle" font-size="11" fill="#8A6634" font-weight="600">Editing keeps working while offline — submission is gated until reconnected</text>
+  <text x="500" y="398" text-anchor="middle" font-size="10" fill="#9A8A6E">Installable PWA · works on mobile, tablet &amp; desktop</text>
 
   <!-- Down to submit -->
-  <path d="M500,365 L500,395" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M500,411 L500,442" stroke="#0F6B4C" stroke-width="2.5" marker-end="url(#arrow)"/>
 
-  <rect x="330" y="395" width="340" height="55" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
-  <text x="500" y="418" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Submit to Spring Boot API (online)</text>
-  <text x="500" y="436" text-anchor="middle" font-size="11" fill="#555">POST /api/v1/applications → reference number returned</text>
+  <!-- ===== Final submit ===== -->
+  <g filter="url(#softShadow)">
+    <rect x="300" y="448" width="400" height="62" rx="14" fill="url(#greenGrad)"/>
+  </g>
+  <text x="500" y="474" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Submit to Spring Boot API (online)</text>
+  <text x="500" y="493" text-anchor="middle" font-size="10.5" fill="#DCEFE6">POST /api/v1/applications -&gt; unique reference number returned</text>
 </svg>
 
 ### <span style="color:#B08D57;">Backend Flow</span>
 
 <svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" font-family="Poppins, Inter, Arial, sans-serif">
   <defs>
-    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L9,3 z" fill="#B08D57"/>
+    <linearGradient id="bgGrad2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDFCFA"/>
+      <stop offset="100%" stop-color="#F3EFE6"/>
+    </linearGradient>
+    <linearGradient id="goldGrad2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CBA36E"/>
+      <stop offset="100%" stop-color="#9C7845"/>
+    </linearGradient>
+    <linearGradient id="greenGrad2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12805A"/>
+      <stop offset="100%" stop-color="#0B4E38"/>
+    </linearGradient>
+    <linearGradient id="dbGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B08D57"/>
+      <stop offset="100%" stop-color="#8A6634"/>
+    </linearGradient>
+    <filter id="softShadow2" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#3A2A12" flood-opacity="0.18"/>
+    </filter>
+    <marker id="arrow2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#B08D57"/>
+    </marker>
+    <marker id="arrowGreen2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0F6B4C"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="1000" height="460" fill="#FAF9F6"/>
-  <text x="500" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#B08D57">Spring Boot API — Backend Flow</text>
+
+  <rect x="0" y="0" width="1000" height="460" rx="18" fill="url(#bgGrad2)"/>
+
+  <text x="500" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="#8A6634">Spring Boot API — Backend Flow</text>
+  <text x="500" y="60" text-anchor="middle" font-size="12" fill="#8A8272">Every request passes through the JWT filter before it ever reaches business logic</text>
 
   <!-- Client -->
-  <rect x="30" y="80" width="150" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
-  <text x="105" y="110" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Client Request</text>
-  <text x="105" y="128" text-anchor="middle" font-size="11" fill="#555">Bearer JWT header</text>
+  <g filter="url(#softShadow2)"><rect x="30" y="86" width="150" height="72" rx="14" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/></g>
+  <text x="105" y="116" text-anchor="middle" font-size="13" font-weight="700" fill="#0F6B4C">Client Request</text>
+  <text x="105" y="134" text-anchor="middle" font-size="10.5" fill="#666">Bearer JWT header</text>
 
-  <path d="M180,115 L225,115" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+  <path d="M180,122 L228,122" stroke="#B08D57" stroke-width="2.25" marker-end="url(#arrow2)"/>
 
   <!-- JWT Filter -->
-  <rect x="225" y="80" width="170" height="70" rx="10" fill="#FFFFFF" stroke="#B08D57" stroke-width="2"/>
-  <text x="310" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="#B08D57">JWT Auth Filter</text>
-  <text x="310" y="126" text-anchor="middle" font-size="11" fill="#555">Spring Security</text>
-  <text x="310" y="142" text-anchor="middle" font-size="10" fill="#777">role read live from DB</text>
+  <g filter="url(#softShadow2)"><rect x="228" y="86" width="172" height="72" rx="14" fill="url(#goldGrad2)"/></g>
+  <text x="314" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">JWT Auth Filter</text>
+  <text x="314" y="130" text-anchor="middle" font-size="10.5" fill="#F6EEE1">Spring Security</text>
+  <text x="314" y="146" text-anchor="middle" font-size="9.5" fill="#F6EEE1" font-style="italic">role read live from DB</text>
 
-  <path d="M395,115 L440,115" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+  <path d="M400,122 L446,122" stroke="#B08D57" stroke-width="2.25" marker-end="url(#arrow2)"/>
 
   <!-- Controller -->
-  <rect x="440" y="80" width="150" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
-  <text x="515" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Controller</text>
-  <text x="515" y="126" text-anchor="middle" font-size="11" fill="#555">REST endpoint</text>
-  <text x="515" y="142" text-anchor="middle" font-size="10" fill="#777">DTO validation</text>
+  <g filter="url(#softShadow2)"><rect x="446" y="86" width="150" height="72" rx="14" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/></g>
+  <text x="521" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#0F6B4C">Controller</text>
+  <text x="521" y="130" text-anchor="middle" font-size="10.5" fill="#666">REST endpoint</text>
+  <text x="521" y="146" text-anchor="middle" font-size="9.5" fill="#888">DTO validation</text>
 
-  <path d="M590,115 L635,115" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+  <path d="M596,122 L642,122" stroke="#B08D57" stroke-width="2.25" marker-end="url(#arrow2)"/>
 
   <!-- Service -->
-  <rect x="635" y="80" width="150" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/>
-  <text x="710" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Service Layer</text>
-  <text x="710" y="126" text-anchor="middle" font-size="11" fill="#555">business rules</text>
-  <text x="710" y="142" text-anchor="middle" font-size="10" fill="#777">ref-number generation</text>
+  <g filter="url(#softShadow2)"><rect x="642" y="86" width="150" height="72" rx="14" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="2"/></g>
+  <text x="717" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#0F6B4C">Service Layer</text>
+  <text x="717" y="130" text-anchor="middle" font-size="10.5" fill="#666">business rules</text>
+  <text x="717" y="146" text-anchor="middle" font-size="9.5" fill="#888">ref-number generation</text>
 
-  <path d="M785,115 L830,115" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+  <path d="M792,122 L838,122" stroke="#B08D57" stroke-width="2.25" marker-end="url(#arrow2)"/>
 
   <!-- Repository -->
-  <rect x="830" y="80" width="140" height="70" rx="10" fill="#FFFFFF" stroke="#B08D57" stroke-width="2"/>
-  <text x="900" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="#B08D57">Repository</text>
-  <text x="900" y="126" text-anchor="middle" font-size="11" fill="#555">Spring Data JPA</text>
+  <g filter="url(#softShadow2)"><rect x="838" y="86" width="132" height="72" rx="14" fill="url(#goldGrad2)"/></g>
+  <text x="904" y="116" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Repository</text>
+  <text x="904" y="134" text-anchor="middle" font-size="10" fill="#F6EEE1">Spring Data JPA</text>
 
-  <!-- down to DB -->
-  <path d="M900,150 L900,190" stroke="#B08D57" stroke-width="2" marker-end="url(#arrow2)"/>
+  <path d="M904,158 L904,196" stroke="#B08D57" stroke-width="2.25" marker-end="url(#arrow2)"/>
 
-  <rect x="800" y="190" width="200" height="60" rx="10" fill="#B08D57" opacity="0.08" stroke="#B08D57" stroke-width="2"/>
-  <text x="900" y="215" text-anchor="middle" font-size="13" font-weight="700" fill="#B08D57">PostgreSQL (Neon)</text>
-  <text x="900" y="233" text-anchor="middle" font-size="10" fill="#555">users · services · applications</text>
+  <!-- DB -->
+  <g filter="url(#softShadow2)"><rect x="794" y="200" width="220" height="66" rx="14" fill="url(#dbGrad)"/></g>
+  <ellipse cx="822" cy="220" rx="10" ry="5" fill="#FFFFFF" opacity="0.85"/>
+  <path d="M812,220 L812,232 Q822,238 832,232 L832,220" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.85"/>
+  <text x="904" y="228" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">PostgreSQL (Neon)</text>
+  <text x="904" y="247" text-anchor="middle" font-size="10" fill="#F6EEE1">users · services · applications</text>
 
   <!-- Role branch -->
-  <path d="M310,150 L310,260" stroke="#0F6B4C" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow2)"/>
+  <path d="M314,158 L314,272" stroke="#0F6B4C" stroke-width="2.25" stroke-dasharray="6,4" marker-end="url(#arrowGreen2)"/>
 
-  <rect x="80" y="270" width="230" height="70" rx="10" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="1.5"/>
-  <text x="195" y="296" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6B4C">Citizen Routes</text>
-  <text x="195" y="313" text-anchor="middle" font-size="10" fill="#555">/applications, /applications/my</text>
-  <text x="195" y="328" text-anchor="middle" font-size="10" fill="#555">/users/me/**, /citizen/**</text>
+  <g filter="url(#softShadow2)"><rect x="70" y="278" width="240" height="74" rx="14" fill="#FFFFFF" stroke="#0F6B4C" stroke-width="1.75"/></g>
+  <circle cx="94" cy="298" r="10" fill="#0F6B4C"/>
+  <text x="94" y="302" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">C</text>
+  <text x="200" y="303" text-anchor="middle" font-size="13" font-weight="700" fill="#0F6B4C">Citizen Routes</text>
+  <text x="200" y="320" text-anchor="middle" font-size="9.5" fill="#666">/applications, /applications/my</text>
+  <text x="200" y="335" text-anchor="middle" font-size="9.5" fill="#666">/users/me/**, /citizen/**</text>
 
-  <rect x="330" y="270" width="230" height="70" rx="10" fill="#FFFFFF" stroke="#B08D57" stroke-width="1.5"/>
-  <text x="445" y="296" text-anchor="middle" font-size="13" font-weight="600" fill="#B08D57">Admin Routes</text>
-  <text x="445" y="313" text-anchor="middle" font-size="10" fill="#555">/applications, /applications/{id}/status</text>
-  <text x="445" y="328" text-anchor="middle" font-size="10" fill="#555">/users/**, /admin/**</text>
+  <g filter="url(#softShadow2)"><rect x="330" y="278" width="240" height="74" rx="14" fill="#FFFFFF" stroke="#B08D57" stroke-width="1.75"/></g>
+  <circle cx="354" cy="298" r="10" fill="#B08D57"/>
+  <text x="354" y="302" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">A</text>
+  <text x="460" y="303" text-anchor="middle" font-size="13" font-weight="700" fill="#8A6634">Admin Routes</text>
+  <text x="460" y="320" text-anchor="middle" font-size="9.5" fill="#666">/applications, /applications/{id}/status</text>
+  <text x="460" y="335" text-anchor="middle" font-size="9.5" fill="#666">/users/**, /admin/**</text>
 
   <!-- Response path -->
-  <path d="M710,150 L710,395" stroke="#0F6B4C" stroke-width="2" stroke-dasharray="3,3"/>
-  <path d="M710,395 L200,395" stroke="#0F6B4C" stroke-width="2"/>
-  <path d="M200,395 L200,150" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrow2)"/>
-  <text x="460" y="412" text-anchor="middle" font-size="11" fill="#0F6B4C">JSON response returned to client (status, reference number, tokens)</text>
+  <path d="M717,158 L717,400" stroke="#0F6B4C" stroke-width="2" stroke-dasharray="3,3"/>
+  <path d="M717,400 L210,400" stroke="#0F6B4C" stroke-width="2"/>
+  <path d="M210,400 L210,158" stroke="#0F6B4C" stroke-width="2" marker-end="url(#arrowGreen2)"/>
+
+  <g filter="url(#softShadow2)"><rect x="330" y="378" width="330" height="44" rx="12" fill="url(#greenGrad2)"/></g>
+  <text x="495" y="405" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">JSON response -&gt; status, reference number, tokens</text>
 </svg>
 
 ---
@@ -912,6 +1013,8 @@ Authorization: Bearer YOUR_ADMIN_TOKEN
 - `/citizen/applications/{id}`
 - `/citizen/profile`
 
+<img src="Screenshot 2026-08-31 095053.png" width="100%" style="border-radius:6px;margin-top:8px;" alt="Citizen dashboard" />
+
 </td>
 <td width="50%" valign="top" style="background:#F5F3EE;padding:14px;border-radius:6px;">
 
@@ -921,6 +1024,8 @@ Authorization: Bearer YOUR_ADMIN_TOKEN
 - `/dashboard/admin/applications/{id}`
 - `/dashboard/admin/users`
 - `/dashboard/admin/settings`
+
+<img src="Screenshot 2026-08-31 095116.png" width="100%" style="border-radius:6px;margin-top:8px;" alt="Admin dashboard" />
 
 </td>
 </tr>
